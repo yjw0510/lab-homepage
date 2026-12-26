@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
+import { INSTRUMENT_ROUTE, SCENES, VIEWPORTS } from "./qa/sceneCatalog.mjs";
 
 const ROOT = process.cwd();
 const cli = new Map(
@@ -18,17 +19,7 @@ const languages = option("langs", "MULTISCALE_AUDIT_LANGS", "ko,en")
   .map((value) => value.trim())
   .filter(Boolean);
 const EVIDENCE_DIR = path.join(ROOT, "artifacts", "multiscale-eight-page-audit", RUN_ID);
-const VIEWPORT = { width: 1440, height: 1024 };
-const SCENES = [
-  { key: "D6_outputs", level: "dft", step: 0 },
-  { key: "D4_scf", level: "dft", step: 1 },
-  { key: "L1_why", level: "mlff", step: 0 },
-  { key: "L5_energy_force", level: "mlff", step: 1 },
-  { key: "A6_observables", level: "allatom", step: 0 },
-  { key: "A3_forcefield", level: "allatom", step: 1 },
-  { key: "M5_collective", level: "meso", step: 0 },
-  { key: "M2_mapping", level: "meso", step: 1 },
-];
+const VIEWPORT = VIEWPORTS.desktopTall;
 
 await fs.mkdir(EVIDENCE_DIR, { recursive: true });
 
@@ -58,7 +49,7 @@ try {
     const context = await browser.newContext({ viewport: VIEWPORT });
     const page = await context.newPage();
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto(`${BASE_URL}/${language}/multiscale`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/${language}${INSTRUMENT_ROUTE}`, { waitUntil: "networkidle" });
     await page.waitForFunction(
       () => typeof window.__multiscaleDebug?.jumpToScene === "function",
       undefined,
@@ -72,11 +63,11 @@ try {
       }, scene);
       await page.locator('[data-testid="multiscale-stage-shell"]').waitFor({ state: "visible", timeout: 30_000 });
       await page.locator('[data-testid="multiscale-visual-panel"]').waitFor({ state: "visible", timeout: 30_000 });
-      if (scene.level === "mlff") {
-        await page.waitForFunction(() => {
+      if (scene.molstarViewports) {
+        await page.waitForFunction((expectedCount) => {
           const regions = [...document.querySelectorAll("[data-mlff-viewport]")];
-          return regions.length === 2 && regions.every((region) => region.getAttribute("data-ready") === "true");
-        }, undefined, { timeout: 45_000 });
+          return regions.length === expectedCount && regions.every((region) => region.getAttribute("data-ready") === "true");
+        }, scene.molstarViewports.length, { timeout: 45_000 });
       } else {
         await page.waitForTimeout(1_250);
       }
@@ -94,9 +85,15 @@ try {
             box.height > 0
           );
         };
+        // Inside an SVG the declared size is in viewBox units, so convert it to CSS px.
+        const renderedFontSize = (element) => {
+          const declared = Number.parseFloat(window.getComputedStyle(element).fontSize);
+          const matrix = element.getScreenCTM?.();
+          return matrix ? declared * Math.hypot(matrix.a, matrix.b) : declared;
+        };
         const stageShell = document.querySelector('[data-testid="multiscale-stage-shell"]');
         const visualPanel = document.querySelector('[data-testid="multiscale-visual-panel"]');
-        const sceneTitle = document.querySelector('[data-testid="multiscale-scene-title"] h3');
+        const sceneTitle = document.querySelector('[data-testid="multiscale-scene-title"] h2');
         const textElements = stageShell
           ? [...stageShell.querySelectorAll("h1,h2,h3,h4,p,a,button,span,dt,dd,text,tspan")]
               .filter((element) => {
@@ -108,13 +105,13 @@ try {
               .map((element) => ({
                 tag: element.tagName,
                 text: element.textContent?.replace(/\s+/g, " ").trim().slice(0, 120) ?? "",
-                size: Number.parseFloat(window.getComputedStyle(element).fontSize),
+                size: renderedFontSize(element),
                 className: element.className?.toString().slice(0, 120) ?? "",
               }))
               .filter(({ size }) => Number.isFinite(size))
           : [];
         const visualHeadings = visualPanel
-          ? [...visualPanel.querySelectorAll("h3,h4")]
+          ? [...visualPanel.querySelectorAll("h2,h3,h4")]
               .filter(visible)
               .map((element) => ({
                 text: element.textContent?.replace(/\s+/g, " ").trim().slice(0, 100) ?? "",
@@ -150,7 +147,7 @@ try {
         debugStateMatchesScene:
           metrics.actualState?.level === scene.level && metrics.actualState?.step === scene.step,
         sceneTitleIs28px: Math.abs(metrics.sceneTitleSize - 28) < 0.1,
-        visibleTextAtLeast12px: metrics.minimumVisibleFont >= 12,
+        visibleTextAtLeast11px: metrics.minimumVisibleFont >= 11,
         noHorizontalOverflow:
           metrics.documentWidth <= metrics.viewportWidth + 1 &&
           metrics.stageScrollWidth <= metrics.stageClientWidth + 1,

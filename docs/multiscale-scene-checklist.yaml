@@ -1,9 +1,6 @@
-viewport:
-  width: 1440
-  height: 1024
-
-canonicalRoute: /ko/multiscale
-
+# Image checks and wait times for `npm run capture:multiscale-scenes`.
+# `sceneId` is a scene key in scripts/qa/sceneCatalog.mjs, which holds the order, level, step,
+# route and screen size.
 defaults:
   stepProgress: 0.52
   preResetWaitMs: 260
@@ -17,31 +14,15 @@ defaults:
       yRange: [0.05, 0.95]
 
 scenes:
-  - sceneId: 01-dft-outputs
-    level: dft
-    stepIndex: 0
+  - sceneId: D4_scf
+  - sceneId: D6_outputs
     postResetWaitMs: 1800
-  - sceneId: 02-dft-scf
-    level: dft
-    stepIndex: 1
 
-  - sceneId: 03-mlff-why
-    level: mlff
-    stepIndex: 0
-  - sceneId: 04-mlff-energy-force
-    level: mlff
-    stepIndex: 1
+  - sceneId: L1_why
+  - sceneId: L5_energy_force
 
-  - sceneId: 05-allatom-observables
-    level: allatom
-    stepIndex: 0
-  - sceneId: 06-allatom-force-field
-    level: allatom
-    stepIndex: 1
+  - sceneId: A3_forcefield
+  - sceneId: A6_observables
 
-  - sceneId: 07-meso-collective
-    level: meso
-    stepIndex: 0
-  - sceneId: 08-meso-mapping
-    level: meso
-    stepIndex: 1
+  - sceneId: M2_mapping
+  - sceneId: M5_collective

@@ -1,11 +1,13 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
+import { cache } from "react";
 import { MultiscaleArea } from "@/types/multiscale";
 
 const MULTISCALE_DIR = path.join(process.cwd(), "content", "multiscale");
 
-export function getAllMultiscaleAreas(): MultiscaleArea[] {
+/** Read once per rendered page: a method's page also looks up the titles of its neighbours. */
+export const getAllMultiscaleAreas = cache((): MultiscaleArea[] => {
   if (!fs.existsSync(MULTISCALE_DIR)) return [];
 
   const files = fs.readdirSync(MULTISCALE_DIR);
@@ -33,7 +35,7 @@ export function getAllMultiscaleAreas(): MultiscaleArea[] {
       } as MultiscaleArea;
     })
     .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
-}
+});
 
 export function getMultiscaleArea(slug: string): MultiscaleArea | undefined {
   return getAllMultiscaleAreas().find((r) => r.slug === slug);

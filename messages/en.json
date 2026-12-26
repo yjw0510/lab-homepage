@@ -12,48 +12,37 @@
     "skipToContent": "Skip to content"
   },
   "topics": {
+    "headline": "We study how molecules and particles assemble into structures, move, and react.",
     "title": "Research Topics",
-    "subtitle": "We use molecular simulation, theory, and machine learning to trace chemical reactions and connect molecular motion and arrangement with the behavior of nanoparticles, polymers, aqueous solutions, glasses, and gels."
+    "subtitle": "We study how molecules move and form structures in liquids, polymers, and glasses, and how they react. We use simulation, theory, and machine learning."
   },
   "home": {
     "exploreMultiscale": "Explore research",
     "joinLab": "Join the lab",
     "recentPublications": "Recent Publications",
-    "recentPublicationsSubtitle": "Underlined names are first authors; an asterisk (*) marks corresponding authors.",
-    "viewAllPublications": "View all publications",
-    "labNews": "Lab News",
-    "labNewsSubtitle": "",
-    "allNews": "All news"
+    "viewAllPublications": "View all publications"
   },
   "multiscale": {
     "title": "Multiscale",
-    "subtitle": "We choose the level of detail that matches the question, from electronic changes during a reaction to the collective motion that shapes a material.",
-    "learnMore": "Learn more"
+    "learnMore": "Learn more",
+    "previous": "Previous",
+    "next": "Next"
   },
   "publications": {
     "title": "Publications",
-    "subtitle": "Publications on molecular modeling, soft materials, and solution chemistry.",
-    "filterByYear": "Filter by Year",
+    "subtitle": "Papers and reviews on soft materials, liquids, and chemical reactions.",
     "filterByTag": "Filter by Topic",
-    "allYears": "All Years",
     "allTags": "All Topics",
-    "noResults": "No publications match the current filters.",
-    "preprint": "Preprint",
-    "authorKey": "Underlined names are first authors; an asterisk (*) marks corresponding authors.",
-    "summaryHeading": "Summary",
-    "publishedTitle": "Published Papers",
-    "topicLabels": {
-      "self-assembly": "Self-assembly",
-      "polymer-simulation": "Polymer simulation",
-      "aqueous-solution": "Aqueous chemistry",
-      "reaction-mlff": "Reactions",
-      "ab-initio": "Ab initio calculations",
-      "glass": "Glass dynamics",
-      "hydrogel": "Hydrogels",
-      "misc": "Collaborations"
+    "readPaper": "Read the paper",
+    "abInitio": "Ab initio calculations",
+    "other": "Other",
+    "details": {
+      "volume": "Volume",
+      "issue": "Issue",
+      "pages": "Pages"
     },
     "manuscripts": {
-      "title": "Work in Progress",
+      "title": "Manuscripts in Progress",
       "workingTitle": "working title",
       "status": {
         "underReview": "Under review",
@@ -64,8 +53,7 @@
   },
   "people": {
     "title": "People",
-    "subtitle": "The researchers behind Yu Lab's molecular modeling work.",
-    "pi": "Principal Investigator",
+    "subtitle": "Yu Lab is a computational chemistry lab led by Prof. Ji Woong Yu.",
     "labMembers": "Lab Members",
     "noMembers": "The lab opened in March 2026 and is recruiting graduate students and undergraduate researchers.",
     "joinLink": "Join the lab"
@@ -73,21 +61,20 @@
   "news": {
     "title": "News",
     "subtitle": "Lab announcements, research updates, and opportunities to join us.",
-    "noNews": "No news yet."
+    "noNews": "No news yet.",
+    "published": "Published in {journal}."
   },
   "funding": {
     "title": "Funding",
-    "subtitle": "Grants that support the lab's research.",
     "active": "Active",
     "completed": "Completed",
-    "noGrants": "Funding information will be updated soon."
+    "noGrants": "No grants are listed."
   },
   "contact": {
     "title": "Contact",
-    "subtitle": "How to find the lab, reach us, and apply to join.",
-    "location": "Location",
-    "email": "Email",
-    "office": "Office"
+    "subtitle": "Yu Lab is in Room 218, Woncheon Hall, Ajou University. We accept graduate and undergraduate applications by email.",
+    "copyEmail": "Copy email address",
+    "copied": "Copied"
   },
   "cv": {
     "title": "Curriculum Vitae",
@@ -99,22 +86,16 @@
     "professional": "Professional Activities"
   },
   "recruitment": {
-    "title": "Join the lab",
-    "msPhdLabel": "MS / PhD Students",
-    "msPhdStatus": "Now recruiting",
+    "msPhdLabel": "MS and PhD Students",
+    "msPhdStatus": "now recruiting",
     "postdocLabel": "Postdoctoral Researchers",
-    "postdocStatus": "Opening soon",
+    "postdocStatus": "Openings planned",
     "undergradLabel": "Undergraduate Researchers",
-    "undergradStatus": "Applications welcome year-round",
-    "howToApply": "How to apply",
-    "howToApplyText": "Send your CV and a short note about a research question that interests you. If one of our papers connects to that question, mention it. We welcome applicants who are new to computational chemistry.",
-    "undergradApplyText": "Send a short introduction and tell us what you would like to learn or investigate. We will discuss a suitable starting project when we meet. We welcome beginners in simulation and coding.",
-    "fields": "Fields",
-    "fieldsText": "Chemistry, chemical engineering, physics, materials science, computer science, and related majors."
-  },
-  "footer": {
-    "quickLinks": "Quick Links",
-    "contact": "Contact"
+    "undergradStatus": "applications welcome year-round",
+    "howToApplyText": "Email your CV with a short note about what you would like to study. If one of our papers interests you, please tell us its title. We welcome applicants who are new to computational chemistry.",
+    "undergradApplyText": "Email a short introduction and tell us what you would like to learn or study. We will choose your first project together when we meet. We welcome beginners in simulation and coding.",
+    "fields": "Relevant Majors",
+    "fieldsText": "Chemistry, chemical engineering, physics, materials science, computer science, and related fields."
   },
   "common": {
     "backTo": "Back to",

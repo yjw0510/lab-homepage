@@ -6,13 +6,10 @@ import { BeadLayer, type BeadLayerHandle } from "../layers/BeadLayer";
 import { BondLayer, type BondLayerHandle } from "../layers/BondLayer";
 import { useTrajectorySampler } from "../layers/useTrajectorySampler";
 import { buildAdjacency, recenterInto, unwrapFrame } from "../pbcUnwrap";
+import { measureCollectiveBounds, type CollectiveBounds } from "../collectiveBounds";
 import type { DNAAssets } from "../useDNAAssets";
 
-/** Where the painted cloud sits: the midpoint of its extremes and the farthest bead from it. */
-export interface CollectiveBounds {
-  center: [number, number, number];
-  radius: number;
-}
+export type { CollectiveBounds } from "../collectiveBounds";
 
 /** Page 6: Full CG trajectory settle — all terms active. */
 export function Page6Settle({
@@ -51,25 +48,7 @@ export function Page6Settle({
   }, [cgPositions, bonds, box, nBeads]);
 
   useEffect(() => {
-    if (!still || !onBounds) return;
-    const lo = [Infinity, Infinity, Infinity];
-    const hi = [-Infinity, -Infinity, -Infinity];
-    for (let i = 0; i < nBeads; i++) {
-      for (let d = 0; d < 3; d++) {
-        lo[d] = Math.min(lo[d], still[3 * i + d]);
-        hi[d] = Math.max(hi[d], still[3 * i + d]);
-      }
-    }
-    const center: [number, number, number] = [
-      (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2,
-    ];
-    let radius = 0;
-    for (let i = 0; i < nBeads; i++) {
-      radius = Math.max(radius, Math.hypot(
-        still[3 * i] - center[0], still[3 * i + 1] - center[1], still[3 * i + 2] - center[2],
-      ));
-    }
-    onBounds({ center, radius });
+    if (still && onBounds) onBounds(measureCollectiveBounds(still, nBeads));
   }, [still, nBeads, onBounds]);
 
   useFrame(() => {

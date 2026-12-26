@@ -17,32 +17,32 @@ export const LEVELS: LevelConfig[] = [
     label: { en: "Density Functional Theory", ko: "밀도범함수이론" },
     color: "var(--lv-dft-text)",
     steps: 2,
-    scale: { en: "electron density · selected structures", ko: "전자 밀도 · 선택한 구조" },
+    scale: { en: "Electron density", ko: "전자 밀도" },
   },
   {
     id: "mlff",
     label: { en: "Machine-Learning Force Fields", ko: "머신러닝 역장" },
     color: "var(--lv-mlff-text)",
     steps: 2,
-    scale: { en: "atoms · learned forces", ko: "원자 · 학습한 힘" },
+    scale: { en: "Forces predicted by an MLFF", ko: "MLFF로 예측한 힘" },
   },
   {
     id: "allatom",
     label: { en: "All-Atom Molecular Dynamics", ko: "전원자 분자동역학" },
     color: "var(--lv-aa)",
     steps: 2,
-    scale: { en: "atoms · fixed interaction rules", ko: "원자 · 고정된 상호작용 규칙" },
+    scale: { en: "Forces from a classical force field", ko: "고전 역장으로 구한 힘" },
   },
   {
     id: "meso",
     label: { en: "Mesoscale Modeling", ko: "메조스케일 모델링" },
     color: "var(--lv-meso)",
     steps: 2,
-    scale: { en: "beads · collective motion", ko: "비드 · 집단 운동" },
+    scale: { en: "Chains grouped into beads", ko: "비드로 묶은 사슬" },
   },
 ];
 
-const TOTAL_STEPS = LEVELS.reduce((sum, l) => sum + l.steps, 0);
+export const TOTAL_STEPS = LEVELS.reduce((sum, l) => sum + l.steps, 0);
 
 // Precompute level boundaries as progress ranges [start, end)
 interface LevelBoundary {

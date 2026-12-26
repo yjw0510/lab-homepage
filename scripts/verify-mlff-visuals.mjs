@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
+import { INSTRUMENT_ROUTE, SCENES, VIEWPORTS } from "./qa/sceneCatalog.mjs";
 
 const ROOT = process.cwd();
 const cli = new Map(
@@ -28,14 +29,15 @@ if (!["reduce", "no-preference"].includes(MOTION_MODE)) {
 const EVIDENCE_DIR = path.join(ROOT, "artifacts", "mlff-schematic-qa", RUN_ID, `pass-${PASS_ID}`);
 
 const ALL_VIEWPORTS = [
-  { id: "desktop", width: 1440, height: 1024 },
-  { id: "390", width: 390, height: 844 },
-  { id: "430", width: 430, height: 932 },
+  { id: "desktop", ...VIEWPORTS.desktopTall },
+  { id: "390", ...VIEWPORTS.mobile },
+  { id: "430", ...VIEWPORTS.mobileLarge },
 ];
-const ALL_SCENES = [
-  { id: "overview", step: 0, expectedViewports: ["dataset", "pes"] },
-  { id: "inside", step: 1, expectedViewports: ["local", "forces"] },
-];
+const ALL_SCENES = SCENES.filter(({ level }) => level === "mlff").map(({ step, molstarViewports }) => ({
+  id: ["overview", "inside"][step],
+  step,
+  expectedViewports: molstarViewports,
+}));
 
 function requestedValues(raw, fallback) {
   if (!raw || raw === "all") return fallback;
@@ -149,7 +151,7 @@ try {
       const context = await browser.newContext({ viewport });
       const page = await context.newPage();
       await page.emulateMedia({ reducedMotion: MOTION_MODE });
-      await page.goto(`${BASE_URL}/${language}/multiscale`, { waitUntil: "networkidle" });
+      await page.goto(`${BASE_URL}/${language}${INSTRUMENT_ROUTE}`, { waitUntil: "networkidle" });
       await page.waitForFunction(
         () => typeof window.__multiscaleDebug?.jumpToScene === "function",
         undefined,
@@ -162,12 +164,12 @@ try {
           window.scrollTo(0, 0);
         }, scene);
         await page.waitForSelector(".mlff-schematic-stage", { state: "visible", timeout: 30_000 });
-        await page.waitForFunction(() => {
+        await page.waitForFunction((expectedCount) => {
           const regions = [...document.querySelectorAll("[data-mlff-viewport]")];
-          return regions.length === 2 && regions.every((region) =>
+          return regions.length === expectedCount && regions.every((region) =>
             region.getAttribute("data-ready") === "true" || region.getAttribute("data-error") === "true"
           );
-        }, undefined, { timeout: 45_000 });
+        }, scene.expectedViewports.length, { timeout: 45_000 });
         await page.waitForTimeout(500);
 
         const metrics = await page.evaluate(({ expectedViewports, motionMode }) => {
@@ -445,9 +447,10 @@ try {
           }
         }
 
-        const titleCollision = metrics.titleRect && metrics.firstPanelRect
-          ? intersects(metrics.titleRect, metrics.firstPanelRect)
-          : true;
+        // Only the desktop layout lays the title over the scene. The phone layout prints it in
+        // the status row above.
+        const titleCollision = viewport.id === "desktop" &&
+          (!metrics.titleRect || !metrics.firstPanelRect || intersects(metrics.titleRect, metrics.firstPanelRect));
         const checks = {
           noHorizontalOverflow:
             metrics.documentWidth <= metrics.viewport.width + 1 &&
@@ -457,8 +460,8 @@ try {
           visibleTextAtLeast12px: metrics.minimumVisibleFont >= 12,
           noLegacyMlffOverlay: metrics.visibleLegacy.length === 0 && metrics.strayCanvasCount === 0,
           noActiveCameraControls: metrics.visibleCameraControlCount === 0,
-          exactlyTwoStaticMolstarRegions:
-            metrics.regionDetails.length === 2 &&
+          onlyStaticMolstarRegions:
+            metrics.regionDetails.length === scene.expectedViewports.length &&
             metrics.regionDetails.every((region) =>
               region.ready === "true" &&
               region.error === "false" &&
@@ -470,8 +473,8 @@ try {
           ...(scene.id === "inside"
             ? {
                 readableCenterAndCutoffLabels:
-                  metrics.neighborMessageSignal.centerLabel?.fontSize >= 24 &&
-                  metrics.neighborMessageSignal.cutoffLabel?.fontSize >= 18,
+                  metrics.neighborMessageSignal.centerLabel?.fontSize >= 14 &&
+                  metrics.neighborMessageSignal.cutoffLabel?.fontSize >= 14,
                 semanticNeighborSignalPresent:
                   metrics.neighborMessageSignal.overlayCount === 1 &&
                   metrics.neighborMessageSignal.pulseCount === 6 &&

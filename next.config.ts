@@ -36,7 +36,10 @@ const nextConfig: NextConfig = {
     nextImageExportOptimizer_generateAndUseBlurImages: "true",
   },
   pageExtensions: ["js", "jsx", "ts", "tsx"],
+  // AGENTS.md is written by hand; keep `next dev` from adding its own blocks to it.
+  agentRules: false,
   experimental: {
+    agentUpgrade: false,
     // Two root layouts (one per route group) leave no single layout to build a global 404 from,
     // so without this Next emits its own stock English page as out/404.html — the file GitHub
     // Pages serves for every unmatched URL. See src/app/global-not-found.tsx.

@@ -1,5 +1,4 @@
 export const MULTISCALE_TYPE = {
-  sceneTitle: "text-xl leading-7 sm:text-[1.75rem] sm:leading-9",
   panelTitle: "text-lg font-semibold leading-7 text-foreground",
   semititle: "text-base font-semibold leading-6 text-foreground",
   description: "text-[0.9375rem] leading-6 text-muted-foreground",
@@ -17,36 +16,30 @@ export const MULTISCALE_PANEL = {
   surface: "border border-border bg-surface-raised/95 text-foreground",
   desktopOverlay:
     "absolute bottom-5 left-4 right-4 sm:bottom-8 sm:left-8 sm:right-8",
-  // On a phone the mechanism is a band in the document flow, not an overlay. Pinning it
-  // with `absolute inset-3` inside a fixed-height parent is what silently threw away
-  // 386-534px of the mesoscale mapping page: `overflow-hidden` on an absolutely
-  // positioned box clips without producing anything to scroll.
   mobileBand: "relative m-3",
   divider: "border-border",
 } as const;
 
 /**
- * Height of the scene (canvas or schematic) on a phone, per sceneKey. This is the only
- * fixed dimension left on the mobile stage — the mechanism band below it is content-sized,
- * so copy can grow without anyone re-tuning a pixel value.
- *
- * Deliberately fixed pixels rather than a viewport fraction. A `min(px, dvh)` cap was
- * measured and rejected: it cut the scene to 242px in landscape, and a collapsing mobile
- * toolbar fired 14 ResizeObserver callbacks mid-scroll, each one re-fitting the camera
- * (`svh` measured identically). A definite height costs nothing and never churns.
+ * The desktop frame. The stage and the rail meet on the eighth of the twelve column boundaries and
+ * share four rows: the title and the tabs, the scene's key and camera, the scene, the panel under
+ * it and the pager. It fills the screen under the masthead (4rem and its 1px rule) and grows past
+ * it where the rows need more. The loading placeholder draws the same grid.
  */
+export const MULTISCALE_FRAME =
+  "grid min-h-[min(100dvh-4rem-1px,1440px)] w-full max-w-[2880px] grid-cols-[minmax(0,8fr)_minmax(0,4fr)] grid-rows-[auto_4rem_minmax(18rem,1fr)_auto]";
+
+/**
+ * Height of a 3D scene on a phone: four fifths of the screen's width where the screen is upright,
+ * and less on a short one. `svh`, because the height must not follow a collapsing browser toolbar.
+ */
+export const MOBILE_STAGE_HEIGHT = "clamp(60vw, 48svh, 80vw)";
+
+/** Height of the two MLFF pages on a phone, per sceneKey. Their panels are stacked there. */
 export const MOBILE_SCENE_HEIGHT: Record<string, number> = {
-  D6_outputs: 460,
-  D4_scf: 460,
   L1_why: 1382,
   L5_energy_force: 1497,
-  A6_observables: 420,
-  A3_forcefield: 420,
-  M5_collective: 380,
-  M2_mapping: 540,
 };
-
-export const DEFAULT_MOBILE_SCENE_HEIGHT = 460;
 
 export const MULTISCALE_MOTION = {
   stateCycleMs: 3000,

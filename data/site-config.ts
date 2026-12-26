@@ -19,7 +19,7 @@ export const siteConfig = {
     addressKo: "경기도 수원시 영통구 월드컵로 206",
   },
   social: {
-    googleScholar: "https://scholar.google.com/citations?user=LBsdpIYAAAAJ&hl=ko&oi=ao",
+    googleScholar: "https://scholar.google.com/citations?user=LBsdpIYAAAAJ",
     github: "",
     orcid: "0000-0001-8479-401X",
   },

@@ -11,7 +11,7 @@ export const SITE_METADATA: Metadata = {
   keywords: [
     "computational chemistry",
     "molecular dynamics",
-    "machine learning force fields",
+    "machine-learning force fields",
     "Ajou University",
     "Yu Lab",
   ],

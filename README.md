@@ -7,7 +7,7 @@ Bilingual website for the Multiscale Molecular Computational Chemistry Lab at Aj
 - Next.js 16 App Router with React 19 and strict TypeScript
 - Korean and English routes under `src/app/[lang]`
 - Tailwind CSS 4 plus shared theme tokens in `src/app/globals.css`
-- MDX content for publications, news, and multiscale research pages
+- MDX files for publication records, news, and multiscale method articles
 - Static export configured in `next.config.ts`; production output is written to `out/`
 - Three.js, React Three Fiber, Mol*, and D3 for scientific visualizations
 
@@ -30,12 +30,13 @@ Open `http://localhost:3000/ko` or `http://localhost:3000/en`.
 - `src/components/` — shared UI and feature components
 - `src/providers/` — application-wide React providers
 - `src/lib/` and `src/hooks/` — shared libraries and hooks
-- `content/` — MDX publications, news, and multiscale articles
+- `content/` — publication records (bibliography and tags, no commentary), news, and multiscale articles
 - `data/` — typed site, people, funding, navigation, and topic data
 - `public/data/` — scientific datasets consumed by visualizations
 - `public/images/` — static image assets
 - `scripts/` — data generation, capture, and validation tools
 - `docs/multiscale-scene-checklist.yaml` — the eight-scene capture checklist
+- `WRITING_POLICY.md` — the writing policy for all site text
 
 Generated screenshots, traces, reports, and videos are written below `artifacts/` and are intentionally ignored by Git.
 
@@ -48,6 +49,7 @@ Generated screenshots, traces, reports, and videos are written below `artifacts/
 | `npm run lint` | Run ESLint across the repository. |
 | `npm run test` | Run Vitest in watch mode. |
 | `npm run test:run` | Run the Vitest suite once. |
+| `npm run validate:writing` | Check copy length, locale parity, punctuation, and research-identity words. Lists long sentences to reread. |
 | `npm run parse-jcr -- <xlsx>` | Convert a JCR workbook to the impact-factor dataset. |
 | `npm run generate:math-svg` | Regenerate the multiscale mathematical SVG data module. |
 | `npm run capture:multiscale-scenes` | Capture scenes from the YAML checklist. |

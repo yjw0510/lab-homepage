@@ -9,40 +9,17 @@ import {
   useState,
   type ReactNode,
 } from "react";
-
-type Theme = "light" | "dark";
+import { THEME_STORAGE_KEY, applyTheme, readTheme, type Theme } from "./theme";
 
 interface ThemeContextValue {
   theme: Theme;
   setTheme: (theme: Theme) => void;
 }
 
-const STORAGE_KEY = "theme";
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
-function readStoredTheme(): Theme | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    return stored === "light" || stored === "dark" ? stored : null;
-  } catch {
-    return null;
-  }
-}
-
-function applyTheme(theme: Theme) {
-  if (typeof document === "undefined") return;
-  const root = document.documentElement;
-  root.classList.toggle("dark", theme === "dark");
-  root.style.colorScheme = theme;
-}
-
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  // Dark unless the visitor chose otherwise, matching the blocking script in app/shell.tsx.
-  // Consulting the OS here instead put the two out of step: the script painted .dark, then this
-  // stripped it at hydration, so a first-time visitor on a light-mode OS watched the whole page
-  // flip from Flexoki black to 오방색 white on every route.
-  const [theme, setThemeState] = useState<Theme>(() => readStoredTheme() ?? "dark");
+  const [theme, setThemeState] = useState<Theme>(readTheme);
 
   useEffect(() => {
     applyTheme(theme);
@@ -52,7 +29,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setThemeState(nextTheme);
     applyTheme(nextTheme);
     try {
-      window.localStorage.setItem(STORAGE_KEY, nextTheme);
+      window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
     } catch {
       // Ignore storage failures; the UI still reflects the chosen theme.
     }

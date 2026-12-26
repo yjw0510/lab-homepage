@@ -1,42 +1,38 @@
 ---
 title: "Density Functional Theory (DFT)"
 titleKo: "밀도범함수이론(DFT)"
-shortDescription: "DFT calculates how electrons are distributed, revealing energy changes, atomic forces, and reactive regions for selected molecular structures."
-shortDescriptionKo: "DFT는 전자 분포를 계산해 선택한 분자 구조의 에너지 변화와 원자에 작용하는 힘, 반응이 일어날 만한 자리를 찾는다."
+shortDescription: "As a first-principles method, DFT gives the energy of a molecule and the forces on its atoms, which we use to find the favored one among competing reaction pathways."
+shortDescriptionKo: "제일원리 계산의 한 방법으로 분자의 에너지와 원자에 작용하는 힘을 구하여, 경쟁하는 반응 경로 가운데 우세한 경로를 찾는다."
 icon: "Orbit"
 color: "#f97316"
 order: 1
 scale: "0.1-1 nm"
 contentKo: |
-  ## 전자 분포로 화학 변화를 읽는다
+  ## 퍼텐셜 에너지 곡면
 
-  밀도범함수이론(DFT)은 원자핵 주위에 전자가 어떻게 퍼지는지 구하는 양자 계산 방법이다. 화학 결합은 전자를 함께 쓰면서 만들어지므로 전자 분포의 변화로 반응이 일어날 자리와 가능한 구조를 비교한다. DFT는 선택한 원자 배치 하나에 대해 에너지와 각 원자가 받는 힘을 계산한다. 이 값은 실험과 비교하거나 다른 모형을 학습시키는 기준으로 쓴다.
+  제일원리 계산(ab initio or first-principles calculation)은 원자의 배열마다 에너지와 힘을 구한다. 배열에 따라 에너지가 어떻게 달라지는지를 나타낸 것이 퍼텐셜 에너지 곡면(potential energy surface)이다. 안정한 분자는 이 곡면의 극소점(minimum)에, 반응의 전이 상태(transition state)는 극소점 사이의 안장점(saddle point)에 놓인다. 분자의 구조와 반응 경로를 찾기 위해, 연구실에서는 제일원리 계산의 여러 방법 가운데 밀도범함수이론(DFT)으로 이 곡면을 계산한다.
 
-  ## DFT가 맡는 범위
+  ## 경쟁하는 반응 경로
 
-  원자가 움직일 때마다 전자 분포를 다시 풀어야 하고, 전자 수가 늘수록 한 번 푸는 계산량도 가파르게 커진다. 이 비용 때문에 DFT는 작은 계와 신중하게 고른 구조, 전자 이동이 직접 관여하는 화학 변화에 집중한다. 까다로운 문제에서는 실험이나 더 정밀한 참조 계산으로 결과를 검증한다.
+  여러 경로가 경쟁하는 반응에서 어느 쪽이 우세한지 알아내려면 경로마다 활성화 자유 에너지(activation free energy)를 비교해야 한다. 엔탈피만으로는 순서를 잘못 예측할 수 있기 때문이다. 고리형 단위체의 라디칼 중합에서는 다음 단위체가 첨가되는 반응이 고리가 열리는 반응보다 엔탈피 장벽이 낮다. 그러나 첨가 반응은 두 분자가 결합하며 엔트로피를 크게 잃으므로, 자유 에너지로 비교하면 고리가 열리는 반응이 우세하다.
 
-  ## 연구실에서 쓰는 방식
+  반응물 곁의 이온도 장벽을 바꾼다. 1,2-다이카보닐 화합물의 자리옮김(rearrangement)에서 염기의 양이온을 K⁺에서 Ba²⁺로 바꾸면 hydride shift의 장벽이 methyl shift의 장벽보다 높아져 주된 생성물이 달라진다.
 
-  연구실에서는 DFT 결과를 머신러닝 역장(MLFF)의 학습 자료로 쓴다. MLFF는 양자 계산을 학습해 원자 에너지와 힘을 예측하는 모형이다. 학습 자료에는 평범한 액체 구조와 이온 주위의 물이 바뀌는 순간, 결합이 재배열되는 순간처럼 드물고 중요한 배치를 함께 넣는다. 예측 불확실성이 큰 배치는 DFT로 다시 계산해 학습 자료를 넓힌다. 이 순환은 빠른 모형을 양자 계산에 연결하고 학습한 화학 범위를 분명히 정한다.
+  ## 계산 비용과 머신러닝 역장
 
-  ## 다음 규모로 넘기는 값
-
-  참조 자료 한 건에는 원자 종류와 좌표, 전체 에너지, 원자별 힘이 함께 담긴다. 계산 출처도 기록해 나중의 비교가 추적 가능하도록 한다. 다음 계층의 MLFF는 이런 자료 여러 건에서 구조와 에너지의 관계를 배우고 더 큰 계와 긴 궤적으로 계산 범위를 넓힌다.
+  DFT는 원자의 배열이 바뀔 때마다 self-consistent field(SCF) 계산을 다시 해야 하고, 그 비용은 전자 수의 세제곱에 비례한다. 그래서 분자의 반응 경로는 구할 수 있어도 액체처럼 큰 계를 오래 시뮬레이션하기는 어렵다. 이 한계를 넘기 위해 여러 배열에서 구한 에너지와 힘을 머신러닝 역장(MLFF)의 학습 데이터로 사용한다.
 ---
 
-## Reading Chemical Change from Electron Density
+## Potential Energy Surfaces
 
-Density functional theory (DFT) is a quantum-mechanical calculation of how electrons are distributed around atomic nuclei. Because bonds form from shared electrons, changes in that distribution help locate reactive sites, compare possible structures, and estimate energy changes when molecules interact or rearrange. DFT returns an energy and the force on each atom for one chosen arrangement. These quantities can be compared with measurements or used as reference data for other models.
+Ab initio or first-principles calculations give the energy and forces for each arrangement of atoms. The potential energy surface describes how the energy depends on this arrangement. Stable molecules lie at the minima of the surface, and the transition states of reactions lie at the saddle points between them. To find molecular structures and reaction pathways, we calculate this surface with density functional theory (DFT), one of several methods of first-principles calculation.
 
-## Where DFT Fits
+## Competing Reaction Pathways
 
-The electron distribution must be solved again whenever the atoms move, and each solution grows steeply in cost as the number of electrons rises. This cost focuses DFT on small systems, carefully selected snapshots, and chemical changes governed directly by electron motion. Experiments and more demanding reference calculations benchmark difficult cases.
+To identify the favored pathway of a reaction with several competing ones, we compare their activation free energies, because enthalpy alone can predict the wrong order. In the radical polymerization of cyclic monomers, addition of the next monomer has a lower enthalpy barrier than opening of the ring. However, addition combines two molecules and loses a large amount of entropy, so ring opening is favored when the free energies are compared.
 
-## How We Use It
+Ions near the reactants also change the barriers. In the rearrangement of 1,2-dicarbonyl compounds, replacing K⁺ with Ba²⁺ as the cation of the base raises the barrier of the hydride shift above that of the methyl shift, and the main product changes.
 
-In our work, DFT supplies examples for a machine-learning force field (MLFF), a model trained to predict atomic energies and forces. The examples include ordinary liquid structures and rarer arrangements, such as water entering an ion's shell or a bond rearranging. Configurations with high MLFF uncertainty return to DFT and expand the training data. This loop anchors the faster model to quantum calculations and defines its trained chemistry.
+## Computational Cost and Machine-Learning Force Fields
 
-## What Moves to the Next Scale
-
-Each reference record pairs atomic species and coordinates with energy and forces. The record also identifies how the calculation was produced, so later comparisons remain traceable. An MLFF learns the relationship across many such records and extends it to larger systems and longer trajectories.
+DFT requires a new self-consistent field (SCF) calculation for every arrangement of atoms, and its cost increases with the cube of the number of electrons. The reaction pathways of molecules remain affordable, but long simulations of large systems such as liquids are difficult. To overcome this limit, we use the energies and forces calculated for many arrangements as training data for machine-learning force fields (MLFFs).

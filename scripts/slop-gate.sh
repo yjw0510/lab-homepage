@@ -1,46 +1,61 @@
 #!/bin/bash
 # Mechanical anti-slop gate (DESIGN.md "Anti-slop enforcement").
-# Greps the redesigned chrome surfaces for banned signatures. Exit 1 on hits.
+# Searches src/app, src/components and the dictionaries for banned signatures. Exit 1 on hits,
+# and also when a search itself fails. Needs only the bash, find, perl and grep that ship with
+# macOS.
 cd "$(dirname "$0")/.." || exit 1
 
-CHROME="src/components/layout src/components/ui src/components/home src/components/publications src/components/news src/components/people src/components/contact src/components/funding src/components/topics src/app/[lang]/page.tsx src/app/[lang]/publications src/app/[lang]/news src/app/[lang]/people src/app/[lang]/contact src/app/[lang]/funding src/app/[lang]/research-topics"
-MSCHROME="src/components/multiscale/MultiscaleOverview.tsx src/components/multiscale/ConceptText.tsx src/components/multiscale/RightRail.tsx src/components/multiscale/MobileStatusRow.tsx src/components/multiscale/MobileViewerToolbar.tsx"
+# Print the TypeScript, TSX and JSON under the given paths as path:line:text with the comments
+# blanked out. A note about a dash is not a dash in the copy.
+sources() {
+  find "$@" -type f \( -name '*.ts' -o -name '*.tsx' -o -name '*.json' \) ! -name '*.test.*' -print0 |
+    xargs -0 perl -0777 -ne '
+      BEGIN { $SIG{__WARN__} = sub { die @_ } }
+      s{/\*.*?\*/}{$& =~ s/[^\n]//gr}gse;
+      s{(^|[^:])//.*}{$1}gm;
+      my $line = 0;
+      print map { ++$line; "$ARGV:$line:$_\n" } split /\n/;'
+}
+
+# The folders that draw the science keep their own palette (DESIGN.md appendix), so the two
+# colour and label checks at the end skip them. The other checks cover every folder.
+SCIENCE='^src/components/multiscale/(allatom|dft|dna|equations|mlff|molstar|overlays|plots|schematics)/'
+
+set -o pipefail
+everything=$(sources src/app src/components) &&
+  chrome=$(printf '%s\n' "$everything" | grep -Ev "$SCIENCE") &&
+  dictionaries=$(sources messages data/topics.ts) || { echo "ERROR: could not read the sources"; exit 1; }
 
 fail=0
 check() {
-  local name="$1"; shift
-  local hits
-  hits=$(grep -rn "$@" 2>/dev/null)
-  if [ -n "$hits" ]; then
+  local name="$1" pattern="$2" text="$3" hits status
+  hits=$(printf '%s\n' "$text" | grep -E -e "$pattern")
+  status=$?
+  if [ $status -eq 1 ]; then
+    echo "pass: $name"
+    return
+  fi
+  fail=1
+  if [ $status -eq 0 ]; then
     echo "FAIL: $name"
     echo "$hits" | head -12
-    echo "---"
-    fail=1
   else
-    echo "pass: $name"
+    echo "ERROR: $name: grep exited with $status"
   fi
+  echo "---"
 }
 
-# Comment lines (// , /* , {/* ) are code, not visible copy; skip them.
-# shellcheck disable=SC2086
-check "em/en-dash in visible strings (tsx)" -P '^(?!\s*(//|/?\*|\{/\*)).*[—–]' $CHROME $MSCHROME --include='*.tsx'
-check "em/en-dash in dict strings" -E '[—–]' messages/ data/topics.ts
-# shellcheck disable=SC2086
-check "rounded corners in chrome" -E 'rounded-(sm|md|lg|xl|2xl|3xl|full)' $CHROME $MSCHROME --include='*.tsx'
-# shellcheck disable=SC2086
-check "backdrop blur / glass" -E 'backdrop-blur' $CHROME $MSCHROME --include='*.tsx'
-# shellcheck disable=SC2086
-check "gradient text" -E 'bg-clip-text' $CHROME $MSCHROME --include='*.tsx'
-# shellcheck disable=SC2086
-check "side-stripe accents" -E 'border-l-(2|4|8) |border-l-(2|4|8)"' $CHROME $MSCHROME --include='*.tsx'
-# shellcheck disable=SC2086
-check "scroll cue / bounce" -E 'animate-bounce' $CHROME $MSCHROME --include='*.tsx'
-# shellcheck disable=SC2086
-check "rainbow tag/category color usage" -E 'getTagColor|getCategoryColor' $CHROME --include='*.tsx'
-# shellcheck disable=SC2086
-check "raw tailwind palette colors in chrome" -E '(text|bg|border)-(red|blue|green|amber|purple|violet|cyan|teal|emerald|sky|fuchsia|orange|yellow|pink|rose|indigo|lime|slate|gray|zinc|stone|neutral)-[0-9]' $CHROME $MSCHROME --include='*.tsx'
-# shellcheck disable=SC2086
-check "uppercase-tracked eyebrows (budget: audit manually if >0)" -E 'uppercase[^"]*tracking-|tracking-\[[^]]*\][^"]*uppercase' $CHROME --include='*.tsx'
+# Alternation, not a bracket: in the C locale a bracket matches single bytes of Korean text.
+check "em/en-dash in visible strings" '—|–' "$everything"
+check "em/en-dash in dict strings" '—|–' "$dictionaries"
+check "rounded corners" "[[:space:]\"'\`:]rounded([[:space:]\"'\`]|-([^n]|n[^o]))" "$everything"
+check "backdrop blur / glass" 'backdrop-blur' "$everything"
+check "gradient text" 'bg-clip-text' "$everything"
+check "side-stripe accents" 'border-l-(2|4|8)[[:space:]"]' "$everything"
+check "scroll cue / bounce" 'animate-bounce' "$everything"
+check "rainbow tag/category color usage" 'getTagColor|getCategoryColor' "$everything"
+check "raw tailwind palette colors in chrome" '(text|bg|border)-(red|blue|green|amber|purple|violet|cyan|teal|emerald|sky|fuchsia|orange|yellow|pink|rose|indigo|lime|slate|gray|zinc|stone|neutral)-[0-9]' "$chrome"
+check "uppercase-tracked eyebrows (budget: audit manually if >0)" 'uppercase[^"]*tracking-|tracking-\[[^]]*\][^"]*uppercase' "$chrome"
 
 echo
 if [ $fail -eq 0 ]; then echo "SLOP GATE: ALL PASS"; else echo "SLOP GATE: FAILURES ABOVE"; fi

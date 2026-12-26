@@ -1,112 +1,49 @@
 "use client";
 
-import { useState, useRef } from "react";
-import type { ResearchTopic } from "@/types/topic";
-import type { Publication } from "@/types/publication";
-import type { Dictionary } from "@/app/[lang]/dictionaries";
-import { TopicIndex } from "./TopicIndex";
-import { PaperOverview } from "./PaperOverview";
+import { useState } from "react";
+import type { PublicationSummary } from "@/types/publication";
+import type { ResearchTopic, TopicPapers } from "@/types/topic";
+import { closeTopic, openTopic, switchTopic, useTopicInAddress } from "./openTopic";
 import { TopicDrawer } from "./TopicDrawer";
-import { BezierOverlay } from "./BezierOverlay";
-import { TopicSidebar } from "./TopicSidebar";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { cn } from "@/lib/utils";
+import { TopicStrips } from "./TopicStrips";
 
 interface Props {
+  /** The sentence over the strips, one part for each pair of topics. */
+  headline: string;
   topics: ResearchTopic[];
-  publications: Publication[];
-  paperCounts: Record<string, number>;
+  /** Newest first. */
+  publications: PublicationSummary[];
+  topicPapers: TopicPapers;
   lang: string;
-  dict: Dictionary;
 }
 
-export function TopicsPageClient({
-  topics,
-  publications,
-  paperCounts,
-  lang,
-  dict,
-}: Props) {
-  const [activeTopicId, setActiveTopicId] = useState<string | null>(null);
-  const [hoveredPubSlug, setHoveredPubSlug] = useState<string | null>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const hasSidebar = useMediaQuery("(min-width: 1024px)");
+export function TopicsPageClient({ headline, topics, publications, topicPapers, lang }: Props) {
+  const topicInAddress = useTopicInAddress();
+  const openTopicId = topics.some((t) => t.id === topicInAddress) ? topicInAddress : null;
+  const [from, setFrom] = useState<DOMRect | null>(null);
 
   return (
-    <div className="py-20 sm:py-28">
-      {/* Gutter on the clamped element, not outside it. Applied to the outer div, `mx-auto`
-          absorbs it and the column measures 1152px instead of the declared 1088, so body
-          content on these four routes ruled 32px wider than the navbar above and the footer
-          below it on the same screen. */}
-      <div className="mx-auto max-w-6xl px-6 sm:px-8">
-        {/* Masthead: display title + subtitle over a double rule */}
-        <header className="mb-14 sm:mb-20">
-          <h1 className="type-display text-[37px] text-foreground sm:text-[49px]">
-            {dict.topics.title}
-          </h1>
-          <p className="mt-4 max-w-[34rem] leading-relaxed text-muted-foreground">
-            {dict.topics.subtitle}
-          </p>
-          <div className="mt-8 h-[3px] border-y border-border-strong" />
-        </header>
-
-        <TopicIndex
-          topics={topics}
-          paperCounts={paperCounts}
-          lang={lang}
-          activeTopicId={activeTopicId}
-          onTopicClick={setActiveTopicId}
-        />
-
-        {/* The sidebar sits beside the paper list only, where it is the hover-curve
-            target. Beside the index it repeated the same titles as a second contents list. */}
-        <div
-          ref={containerRef}
-          className={cn("relative", hasSidebar && "grid grid-cols-12 gap-x-8")}
-        >
-          {hasSidebar && (
-            <aside className="col-span-3">
-              <div className="sticky top-20">
-                <TopicSidebar
-                  topics={topics}
-                  publications={publications}
-                  lang={lang}
-                  hoveredPubSlug={hoveredPubSlug}
-                  onTopicClick={setActiveTopicId}
-                />
-              </div>
-            </aside>
-          )}
-
-          <div className={cn(hasSidebar && "col-span-9")}>
-            <PaperOverview
-              publications={publications}
-              topics={topics}
-              lang={lang}
-              hoveredPubSlug={hoveredPubSlug}
-              onPubHover={setHoveredPubSlug}
-            />
-          </div>
-
-          {hasSidebar && (
-            <BezierOverlay
-              containerRef={containerRef}
-              hoveredPubSlug={hoveredPubSlug}
-              publications={publications}
-              topics={topics}
-            />
-          )}
-        </div>
-      </div>
-
+    <>
+      <TopicStrips
+        headline={headline}
+        topics={topics}
+        lang={lang}
+        paused={openTopicId !== null}
+        onTopicClick={(id, strip) => {
+          setFrom(strip);
+          openTopic(id);
+        }}
+      />
       <TopicDrawer
-        topicId={activeTopicId}
+        topicId={openTopicId}
         topics={topics}
         publications={publications}
+        topicPapers={topicPapers}
         lang={lang}
-        onClose={() => setActiveTopicId(null)}
-        onTopicSwitch={setActiveTopicId}
+        from={from}
+        onClose={closeTopic}
+        onTopicSwitch={switchTopic}
       />
-    </div>
+    </>
   );
 }

@@ -1,7 +1,5 @@
-import React from "react";
-
 /**
- * Korean → English term pairs for ruby annotation.
+ * Korean → English term pairs for the first mention of a term.
  * Order does not matter — the matching algorithm finds the earliest
  * occurrence in text and breaks ties by preferring the longer term.
  */
@@ -29,7 +27,6 @@ const TERMS: readonly [string, string][] = [
   ["능동 학습", "active learning"],
   ["참조 데이터", "reference data"],
   ["샘플링", "sampling"],
-  ["제일원리", "ab initio"],
   ["전원자", "all-atom"],
   ["역장 항", "force-field term"],
   ["전이성", "transferability"],
@@ -105,16 +102,11 @@ const TERMS: readonly [string, string][] = [
 
 /**
  * Scan text for Korean terms and wrap the first occurrence of each
- * in a <ruby> React element.  Already-used terms (tracked via usedTerms)
+ * with its English in brackets, at the size of the text.  Already-used terms (tracked via usedTerms)
  * are skipped, so each term is annotated at most once per section.
  */
-export function wrapKoreanTerms(
-  text: string,
-  keyPrefix: string | number,
-  keyCounter: { value: number },
-  usedTerms: Set<string>,
-): React.ReactNode[] {
-  if (!text) return [];
+export function wrapKoreanTerms(text: string, usedTerms: Set<string>): string {
+  if (!text) return text;
 
   // Find the earliest-occurring unused term; prefer longer at ties
   let bestIdx = Infinity;
@@ -133,7 +125,7 @@ export function wrapKoreanTerms(
     }
   }
 
-  if (!bestEntry) return [text];
+  if (!bestEntry) return text;
 
   const [ko, en] = bestEntry;
   usedTerms.add(ko);
@@ -144,25 +136,12 @@ export function wrapKoreanTerms(
   const before = text.slice(0, bestIdx);
   const after = text.slice(bestIdx + ko.length);
 
-  const nodes: React.ReactNode[] = [];
-  if (before) nodes.push(before);
+  // "배제 부피 효과(excluded volume effect)" already gives the English in the text itself.
+  if (/^[^().]*\(([^)]*)\)/.exec(after)?.[1].includes(en)) return wrapKoreanTerms(text, usedTerms);
 
-  nodes.push(
-    React.createElement(
-      "ruby",
-      {
-        key: `${keyPrefix}-rb-${keyCounter.value++}`,
-        className: "term-ruby",
-      },
-      ko,
-      React.createElement("rp", null, "("),
-      React.createElement("rt", null, en),
-      React.createElement("rp", null, ")"),
-    ),
-  );
-
-  // Recurse on the remaining text
-  nodes.push(...wrapKoreanTerms(after, keyPrefix, keyCounter, usedTerms));
-
-  return nodes;
+  // An abbreviation that follows in its own brackets joins the English: "(density functional
+  // theory, DFT)". The word joiner keeps the particle on the line of the bracket.
+  const short = /^\(([A-Za-z0-9-]+)\)/.exec(after);
+  const rest = after.slice(short?.[0].length ?? 0);
+  return `${before}${ko}(${en}${short ? `, ${short[1]}` : ""})\u2060${wrapKoreanTerms(rest, usedTerms)}`;
 }

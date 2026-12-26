@@ -27,8 +27,8 @@ export const VDW_NM: Record<string, number> = {
 };
 
 /**
- * The widest ball in a scene is drawn this fraction of the shortest bond it sits on, and the
- * rest follow by their van der Waals ratios. Expressed against the bond rather than as an
+ * The widest ball in a scene has a diameter of this fraction of the shortest bond it sits on, and
+ * the rest follow by their van der Waals ratios. Expressed against the bond rather than as an
  * absolute radius because the scenes are not all in the same units: the MLFF glyph works in
  * its own schematic space, and a nanometre-sized radius there drew atoms as specks.
  */
@@ -37,8 +37,9 @@ export const BALL_CLEARANCE = 0.8;
 export const STICK_TO_BALL = 0.35;
 
 /**
- * Element colours. The all-atom tier's palette, which is the one the reader meets first and
- * the one every other scene now matches.
+ * Element colours, read by the MLFF and mesoscale scenes. The DFT and electrolyte stages take
+ * the same values as Mol* colours from molstar/appearance.ts and their own tables, so a change
+ * here has to be made there too.
  */
 export const ELEMENT_HEX: Record<string, string> = {
   H: "#f3f4f6",
@@ -47,8 +48,8 @@ export const ELEMENT_HEX: Record<string, string> = {
   O: "#ef4444",
   F: "#7dd3fc",
   Na: "#8b5cf6",
-  // The only metal centre in these scenes. Green rather than another violet: it sits inside a
-  // ring of four nitrogens and has to read against them, not with the alkali ions.
+  // No scene draws it at present. Green rather than another violet, so that a metal centre does
+  // not read as one of the alkali ions.
   Mg: "#22c55e",
   P: "#f97316",
   S: "#fbbf24",

@@ -3,6 +3,7 @@ import Link from "next/link";
 import "./globals.css";
 import { AppShell } from "./shell";
 import { LocalePrefixRedirect } from "@/components/layout/LocalePrefixRedirect";
+import { Wordmark } from "@/components/layout/Wordmark";
 
 export const metadata: Metadata = {
   title: "404 | Yu Lab",
@@ -22,43 +23,29 @@ export const metadata: Metadata = {
  *
  * It sits outside `[lang]`, so like the redirect stub it has no dictionary and answers in both
  * languages rather than picking one: one link home per language, since `/` lands on English.
- * The wordmark is static for the same reason.
+ * The wordmark is not a link for the same reason.
  */
 export default function GlobalNotFound() {
   return (
     <AppShell lang="en">
       <LocalePrefixRedirect />
-      <header className="border-b border-border">
-        <div className="mx-auto flex min-h-16 max-w-6xl items-center px-6 sm:px-8">
-          <div className="flex items-baseline gap-2 text-foreground">
-            <span aria-hidden="true" className="inline-block h-2.5 w-2.5 self-center bg-primary" />
-            <span className="type-heading text-[15px] leading-[1.7]">Yu Lab</span>
-          </div>
-        </div>
+      <header className="mx-auto flex min-h-16 w-full max-w-6xl items-center px-6 sm:px-8">
+        <Wordmark />
       </header>
-      <main className="flex flex-1 flex-col items-center justify-center px-6 py-24 text-center">
-        <h1 className="type-display mb-4 text-6xl text-primary">404</h1>
-        <p lang="ko" className="text-xl text-muted-foreground">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-6 pt-8 pb-16 text-body text-foreground sm:px-8 md:pt-10">
+        <h1 className="text-page">404</h1>
+        <p lang="ko" className="mt-4">
           페이지를 찾을 수 없습니다.
         </p>
-        <p className="mt-1 text-xl text-muted-foreground">Page not found.</p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link
-            href="/ko"
-            lang="ko"
-            hrefLang="ko"
-            className="type-lead inline-flex min-h-11 items-center bg-primary-fill px-6 py-3 text-primary-foreground transition-colors hover:bg-primary-fill/90"
-          >
+        <p>Page not found.</p>
+        <p className="mt-4 flex flex-wrap gap-x-8">
+          <Link href="/ko" lang="ko" hrefLang="ko" className="link inline-flex min-h-12 items-center">
             한국어 홈
           </Link>
-          <Link
-            href="/en"
-            hrefLang="en"
-            className="type-lead inline-flex min-h-11 items-center border border-border-strong px-6 py-3 text-foreground transition-colors hover:bg-muted"
-          >
+          <Link href="/en" hrefLang="en" className="link inline-flex min-h-12 items-center">
             English home
           </Link>
-        </div>
+        </p>
       </main>
     </AppShell>
   );

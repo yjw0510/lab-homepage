@@ -7,17 +7,37 @@ import { EQUATIONS } from "./equationConfigs";
 import type { EquationSegment, SubEquation } from "./equationConfigs";
 import type { AllAtomForceFieldTerm } from "../allatom/allAtomPagePolicy";
 
+interface SegmentRenderOptions {
+  activeTerms: string[];
+  accentColor: string;
+  interactiveTerms?: readonly AllAtomForceFieldTerm[];
+  hoveredTerm?: AllAtomForceFieldTerm | null;
+  selectedTerm?: AllAtomForceFieldTerm | null;
+  onTermHover?: (term: AllAtomForceFieldTerm) => void;
+  onTermLeave?: () => void;
+  onTermClick?: (term: AllAtomForceFieldTerm) => void;
+  lang: string;
+}
+
+interface EquationDisplayProps extends Omit<SegmentRenderOptions, "lang"> {
+  equationKey: string;
+  detailMode?: "single" | "grouped" | "hidden";
+  lang?: string;
+}
+
 function renderSegments(
   segments: EquationSegment[],
-  activeTerms: string[],
-  accentColor: string,
-  interactiveTerms?: readonly AllAtomForceFieldTerm[],
-  hoveredTerm?: AllAtomForceFieldTerm | null,
-  selectedTerm?: AllAtomForceFieldTerm | null,
-  onTermHover?: (term: AllAtomForceFieldTerm) => void,
-  onTermLeave?: () => void,
-  onTermClick?: (term: AllAtomForceFieldTerm) => void,
-  lang = "en",
+  {
+    activeTerms,
+    accentColor,
+    interactiveTerms,
+    hoveredTerm,
+    selectedTerm,
+    onTermHover,
+    onTermLeave,
+    onTermClick,
+    lang,
+  }: SegmentRenderOptions,
 ) {
   return segments.map((seg, i) => {
     const html = katex.renderToString(seg.latex, {
@@ -70,29 +90,12 @@ function renderSegments(
 
 export function EquationDisplay({
   equationKey,
-  activeTerms,
-  accentColor,
   detailMode = "single",
-  interactiveTerms,
-  hoveredTerm,
-  selectedTerm,
-  onTermHover,
-  onTermLeave,
-  onTermClick,
   lang = "en",
-}: {
-  equationKey: string;
-  activeTerms: string[];
-  accentColor: string;
-  detailMode?: "single" | "grouped" | "hidden";
-  interactiveTerms?: readonly AllAtomForceFieldTerm[];
-  hoveredTerm?: AllAtomForceFieldTerm | null;
-  selectedTerm?: AllAtomForceFieldTerm | null;
-  onTermHover?: (term: AllAtomForceFieldTerm) => void;
-  onTermLeave?: () => void;
-  onTermClick?: (term: AllAtomForceFieldTerm) => void;
-  lang?: string;
-}) {
+  ...termOptions
+}: EquationDisplayProps) {
+  const { activeTerms } = termOptions;
+  const segmentOptions: SegmentRenderOptions = { ...termOptions, lang };
   const eqSet = EQUATIONS[equationKey];
   const subEquations = eqSet?.subs;
 
@@ -116,21 +119,10 @@ export function EquationDisplay({
   return (
     <div
       className="border-y border-border py-3"
-      aria-label={lang === "ko" ? "현재 단계의 계산 관계" : eqSet.main.ariaLabel}
+      aria-label={lang === "ko" ? "이 화면의 계산식" : eqSet.main.ariaLabel}
     >
       <div className="scientific-equation flex flex-wrap items-baseline gap-x-0 overflow-x-auto px-1 py-1 text-foreground">
-        {renderSegments(
-          eqSet.main.segments,
-          activeTerms,
-          accentColor,
-          interactiveTerms,
-          hoveredTerm,
-          selectedTerm,
-          onTermHover,
-          onTermLeave,
-          onTermClick,
-          lang,
-        )}
+        {renderSegments(eqSet.main.segments, segmentOptions)}
       </div>
 
       {detailMode === "grouped" && groupedSubs.length > 0 && (
@@ -139,21 +131,10 @@ export function EquationDisplay({
             <div
               key={sub.termId}
               className="scientific-equation-sub border border-border bg-muted/40 px-3 py-2.5 text-muted-foreground"
-              aria-label={lang === "ko" ? "선택한 상호작용의 계산 관계" : sub.ariaLabel}
+              aria-label={lang === "ko" ? "선택한 상호작용의 계산식" : sub.ariaLabel}
             >
               <div className="flex flex-wrap items-baseline gap-x-0.5">
-                {renderSegments(
-                  sub.segments,
-                  activeTerms,
-                  accentColor,
-                  interactiveTerms,
-                  hoveredTerm,
-                  selectedTerm,
-                  onTermHover,
-                  onTermLeave,
-                  onTermClick,
-                  lang,
-                )}
+                {renderSegments(sub.segments, segmentOptions)}
               </div>
             </div>
           ))}
@@ -163,20 +144,9 @@ export function EquationDisplay({
       {detailMode === "single" && activeSub && (
         <div
           className="scientific-equation-sub mt-3 flex flex-wrap items-baseline gap-x-0 border-t border-border pt-3 text-muted-foreground"
-          aria-label={lang === "ko" ? "선택한 상호작용의 계산 관계" : activeSub.ariaLabel}
+          aria-label={lang === "ko" ? "선택한 상호작용의 계산식" : activeSub.ariaLabel}
         >
-          {renderSegments(
-            activeSub.segments,
-            activeTerms,
-            accentColor,
-            interactiveTerms,
-            hoveredTerm,
-            selectedTerm,
-            onTermHover,
-            onTermLeave,
-            onTermClick,
-            lang,
-          )}
+          {renderSegments(activeSub.segments, segmentOptions)}
         </div>
       )}
     </div>

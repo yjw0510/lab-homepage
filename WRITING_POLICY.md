@@ -1,162 +1,823 @@
-# Yu Lab Website Writing Policy
+# Yu Lab 홈페이지 글쓰기 규칙
 
-This policy applies to every reader-facing sentence on the site, including metadata,
-captions, accessibility labels, news, recruitment copy, and Korean localization.
+홈페이지의 글은 전산화학을 처음 접한 사람이 한 번 읽고 이해할 수 있어야 하고, 전공자가 읽어도 틀림이 없어야 한다. 이 규칙은 본문과 제목, 버튼, 그림 속 글자, 그림 설명, 화면 낭독기용 문구, 검색 결과에 나오는 설명에 적용한다. 작업 지시와 보고, 코드 주석처럼 방문자에게 보이지 않는 글도 이 기준으로 쓴다.
 
-## 1. Reader and author
+## 규칙을 쓰는 법
 
-- Write for prospective graduate students and public-sector readers who do not yet
-  know computational chemistry.
-- Write as a computational chemist. Lead with the question and the modeling choice;
-  use an application system as evidence, not as a claim of domain authority.
-- English is the source text. Korean is a fresh rendering of the same meaning, not a
-  sentence-by-sentence translation.
+### 판정
 
-## 2. House voice
+문장이 좋은지는 읽어서 판정한다. 규칙에 나온 단어를 검색해 바꾸면 결함이 다른 단어로 옮겨 가고, 멀쩡한 문장까지 어색해진다. 문장마다 어색한지, 앞뒤 흐름이 이상한지, 기계가 쓴 글처럼 들리는지 묻는다. 걸리는 문장이 있으면 왜 그런지 말로 설명한 다음에 고친다. 이유를 모른 채 고친 문장에서는 표현이 바뀐 결함이 되돌아온다.
 
-The reference style is compact, factual, and result-led. A research paragraph should
-normally move through three functions:
+예문은 결함의 방향을 보여 준다. 예문을 닮은 문장을 찾는 데서 멈추지 말고, 원인이 같은 문장을 글 전체에서 찾는다. 반대로 규칙을 문장의 길이나 사실의 개수 같은 기계적인 기준으로 바꾸지 않는다. 그런 기준에 맞춘 글은 단조롭다.
 
-1. Name the material behavior or scientific problem.
-2. State the computational approach in plain language, defining the one term the
-   reader needs.
-3. Give the finding and why it changes what can be predicted or designed.
+고친 문장이 원래 문장보다 확실히 낫지 않으면 원래 문장을 둔다. 고치지 않아도 되는 예는 부록에 있다.
 
-Use concrete verbs such as `compute`, `compare`, `trace`, `resolve`, and `predict`.
-Prefer one claim per sentence. End when the finding lands; do not add a generic promise
-about future impact.
+### 적용하는 언어
 
-State the claim directly. Avoid rhetorical antithesis such as `not X but Y`, `rather
-than`, `instead of`, `A가 아니라 B`, `뿐 아니라`, and concessive `~지만` framing.
-Scientific scope belongs in the subject or domain of the claim:
+1장부터 5장까지와 8장, 9장은 한국어와 영어에 함께 적용한다. 6장은 한국어 글에, 7장은 영어 글에 적용한다. 10장에는 이 홈페이지에서 따로 결정한 내용을 모았다.
 
-- Write “For the salts and models examined, the results follow one comparison curve.”
-- Write “Training coverage defines the chemistry represented by the MLFF.”
-- Write “The trajectories measure reduced mobility; the model attributes it to
-  confinement resistance.”
+### 규칙의 순서와 우선순위
 
-Keep functional negation when it conveys an actual state or instruction, such as an
-eligibility rule, empty result, loading error, or genuinely unoccupied orbital.
+자주 생기는 결함을 앞 장에 두고 자세히 설명했다. 규칙이 서로 부딪치면 사실과 연구 정체성(9장, 10.1)을 먼저 지키고, 그다음으로 독자의 이해(2장)를 따른다. 덜어 내라는 규칙과 설명하라는 규칙이 부딪칠 때는 그 문장이 없어도 독자가 글을 이해하는지로 판단한다.
 
-Avoid mission-language and AI boilerplate: `delve`, `robust`, `comprehensive`,
-`innovative`, `transformative`, `leverage`, `foster`, `enhance`, `pivotal`,
-`multifaceted`, `crucial`, `vital`, `furthermore`, `moreover`, and `it is worth noting`.
-Delete claims such as “X is important” unless the sentence states what X changes.
+### 예문
 
-## 3. Depth and length by section
+표의 왼쪽은 고칠 글이고 오른쪽은 고친 글이다. 모두 규칙을 설명하려고 지은 문장이므로 연구 결과로 인용하지 않는다. 실제로 고칠 때는 앞뒤 문장에 맞춰 다시 쓴다.
 
-### Home
+## 1. 이야기의 흐름
 
-- Purpose: identify the lab, its method-centered identity, and the class of questions it
-  answers.
-- Hero description: 18–30 English words.
-- Section subtitle: no more than 24 English words.
-- Specimen captions may identify the modeling scale, system, and one size cue. Do not
-  list software, ensembles, temperatures, runtimes, electronic-structure settings, or
-  other protocol details.
+### 1.1 첫 문장의 요점
 
-### Multiscale
+글과 문단은 무엇을 알아내려 하는지, 또는 무엇을 알아냈는지로 시작한다. 절차와 배경이 먼저 나오면 독자는 왜 읽는지 모른 채 따라가야 한다. 세부 결과를 첫머리로 옮기는 것으로는 요점이 되지 않는다. 독자가 그 결과가 어떤 질문의 답인지 아직 모르기 때문이다.
 
-- Purpose: teach why several representations are needed and what each can answer.
-- Interactive `question`: 12–28 English words.
-- Interactive `concept`: 45–80 English words.
-- Interactive `takeaway`: 12–30 English words.
-- Method-page body: 220–320 English words, excluding publication citations.
-- Explain the tradeoff between resolution and reach. Do not teach basis sets, levels of
-  theory, thermostat or barostat choices, integration schemes, software packages, or
-  parameter recipes.
+연구를 소개할 때는 이해하려는 현상과 관점을 먼저 쓴다. 이어서 그 현상을 설명하기 어려웠던 이유를 말하고, 방법과 결과로 넘어간다. 문단마다 첫 문장을 모아 읽었을 때 글의 내용을 말할 수 있으면 순서가 맞다.
 
-### Research Topics
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 물 분자를 상자에 넣고 머신러닝 역장으로 궤적을 계산한다. 궤적에서 확산 계수를 구하고 순수한 물과 비교한다. | 소금을 녹이면 물의 확산이 왜 느려지는지 알아내려고 물 분자의 움직임을 계산한다. 머신러닝 역장으로 궤적을 얻고, 확산 계수를 순수한 물과 비교한다. |
+| 연구 소개의 첫 문장: KCl 수용액에서는 수소 결합의 재배열이 빨라졌다. | 염의 종류에 따라 물의 확산이 달라지는 현상을 물 분자들의 집단 운동으로 이해하려 한다. |
+| We pull a probe through the sample at a fixed speed and record the force. | We want to know how a glass resists a small moving object. To find out, we pull a probe through a model glass and calculate the force on it. |
 
-- Purpose: show what the lab has actually studied, why, how, and what the papers found.
-- Use the paper corpus as the evidence boundary.
-- Keep each description near 45–55% of its August 2026 pre-edit length:
+### 1.2 문장 사이의 관계
 
-| Topic | English target |
-| --- | ---: |
-| Self-assembly of nanoparticles and colloids | 215–255 words |
-| Molecular simulation of polymers | 140–180 words |
-| Aqueous chemistry with ML force fields | 205–240 words |
-| Chemical reaction simulation (ab initio and MLFF) | 120–160 words |
-| Glass dynamics and microrheology | 150–185 words |
-| Multiscale modeling of hydrogels | 130–165 words |
-| Collaborative projects | 65–90 words |
-| Research directions under development | 125–160 words |
+문장은 앞 문장을 받아 다음 문장으로 이어진다. 사실을 하나씩 놓으면 저마다 맞는 말이어도 사전처럼 읽히고, 독자는 글이 어디로 가는지 짐작하지 못한다. 문장의 순서를 바꿔 읽어도 뜻이 달라지지 않으면 아직 나열이다.
 
-- Two paragraphs are usually enough for a multi-paper topic. Use a short list only when
-  the reader is genuinely choosing among independent projects.
-- One informative number may remain when it changes the interpretation. A chain of
-  temperatures, exponents, sample counts, rates, or dimensions does not belong here.
-- Define the evidence boundary in positive terms. Name the systems, models, observables,
-  and training domain covered by the claim. A matching exponent supports a proposed
-  mechanism; a direct mechanism test requires its own evidence.
+여러 사실을 잇기 전에 그 사실들을 묶는 주장을 먼저 세운다. 그다음 「그런데」, 「그래서」, 「또한」 같은 접속어나 앞 문장에 나온 말로 관계를 드러낸다. 묶는 주장이 없는 글에 접속어를 끼우면 여전히 나열로 읽힌다. 글을 줄인 뒤에는 끊어진 곳이 없는지 처음부터 다시 읽고, 끊어졌으면 문장을 고쳐 잇는다.
 
-### Publications, People, News, Funding, and Contact
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 유리는 무질서한 구조를 지닌다. 유리의 점도는 온도에 따라 급격히 변한다. 탐침을 끌면 국소적인 저항을 알 수 있다. | 유리 안에는 빠르게 움직이는 곳과 거의 멈춘 곳이 섞여 있다. 그런데 재료 전체를 변형시키면 평균적인 반응이 나온다. 그래서 작은 탐침을 끌면서 지나는 곳마다 받는 저항을 계산한다. |
+| Classical force fields are fast. They use fixed formulas. KCl speeds up the diffusion of water. | Classical force fields are fast because they use fixed formulas. However, the ones we compared did not show that KCl speeds up the diffusion of water. |
 
-- Publication summary: 25–45 English words; method plus principal finding.
-- PI biography, if shown: 110–150 English words; research identity before chronology.
-- News body: 80–140 English words unless the announcement needs instructions.
-- Recruitment instructions: direct, welcoming, and specific. State explicitly when
-  beginners are welcome.
-- Official paper titles, grant names, affiliations, dates, and bibliographic metadata are
-  records, not prose; preserve them exactly.
+### 1.3 이유
 
-## 4. Terms for non-specialists
+결과와 정의에는 왜 그런지를 붙인다. 홈페이지에는 옆에서 설명해 줄 사람이 없으므로 이유가 글 안에 있어야 한다. 글을 줄일 때 가장 먼저 사라지는 것도 이유이다. 줄인 글의 문장마다 「왜?」를 묻고, 원래 글에 있던 답이 없어졌으면 되살린다.
 
-Do not use a specialist term before explaining it. Define it in the sentence where it
-first matters, then use the short form:
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 조대화 모형을 쓰면 긴 시간을 계산할 수 있다. | 조대화 모형은 원자 여러 개를 큰 입자로 묶는다. 계산할 입자가 줄어들므로 긴 시간을 계산할 수 있다. |
+| DFT is limited to small systems. | DFT recalculates the electrons every time an atom moves, so it is limited to small systems. |
 
-- `density functional theory (DFT)`: a quantum-mechanical calculation of how electrons
-  are distributed.
-- `machine-learning force field (MLFF)`: a model trained on quantum calculations to
-  predict atomic energies and forces.
-- `molecular dynamics (MD)`: a simulation that follows molecular motion over time.
-- `coarse-graining`: grouping several atoms into one interaction site to reach larger
-  systems and longer collective motion.
-- `active microrheology`: reading local mechanics from the force on a small driven probe.
+### 1.4 「그래서?」에 답하는 문장
 
-Definitions should serve the immediate claim. Do not turn them into textbook asides.
+독자가 「그래서?」라고 되물을 문장은 덜 쓴 문장이다. 「비교한다」, 「구분한다」, 「관계를 조사한다」로 끝났다면 무엇을 알아내려는 비교인지 빠져 있다. 측정하거나 계산한 양을 밝히고, 그 값으로 무엇을 알 수 있는지까지 쓴다. 「영향을 준다」, 「역할을 한다」처럼 관계가 있다는 사실에서 멈춘 문장에는 무엇이 어떻게 달라지는지를 넣는다.
 
-## 5. Korean localization
+왜 연구하는지 말할 자리에 무엇을 측정했는지가 들어가 있는 곳도 찾는다. 방법을 자세히 적어도 이유를 대신하지 못한다.
 
-- Rebuild the sentence around natural Korean information order. Do not mirror English
-  subjects, passives, or article structure.
-- Keep standard acronyms and names such as DFT and MLFF in English. On first use, pair an
-  English technical term with a short Korean explanation when the acronym alone would
-  exclude the reader.
-- Prefer direct verbs over nominalized chains. Remove `이를 통해`, `나아가`, `종합적으로`,
-  `~라고 할 수 있다`, and `~에 기여할 수 있다` unless they carry real logical content.
-- Research and explanatory copy uses concise `-다` style. Recruitment may address the
-  reader directly and politely.
-- Preserve chemical formulas, proper names, paper titles, and protected technical tokens.
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 단위체의 순서가 다른 하이드로겔의 구조를 구분한다. | 단위체의 순서가 겔의 단단함을 바꾸는지 알아보려고, 순서가 규칙적인 사슬과 무작위인 사슬로 만든 네트워크의 탄성률을 비교한다. |
+| 온도는 탐침이 받는 마찰력에 영향을 준다. | 온도를 낮추면 탐침을 아주 천천히 끌어도 마찰력이 남는다. |
+| We compare NaCl and KCl solutions. | We compare NaCl and KCl solutions to find out why one salt slows water and the other speeds it up. |
 
-## 6. Evidence and review gates
+### 1.5 문단의 출발점
 
-Every substantive sentence must pass all of these checks:
+문단은 넓은 범주에서 시작해 구체적인 대상으로 들어간다. 첫 문장부터 낯선 물질이나 기법의 이름이 나오면 독자는 그것이 어떤 질문에 속하는지 모른다.
 
-1. **Purpose:** Does it belong in this section at this depth?
-2. **Actor or claim:** Does someone do something, or could the claim be tested and found
-   wrong?
-3. **Evidence:** Is it supported by the provided paper, an official record, or the actual
-   visualization source?
-4. **Definition:** Can a non-specialist understand every necessary term from context?
-5. **Deletion:** If the sentence disappears, does the paragraph lose information? If not,
-   delete it.
-6. **Balance:** Does the sentence make its claim and evidence boundary directly, without
-   promotional overreach or defensive retreat?
-7. **Specificity:** Is it concrete without drifting into protocol trivia or number lists?
-8. **Parallel meaning:** Do English and Korean make the same claim without sounding like
-   translations of one another?
+출발점은 글의 제목이 가리키는 범위 안에서 찾는다. 누구나 아는 일반론이나 통계로 시작하면 어느 글에나 붙일 수 있는 첫 문장이 되고, 전문가의 글로 보이지 않는다.
 
-## 7. Final polish workflow
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 문단의 첫 문장: 가지형 입자의 팔 길이를 변화시켰다. | 입자의 모양에 따라 입자들이 공간을 가로질러 이어지기 시작하는 밀도가 달라진다. 그 관계를 알아보려고 가지형 입자의 팔 길이를 변화시켰다. |
+| 물은 생명에 꼭 필요한 물질이다. 액체 암모니아의 수소 결합도 중요하다. | 액체의 분자는 이웃과 수소 결합으로 이어져 있어 혼자서는 멀리 움직이지 못한다. 수소 결합이 물보다 약한 액체 암모니아에서는 분자들이 얼마나 함께 움직이는지 계산한다. |
 
-1. Finish and fact-check the English source copy.
-2. Write the Korean version from the settled meaning.
-3. Run the English copy through the site’s human-writing review rules.
-4. Run only the Korean prose through the pinned `im-not-ai` v2.3.0 workflow at commit
-   `82137e858763dadb99561f194c5c00465735017b`. The tool is Korean-only; never feed it the
-   English source or live TypeScript/JSON files.
-5. Protect acronyms, formulas, names, and headings in the staging document. Review the
-   generated diff by hand and re-integrate only changes that preserve scientific meaning.
-6. Re-run word budgets, terminology checks, type checks, tests, build, and bilingual
-   visual review.
+### 1.6 새 개념의 소개
+
+새 개념은 그것이 필요한 문제를 보인 다음에 꺼낸다. 이어서 무엇인지 말하고, 어떻게 쓰는지 설명한다. 설정이나 식이 먼저 나오면 독자는 그것을 왜 알아야 하는지 모른다.
+
+방법의 이름이 처음 나오는 자리에서는 그 방법을 거기에 쓰는 이유를 짧게 밝힌다. 비슷한 방법이 이웃해 나오면 무엇이 다르고 언제 필요한지 한두 문장으로 덧붙인다. 정의와 식이 이어진 뒤에는 그 방법이 무엇을 하는 것인지 한 문장으로 다시 짚어 준다. 큰 전환이 있는 자리에서는 앞 방법의 어떤 한계 때문에 다음 방법으로 넘어가는지 쓴다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 질서 변수에 편향 퍼텐셜을 걸어 강화 샘플링을 수행한다. | 원통들이 나란히 정렬되는 변화는 드물어서 보통의 시뮬레이션으로는 보기 어렵다. 강화 샘플링은 드문 변화가 자주 일어나도록 계를 미는 방법이다. 정렬된 정도를 나타내는 값을 따라 밀면 구조가 정렬되는 순서를 추적할 수 있다. |
+| Active learning is applied with an ensemble of networks. | A trained model will meet structures that it has never seen, and calculating all of them with DFT would take too long. In active learning, we train several models and find the structures on which they disagree. We then calculate those structures with DFT and add them to the training data. |
+
+### 1.7 제목에 답하는 내용
+
+절의 모든 문단은 제목이 예고한 내용에 답한다. 문단마다 지금 무엇으로 읽히는지 한 줄로 적어 제목과 비교한다. 어긋난 문단은 그 내용을 맡은 절로 보내고, 내용이 맞는데 제목이 어긋났으면 제목을 바꾼다. 제목이나 화면의 첫머리에 내세운 말은 본문에서 무엇을 가리키는지 드러나야 하고, 글 전체가 그 줄기를 따라가야 한다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 「학습 자료」라는 제목 아래의 문단: 머신러닝 역장으로 구한 확산 계수는 실험과 잘 맞는다. | 학습 자료에는 여러 원자 구조와, 구조마다 양자 계산으로 구한 에너지와 힘이 들어 있다. |
+| 「멀티스케일」이라는 제목 아래의 문단: 물과 이온, 고분자를 계산한다. | 반응 중에 바뀌는 전자 분포는 양자역학으로 계산해야 하지만, 고분자 사슬이 모이는 과정까지 그렇게 계산하기는 어렵다. 그래서 대상의 크기에 맞춰 방법을 바꾼다. 이런 연구를 멀티스케일이라고 한다. |
+
+### 1.8 문단의 화제와 분량
+
+문단에서는 시작한 이야기를 끝까지 한다. 지난 결과를 설명하다가 앞으로 할 계산으로 갑자기 넘어가거나, 방법을 설명하다가 배경으로 돌아가면 독자는 앞 내용을 놓친다. 화제를 바꿀 때는 앞 이야기를 맺거나 넘어가는 이유를 밝힌다. 여러 단계를 설명할 때는 실제로 일이 진행되는 순서나 작은 규모에서 큰 규모로 가는 순서를 따른다.
+
+문단이 무겁게 느껴지면 생각이 바뀌는 곳에서 나누고, 새 문단의 첫 문장에 주어를 다시 세운다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 탐침이 받는 힘으로 유리의 점도를 구했다. 하이드로겔의 탄성도 계산하고 있다. | 탐침이 받는 힘으로 유리의 점도를 구했다. 온도를 낮추면 이 점도는 재료 전체를 변형시켜 구한 점도와 비슷하게 커졌다. (하이드로겔 이야기는 하이드로겔을 다루는 문단으로 보낸다.) |
+
+### 1.9 끝맺음
+
+글은 알아낸 것이나 도달하려는 목표에서 끝난다. 다음으로 미루는 말, 의의를 다시 강조하는 말, 별것 아닌 사실에서 멈춘 문장으로 끝나면 독자에게 남는 것이 없다. 마지막 문장이 사실이면 그 사실이 어떤 질문에 답하는지까지 쓴다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 계산에 쓴 역장은 저장소에 올렸다. | 계산에 쓴 역장을 저장소에 공개했으므로, 다른 연구자도 이 역장으로 농도가 다른 수용액을 계산할 수 있다. |
+| More work is needed to understand the friction in glasses. | Below a certain temperature, the probe stays trapped unless the pulling force exceeds a threshold. |
+
+### 1.10 예시
+
+예시는 무엇을 보이려는 예인지 말한 다음에 꺼낸다. 설명 없이 나온 예시나 식은 독자에게 새 이야기가 시작된 것처럼 들린다. 예시에 딸린 조건과 수치가 많으면 요점을 놓치기 쉬우므로 필요한 만큼 단순하게 만든다. 실제로 연구하는 대상을 예로 들고, 설명을 위해 이름을 짓거나 가짜 계를 만들지 않는다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 탄소 나노튜브 안의 물을 생각해 보자. | 좁은 공간에 갇힌 물은 넓은 곳의 물과 다르게 움직인다. 폭이 몇 나노미터인 탄소 나노튜브에 물을 채운 계는 이 차이를 알아보기 좋은 단순한 예이다. |
+| 이해를 돕기 위해 「미니 역장」을 도입하자. | 머신러닝 역장은 원자마다 이웃이 놓인 모양을 보고 에너지를 예측한다. 물 분자의 산소 원자라면 주변의 수소와 산소가 어떻게 놓였는지가 입력이 된다. |
+
+### 1.11 틀에 찍어 낸 글
+
+흐름의 원칙을 지키면서 글의 모양은 내용에 맞게 바꾼다. 연구 주제마다 첫 문장과 끝 문장의 꼴이 비슷하면 양식을 채운 글로 읽힌다. 이유를 앞에 둔 문장, 결과부터 말하는 문장, 짧은 문장을 섞어 호흡을 바꾼다. 잘 쓴 글을 본보기로 삼을 때는 이야기를 이어 가는 방식을 배우고, 내용과 문장은 우리 것으로 쓴다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 이웃한 소개 글이 모두 「우리 연구실은 …을 연구한다.」로 시작한다. | 유리를 소개하는 글은 「액체가 식으면서 왜 굳는지에 대해서는 아직 합의된 설명이 없다.」로 시작하고, 고분자를 소개하는 글은 「고분자 용액에 넣은 물체들은 서로 끌어당기지 않아도 모이곤 한다.」로 시작한다. |
+
+## 2. 독자의 눈높이
+
+### 2.1 처음 읽는 사람
+
+글이 쉬운지는 교양 있는 자연계열 학부생을 기준으로 판단한다. 전공자가 이 글을 그 학생에게 풀어 설명한다고 할 때, 글에 있는 내용으로 설명이 끝나야 한다. 내용이 맞는지는 전공자를 기준으로 따로 판단한다. 쉽게 쓰느라 과학이 틀린 문장도, 정확하다는 이유로 알아듣기 어려운 문장도 고친다.
+
+글을 쓴 사람은 빠진 설명을 기억으로 채운다. 그래서 배경을 모르는 사람에게 문장을 한 번 읽어 주고 무엇을 떠올렸는지 묻는 편이 확실하다. 쓴 사람도 풀어서 설명하지 못하는 문장은 독자도 이해하지 못한다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| NaCl 수용액에서는 물의 동적 상관이 강해진다. | NaCl을 녹인 물에서는 순수한 물에서보다 더 많은 분자가 함께 움직이고, 그 움직임이 더 오래 이어진다. |
+| Plain simulation waits, and enhanced sampling pushes. | Some changes are too rare to appear in an ordinary simulation. Enhanced sampling makes them happen more often. |
+
+### 2.2 용어의 풀이
+
+용어는 처음 나오는 자리에서 무엇을 하는 것인지로 풀이한다. 용어를 주어로 세워 짧은 문장으로 정의하고, 그다음 문장에서 쓰임을 말한다. 핵심 용어는 온전한 이름을 한 번 적은 뒤 줄임말을 쓰고, 한국어 이름이 어색한 용어는 6.2를 따른다. 풀이에 다른 전문 용어가 들어가면 독자가 넘어야 할 말이 늘어나므로 쉬운 말로 푼다. 글의 줄기에서 먼 기초 개념까지 풀이하느라 이야기를 멈추지는 않는다.
+
+교재와 강의에서 쓰는 말은 풀어 쓰지 않고 그대로 쓴다. `갱신`, `보정`, `학습률`, `수렴`을 쉬운 말로 바꾸면 뜻이 달라진다. 「새 위치의 힘으로 고친 속도」는 틀린 속도를 바로잡았다는 말로 읽히므로 「속도 갱신」이라고 쓴다. 짧은 제목과 식의 이름표에는 용어를 쓰고, 풀이는 본문에 둔다. 머신러닝 글에서는 「모형」과 「학습 자료」 대신 「모델」과 「학습 데이터」를 쓴다.
+
+홈페이지에서는 아래 풀이를 바탕으로 삼고, 화면마다 뜻이 달라지지 않게 한다.
+
+| 용어 | 한국어 풀이 | 영어 풀이 |
+| --- | --- | --- |
+| 밀도범함수이론(DFT) | 전자가 어떻게 분포하는지 구하는 양자역학 계산 | a quantum-mechanical calculation of how electrons are distributed |
+| 머신러닝 역장(MLFF) | 양자 계산을 학습해 원자의 에너지와 힘을 예측하는 머신러닝 모델 | a model trained on quantum calculations to predict atomic energies and forces |
+| 분자동역학(MD) | 분자의 움직임을 시간에 따라 계산하는 시뮬레이션 | a simulation that follows molecular motion over time |
+| 조대화 | 원자 여러 개를 큰 입자로 묶어 더 큰 계와 느린 움직임을 계산하는 방법 | grouping several atoms into one larger particle to reach larger systems and slower motion |
+| 능동 미시유변학 | 작은 탐침을 끌면서 받는 힘으로 주변 재료의 역학적 성질을 알아내는 방법 | measuring local mechanics from the force on a small probe pulled through a material |
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 원자별 국소 기술자로부터 퍼텐셜 에너지 면을 회귀한 것이 MLFF이다. | 머신러닝 역장(MLFF)은 양자 계산을 학습해 원자의 에너지와 힘을 예측하는 머신러닝 모델이다. |
+| We computed the RDF. | We computed the radial distribution function (RDF). It shows how many neighbors an atom has at each distance. |
+
+### 2.3 이름만 나온 개념
+
+꺼낸 개념은 글에서 쓴다. 한 번 나오고 사라지는 기호, 설명 없이 지나가는 방법의 이름, 그림에 거듭 나오는데 본문에서 말하지 않는 대상은 독자에게 풀 수 없는 질문을 남긴다. 그 개념이 왜 나오는지 이야기로 풀거나 개념을 지운다. 풀이는 왜 나오는지 알 수 있는 만큼 쓴다. 세부까지 늘어놓으면 3.1의 결함이 된다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 방사 분포 함수도 구했다. (뒤에 다시 나오지 않는다.) | 방사 분포 함수로 비교하자 NaCl 수용액과 KCl 수용액에서 물의 평균 구조는 거의 같았다. 그래서 확산의 차이를 물 분자의 움직임에서 찾았다. |
+| 둘째 수화 껍질까지 분석했다. | 이온을 둘러싼 물은 가까운 순서로 층을 이루며, 이 층을 수화 껍질이라고 한다. 이온으로 들어오는 물 분자가 어디에서 오는지 알아내려고 둘째 껍질까지 분석했다. |
+
+### 2.4 설명의 깊이
+
+본문에서는 그 방법으로 무엇을 알 수 있고 무엇이 보장되는지를 말한다. 기저 함수, 온도 조절 방식, 적분 간격, 프로그램 이름, 매개변수는 논문에 맡긴다. 전문가라면 알아야 한다는 이유로 세부를 모두 설명하려 하지 않는다.
+
+그 방법이 왜 맞는지 보여 주는 핵심 원리는 쉬운 말로 남긴다. 원리까지 빼면 글이 막연해지고, 쓴 사람이 방법을 이해하는지 의심하게 된다. 전문성은 원리를 정확하고 쉽게 설명한 문장에서 저절로 드러난다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 메시지 전달 층에서 구면 조화 함수와 클렙슈-고르단 계수로 특징 벡터를 갱신한다. | 이 신경망에서는 분자를 돌리면 예측한 힘도 함께 돌아간다. 그래서 방향이 다른 구조를 따로 학습하지 않아도 된다. |
+| 머신러닝으로 물을 정확하게 계산한다. | 머신러닝 역장은 원자마다 가까운 이웃이 놓인 모양을 보고 에너지를 예측하고, 에너지의 기울기에서 힘을 얻는다. |
+
+### 2.5 숨은 전제
+
+맥락을 아는 사람만 채울 수 있는 정보는 문장 안에 쓴다. 무엇을 변화시킬 때 무엇이 어느 방향으로 달라지는지가 가장 자주 빠진다. 화면마다 그 화면을 처음 연 사람이 읽는다고 생각하고, 다른 화면에서 본 내용에 설명을 떠넘기지 않는다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 격자가 바뀌는 조건을 사슬의 형태로 설명했다. | 나노 입자에 붙인 고분자 사슬을 길게 하면 입자들의 배열이 조밀한 격자에서 덜 조밀한 격자로 바뀐다. 이 변화를 사슬이 뻗은 형태로 설명했다. |
+| 앞에서 본 분자의 오비탈 | 유기 분자 PO-T2T의 오비탈 |
+| The threshold becomes lower. | With longer arms, the particles connect across the space at a lower density. |
+
+## 3. 덜어 낼 말
+
+### 3.1 수치와 사양
+
+뜻을 싣는 수치는 쓰고, 과한 한정과 사양은 뺀다. 남길 수치는 지웠을 때 독자의 이해나 판단이 바뀐다. 차이가 얼마나 큰지 알리는 값, 무엇을 세었는지 정의하는 값, 계산이 왜 어려운지 보여 주는 값이 그렇다. 원자 수, 상자 크기, 계산 시간, 표본 수, 장비의 대수, 소수점 아래 긴 자리는 정확해 보이지만 요점을 가린다. 규모를 알리려는 수치는 자릿수로 쓴다.
+
+수치를 모두 걷어 낸 글도 고쳐야 한다. 그런 글은 추상적이고, 연구자가 문제를 얼마나 깊이 아는지 보여 주지 못한다. 전하려는 내용을 말로 먼저 쓰고, 그 내용을 뒷받침하는 수치와 원리를 붙인다. 수치를 `so`나 「따라서」로 결론에 이어도 말로 쓴 내용이 없으면 근거가 있는 척하는 문장이 된다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 물 분자 512개와 이온 쌍 18개를 한 변이 2.5 nm인 상자에 넣고 300 K에서 10 ns 동안 계산했다. | 이온의 농도를 변화시키며 물의 확산을 계산했다. |
+| 전자가 많아지면 DFT 계산이 느려진다. | 전자 수가 두 배가 되면 DFT의 계산량은 여덟 배쯤으로 늘어난다. 그래서 큰 계의 움직임을 오래 추적하기 어렵다. |
+| The barrier is 0.614 eV in run 1 and 0.587 eV in run 2, so the pathway is favored. | The reaction favors this pathway because its energy barrier is the lowest. |
+
+### 3.2 한정어
+
+대상은 이름으로 부르고, 지워도 가리키는 대상이 달라지지 않는 말은 뺀다. 이름 앞에 조건과 관계를 겹겹이 붙이면 독자는 특별한 대상이 따로 있는지 찾게 된다. 구별이 필요하면 이름을 나란히 쓰는 것으로 충분하다. 「각각」, 「독립적으로」, 「나누어」, 「서로 다른」은 습관으로 붙었는지 확인한다. 한정어는 글을 다 쓴 뒤 마지막에 덧붙인 자리에서 많이 나온다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 용매에 분산된 나노미터 크기의 금속 나노 입자 | 나노 입자 |
+| 얻은 궤적을 나누어 각각 독립적으로 분석했다. | 궤적을 분석했다. |
+| 머신러닝 역장에 기반한 시뮬레이션으로 계산된 물 분자와 고전 역장에 기반한 시뮬레이션으로 계산된 물 분자를 비교했다. | 머신러닝 역장과 고전 역장으로 구한 물의 움직임을 비교했다. |
+
+### 3.3 방어하는 말
+
+지적을 미리 막으려고 붙인 말은 글쓴이를 지키는 말이다. 독자는 새로 알게 되는 것 없이 자신 없는 글이라는 인상을 받는다. 다시 검증하고 보완하겠다는 다짐, 하지 않은 일을 밝히는 문장, 못 하는 일을 덧붙인 말, 결과를 스스로 의심하는 말이 여기에 든다. 「예시」, 「예비 계산」, 「모식도」, 「참고용」 같은 표지와 괄호에 넣은 단서도 마찬가지이다. 「쉽게 말하자면」처럼 양해를 구하는 말도 지운다.
+
+지웠을 때 독자가 내용을 잘못 알게 되는지 묻고, 그렇지 않으면 지운다. 한계나 근사가 독자의 이해를 바꾸면 사실로 한 번 쓰고, 그래서 무엇을 어떻게 했는지로 잇는다. 멀티스케일 화면에는 계산한 자료와 개념 도식을 구별하는 표시가 있으므로 그림 설명에서 되풀이하지 않는다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 이 결과는 모형에 따라 달라질 수 있으므로 해석에 주의해야 하며, 추후 다시 검증할 예정이다. | 계산한 확산 계수는 실험에서처럼 NaCl을 녹이면 작아졌다. |
+| 모든 전자를 다루지는 못하지만 | 원자핵에 가까운 전자는 반응에 거의 참여하지 않으므로 바깥쪽 전자를 계산한다. |
+| 조대화 모형의 구조 (개념을 돕기 위한 예시) | DNA를 비드로 나타낸 조대화 모형 |
+| For illustration only. Actual structures may differ. | 지운다. |
+
+### 3.4 없는 대립과 반전
+
+아무도 주장하지 않은 내용을 부정하며 문장을 열지 않는다. 「A가 아니라 B」, 「A에 그치지 않고 B」, 「필요한 것은 A뿐이고 B가 그것을 준다」는 독자를 놀라게 하려는 광고의 말투이다. 부정한 앞부분을 지우고 하려는 말을 쓴다. 0이 아닌 값처럼 부정이 사실 자체이면 정상이다. 독자가 실제로 혼동하는 내용은 사실 문장으로 나누어 설명한다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 조대화는 정보를 버리는 것이 아니라 중요한 정보에 집중하는 것이다. | 조대화 모형에는 사슬의 모양과 연결 관계가 남고, 원자의 빠른 움직임은 평균된다. |
+| 이 연구는 평균 구조에 머물지 않고 집단 운동까지 분석했다. | 물 분자들의 집단 운동을 분석했다. |
+| All a simulation needs is a good force field, and machine learning delivers it. | Machine-learning force fields predict forces almost as accurately as DFT. |
+
+### 3.5 당연한 문장과 어디에나 맞는 문장
+
+연구실의 이름을 바꿔도 참인 문장은 지운다. 장점이나 절차를 말하는 듯하지만 무엇을 어떻게 했는지가 없는 문장에서 많이 생긴다. 표에 행과 열이 있다는 말, 논문을 학술지에 발표했다는 말처럼 이미 전제된 사실도 지운다. 교과서의 일반 법칙을 우리 연구의 근거로 내세웠다면 연구한 계에서 얻은 결과로 바꾼다.
+
+전할 사실이 없는 문장은 표현을 바꿔도 비어 있다. 비슷한 말로 갈아 끼우지 말고 지운다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 계산과 실험을 결합하면 더 깊은 이해를 얻을 수 있다. | 이온으로 들어오는 물 분자의 경로를 계산으로 추적했다. |
+| 연구 대상에 알맞은 방법을 선택해 신뢰할 수 있는 결과를 얻는다. | 지운다. |
+| 오래 계산할수록 통계 오차가 줄어든다. | 유리에서는 구조가 느리게 바뀌므로 짧은 계산으로는 평균을 구하기 어렵다. |
+| The table lists the results for each salt. | 지운다. |
+
+### 3.6 되풀이
+
+이미 전한 내용을 다른 말로 다시 하지 않는다. 제목을 풀어 쓴 첫 문장, 그림을 말로 옮긴 설명, 앞 내용을 요약한 마무리, 여러 화면에 흩어진 비슷한 설명이 모두 되풀이이다. 화면마다 요점을 한 줄로 적어 이어 읽으면 겹친 곳이 드러난다. 자세한 설명을 둘 곳을 결정하고 나머지에서는 지운다. 그 화면을 이해하는 데 꼭 필요한 정의는 짧게 다시 써도 된다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 그래프 아래의 글: 파란 선은 NaCl, 붉은 선은 KCl이며 붉은 선이 더 위에 있다. | 물은 NaCl보다 KCl을 녹였을 때 더 빨리 퍼진다. |
+| 「머신러닝 역장」이라는 제목 아래의 첫 문장: 머신러닝 역장은 머신러닝으로 만든 역장이다. | 머신러닝 역장은 양자 계산을 학습해 원자의 에너지와 힘을 예측하는 머신러닝 모델이다. |
+
+### 3.7 에두른 서술
+
+내용을 예고하지 말고 바로 말한다. 「방법은 크게 몇 가지로 나뉜다」, 「주목할 점은 다음과 같다」, 「이 그림은 …을 보여 준다」는 할 말을 한 문장 뒤로 미룬다. 글이나 그림을 주어로 세운 문장은 거기에 있는 내용을 주어와 동사로 다시 쓴다. 글을 쓰게 된 사정과 작업 지시가 본문에 드러나지 않게 한다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 이 그래프는 온도와 점도의 관계를 나타내고 있다. | 온도를 낮추면 점도가 급격히 커진다. |
+| There are three factors that should be considered. | The threshold depends on the number, direction, and length of the arms. |
+
+### 3.8 자랑과 가치의 선언
+
+연구의 가치는 내용으로 드러낸다. 「최초로 밝혔다」, 「핵심적인 역할을 한다」, 「우수한 성과를 거두었다」고 선언하면 자랑으로 들리고 글의 격이 떨어진다. 글은 담담하게 쓴다. 논문의 결과를 말할 때는 밝혀진 사실을 주어로 놓고, 연구실의 처지나 저자의 역할을 내세우지 않는다. 「선행 연구를 통해」, 「수행한 바 있다」 같은 상투어는 한 일과 결과로 바꾼다. 무엇이 중요하다고 알리고 싶으면 읽는 사람이 그렇게 느낄 사실을 쓴다.
+
+연구실이 무엇을 연구하는지 소개하는 문장에서 「우리 연구실은」을 주어로 쓰는 것은 정상이다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 우리 연구실은 염 수용액의 확산을 최초로 규명하는 우수한 성과를 거두었다. | NaCl을 녹이면 순수한 물에서보다 더 많은 분자가 함께 움직이고, 확산이 느려진다. |
+| 본 연구실은 다수의 선행 연구를 통해 고분자 분야의 역량을 쌓아 왔다. | 고분자 브러시에 박힌 물체 사이의 힘과 하이드로겔의 탄성률을 계산했다. |
+| We successfully demonstrated that arm length plays a pivotal role. | Particles with longer arms connect across the space at a lower density. |
+
+### 3.9 검증 이야기의 비중
+
+무엇과 비교했는지는 한 번 말한다. 문단마다 검증과 한계, 조건을 붙이면 연구에서 알아낸 내용이 가려진다. 검증을 말하는 문장을 모아 읽고, 결과를 믿는 데 필요한 문장을 남긴다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 학습한 역장을 시험 자료로 검증했다. 액체의 구조도 검증했다. 확산도 실험과 비교해 검증했다. | 학습한 역장은 염에 따른 확산의 차이를 실험과 비슷하게 재현했다. 이 역장으로 물 분자들이 함께 움직이는 범위를 구했다. |
+
+### 3.10 구호와 대구
+
+본문은 설명하는 문장으로 쓴다. 짝을 맞춘 구절, 명언처럼 끝나는 문장, 서술어 없이 홀로 선 명사구는 그럴듯하게 들리지만 무엇이 어떻게 된다는 장면이 없다. 포스터에 써도 어울리는 문장이 있으면 의심한다. 리듬을 맞추려고 다른 주어를 나란히 세웠다면, 사실 사이의 관계를 드러내는 말로 다시 쓴다. 대상 사이의 차이 자체를 알리는 비교는 정상이다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 전자는 반응을 말하고, 분자는 흐름을 말한다. | 결합이 끊어질 때는 전자의 분포가 바뀐다. 그래서 반응을 연구할 때는 전자를 계산하는 방법을 쓴다. |
+| 원자에서 재료까지, 경계를 넘는 시뮬레이션. | 원자의 움직임을 계산해 액체와 고분자의 성질을 설명한다. |
+| Small beads, big insights. | Grouping atoms into beads lets us simulate long polymer chains for a long time. |
+
+### 3.11 방법의 나열과 각본
+
+방법마다 하는 일을 늘어놓지 말고, 무엇을 알아내려고 그 방법들을 쓰는지로 묶는다. 「이것도 하고 저것도 한다」로 이어진 문단에서는 목적이 보이지 않는다. 「이런 결과가 나오면 이렇게 한다」는 각본도 쓰지 않는다. 연구로 알아낼 것을 미리 결정해 둔 것처럼 읽히기 때문이다. 아직 모르는 것은 알아내려는 질문으로 쓴다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| DFT로는 에너지와 전하를 구하고, 분자동역학으로는 확산과 점도를 구하며, 조대화로는 구조를 구한다. | 용액에서 반응이 어떤 경로로 진행되는지 알아내려고, DFT로 구한 에너지와 힘을 머신러닝 역장에 학습시켜 용매까지 함께 계산한다. |
+| 장벽이 높게 나오면 용매를 바꾸고, 낮게 나오면 온도를 바꿔 다시 계산한다. | 용매와 온도에 따라 에너지 장벽이 어떻게 달라지는지 계산한다. |
+
+### 3.12 모두 넣으려는 글
+
+자료에 있는 내용을 빠짐없이 옮기면 무엇을 말하려는 글인지 보이지 않는다. 화면이나 문단이 전할 내용을 먼저 결정하고, 중요한 것부터 자리를 준다. 나머지는 그 내용을 돕는 만큼 남긴다. 내용이 적은 글에서도 이 이야기가 왜 나오는지, 핵심이 무엇인지, 새로 알게 되는 개념이 무엇인지는 분명해야 한다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 물과 암모니아, 이온 수화, 유전 완화, 원자핵의 양자 효과를 한 구절씩 모두 넣은 소개 문단 | 염에 따라 물의 확산이 달라지는 이유를 끝까지 설명하고, 암모니아 연구는 한 문장으로 소개한 문단 |
+
+### 3.13 덧붙인 요소
+
+요청받지 않은 안내, 권유, 목록, 제안은 넣지 않는다. 빈자리를 채우려고 만든 항목은 읽는 사람의 시간을 빼앗는다. 만드는 쪽의 사정이나 내부 처리 방식도 방문자에게 설명하지 않는다. 전부터 있던 문장이라는 사실은 남겨 둘 이유가 되지 않는다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 구성원 화면에 새로 만든 「보유 기술」 목록 | 항목을 두지 않는다. |
+| 이 장면은 브라우저의 성능에 따라 품질을 자동으로 낮춥니다. | 지운다. |
+
+## 4. 한 번에 이해되는 문장
+
+### 4.1 사실을 이어 붙인 문장
+
+독자가 앞으로 돌아가지 않고 따라올 수 있게 쓴다. 전제와 결과, 예외를 「-고」, 「-며」, `so`, `although`로 줄줄이 이으면 절마다 주어가 바뀌고 하려던 말이 맨 끝으로 밀린다. 먼저 알아야 할 사실을 앞 문장으로 옮기고 결과를 뒤에 둔다. 이유와 결과처럼 붙어 있어야 뜻이 통하는 사실은 한 문장에 둔다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 물 분자는 대부분 껍질에서 금세 나가지만 일부는 오래 머물고 이 때문에 평균 체류 시간이 길어지며 껍질의 구조는 거의 변하지 않는다. | 물 분자는 대부분 이온 둘레의 껍질에서 금세 나가지만 일부는 오래 머문다. 평균 체류 시간이 길어지는 것은 이 분자들 때문이다. 그동안 껍질의 구조는 거의 변하지 않는다. |
+| The probe is pulled slowly, and the force drops, yet it stays above zero at low temperature, so a threshold exists, although the average viscosity follows the bulk. | At high temperature, the force approaches zero as we pull the probe more slowly. At low temperature, some force remains because the probe is trapped until the force exceeds a threshold. |
+
+### 4.2 압축한 문장
+
+칸이 좁다는 이유로 문장을 접지 않는다. 내용이 어려운데 문장까지 빽빽하면 전공이 다른 독자와 영어를 외국어로 읽는 독자는 문장을 푸는 데 힘을 다 쓴다. 자리가 모자라면 내용을 덜거나 칸을 늘린다. 내용이 본래 많아 글이 길어지는 것은 정상이다. 읽고 떠오르는 장면이 없으면 압축한 문장으로 보고, 누가 무엇을 해서 무엇을 알게 되는지로 푼다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 조대화는 해상도 저감으로 집단 거동을 포착한다. | 조대화 모형은 원자 여러 개를 큰 입자로 묶는다. 계산할 입자가 줄어들므로 많은 사슬이 함께 움직이는 과정까지 볼 수 있다. |
+| Better coverage near the saddle lowers the barrier error. | The predicted energy barrier becomes more accurate when the training data include structures near the top of the barrier. |
+
+### 4.3 잘게 끊은 문장
+
+짧은 문장이 비슷한 꼴로 이어지면 글이 단조롭고, 사실을 잇던 이유가 사라진다. 어색한 문장은 자르거나 붙이는 것으로 나아지지 않는다. 그 문장이 무엇을 말하려 했는지 다시 묻고 새로 쓴다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 탐침을 끈다. 힘을 기록한다. 점도를 구한다. | 탐침을 끌면서 받는 힘을 기록하면 주변 재료의 점도를 구할 수 있다. |
+| Atoms are grouped. Beads are made. The simulation is faster. | Because each bead stands for several atoms, the simulation has fewer particles and runs faster. |
+
+### 4.4 긴 주어와 겹친 수식어
+
+명사 앞에 설명을 쌓지 말고, 설명을 문장으로 꺼낸다. 수식어 안에 또 수식어가 있으면 독자는 무엇을 꾸미는 말인지 모른 채 끝까지 읽어야 한다. 주어가 문장의 절반을 차지할 때는 주어에 들어 있던 사실을 먼저 말하고, 다음 문장을 짧은 주어로 시작한다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 고분자 용액에 넣은 물체의 표면 근처에서 사슬이 드물어져 생긴 층이 겹칠 때 나타나는 힘이 물체를 모은다. | 고분자 용액에 물체를 넣으면 표면 근처에 사슬이 드문 층이 생긴다. 물체끼리 다가가 이 층이 겹치면 물체를 서로 가까이 미는 힘이 나타난다. |
+| The simulation method developed to follow the rarely visited structures that appear while cylinders align shows a network. | While cylinders align, they pass through structures that rarely appear in ordinary simulations. With enhanced sampling, we found that one of them is a network. |
+
+### 4.5 가리키는 말
+
+대상은 이름으로 다시 부른다. 「기준 조건」, 「두 지표」, 「네 구조」, 「같은 계」, `the same`, `this`, `the two`로 받으면 독자가 앞으로 돌아가 무엇이었는지 찾아야 한다. 「같은」은 비교의 조건을 알릴 때, 또는 무엇과 같은지가 문장 안에 있을 때 쓴다. 개수는 이름이 바로 앞에 나와 있을 때 쓴다. 앞 문장의 내용을 「이러한 차이는」으로 받아 잇는 것은 정상이다. 단계나 절의 번호로 가리키지도 않는다. 「3의 퍼텐셜」은 셋째 단계가 무엇이었는지 기억하는 사람만 알아듣는다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 같은 방법으로 두 용액을 비교했다. | NaCl 수용액과 KCl 수용액에서 물의 확산을 비교했다. |
+| 기준 사슬보다 길면 네트워크가 달라진다. | 가교점 사이의 사슬을 길게 하면 네트워크가 물러진다. |
+| 3의 퍼텐셜로 비드를 움직인다. | 거리 분포에서 구한 퍼텐셜로 비드를 움직인다. |
+| The same model was applied to the two. | We used the MLFF for both the NaCl and KCl solutions. |
+
+### 4.6 쉼표로 이은 나열
+
+항목을 쉼표로 늘어놓으면 항목 사이의 관계가 사라진다. 무엇이 방법이고 무엇이 대상인지, 무엇을 위해 무엇을 하는지를 말로 잇는다. 나란히 놓은 항목은 급이 같아야 한다. 성격이 다른 대상을 짝이나 순위로 묶으면 없는 우열이 생긴다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 카드의 소개: 머신러닝 역장, 물의 확산, 이온, 집단 운동 | 머신러닝 역장으로 추적한 물과 이온의 집단 운동 |
+| DFT, 고분자, 분자동역학, 물을 연구한다. | 물과 고분자를 연구한다. 방법으로는 DFT와 분자동역학을 쓴다. |
+| 정확도 순위: DFT, 머신러닝 역장, 조대화 모형 | DFT와 머신러닝 역장은 반응을 계산할 때 쓴다. 고분자의 느린 움직임은 조대화 모형으로 계산한다. |
+
+## 5. 이름과 단어
+
+### 5.1 정확한 이름
+
+「계산」, 「구조」, 「결합」, 「조건」처럼 넓은 단어에는 무엇의 구조이고 무슨 계산인지 밝힌다. 전산화학 연구실의 글에서 「계산했다」고 쓰면 무엇을 했는지 알 수 없다. DFT, 머신러닝 역장, 전원자 분자동역학, 조대화 시뮬레이션 가운데 실제로 쓴 방법의 이름을 쓰고, 그 방법으로 무엇을 해석했는지 적는다. 자유 에너지와 퍼텐셜 에너지처럼 비슷한 물리량도 이름으로 구별한다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 계산으로 구조를 예측했다. | DFT로 전이 상태의 구조를 구했다. |
+| 계산과 실험을 비교했다. | 머신러닝 역장으로 구한 확산 계수를 실험값과 비교했다. |
+| We calculated the interaction energy. | We calculated the free energy needed to bring two rods together in a polymer brush. |
+
+### 5.2 이름의 통일
+
+대상마다 이름을 하나로 하고 본문, 그림, 그림 설명, 메뉴에서 바꾸지 않는다. 역장을 다음 문장에서 퍼텐셜이라고 부르면 독자는 다른 대상인지 되묻는다. 줄임말을 정의했으면 그 뒤로 줄임말을 쓴다. 새 글을 쓸 때는 홈페이지가 이미 쓰는 이름을 따르고, 이름을 바꾸기로 했으면 모든 화면에서 함께 바꾼다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 머신러닝 역장(MLFF)을 학습시켰다. 이 퍼텐셜은 물의 확산을 재현했다. | 머신러닝 역장(MLFF)을 학습시켰다. MLFF는 물의 확산을 재현했다. |
+| 본문의 「가교점」과 그림의 「연결부」 | 본문과 그림에 모두 「가교점」 |
+
+### 5.3 여러 뜻으로 읽히는 말
+
+처음 읽는 사람이 다른 뜻을 먼저 떠올리는 말은 바꾼다. 화학 글에서 「결합」은 화학 결합으로 읽히고, 머신러닝 글에서 「학습용 그림」은 모델을 학습시키는 그림으로도 읽힌다. 전공자에게 중립적인 말이 일반 독자에게는 해로운 일로 들리기도 한다. 「더 빠르다」, 「더 많다」에는 무엇과 비교했는지 쓴다. 원래 있는 성질과 우리가 한 일이 섞여 읽히는 문장도 나눈다. 분야마다 다른 뜻이 있는 말도 조심한다. 머신러닝 글에서 「배치」는 batch로 읽히므로 원자가 놓인 모양은 「구조」라고 하고, 처음에 configuration을 함께 적는다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 분자를 결합해 계산했다. | 반응물과 용매를 함께 넣고 계산했다. |
+| KCl 수용액에서 확산이 더 빨랐다. | KCl 수용액에서는 물이 순수한 물에서보다 빨리 퍼졌다. |
+| Learning diagram of an MLFF | Force Prediction by an MLFF |
+
+### 5.4 작업용 이름
+
+화면과 자료를 만들며 붙인 이름을 방문자에게 보이지 않는다. 코드나 설계 문서에서 온 이름은 만드는 사람끼리 통한다. 방문자가 아는 이름으로 바꾸거나 무엇을 하는 것인지 풀어 쓴다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 둘째 계층의 표본 | 머신러닝 역장으로 계산한 소금물 |
+| 후보 비교 쌍의 지표 | 반응 경로마다 구한 에너지 장벽 |
+
+### 5.5 비유
+
+일어나는 일을 비유로 대신하지 않는다. 비유는 재미있게 읽히지만 무엇이 무엇에 해당하는지 독자가 짐작해야 한다. 계산이 왜 오래 걸리는지도 비유 없이 원리로 설명한다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 이온은 물 분자를 붙잡는 닻이다. | 이온 가까이에 있는 물 분자는 다른 물 분자보다 오래 제자리에 머문다. |
+| An MLFF is a bridge between two worlds. | An MLFF is nearly as accurate as DFT and much faster. |
+
+## 6. 한국어 글
+
+### 6.1 학술 용어로 쉽게 쓰기
+
+쉽게 쓰려고 용어를 버리지 않는다. 이미 있는 용어를 순우리말로 풀거나 새 말을 지으면 전공자에게는 어색하고, 처음 배우는 사람은 검색해도 찾지 못한다. 분야에서 쓰는 용어를 쓰고, 옆에 풀이를 붙여 쉽게 만든다(2.2).
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 물을 머금은 고분자 그물 | 물을 함유한 고분자 네트워크 |
+| 알갱이들이 스스로 줄을 서는 현상 | 콜로이드 입자의 자기조립 |
+| 사슬이 드물어진 켜 | 고갈층. 물체의 표면 근처에서 고분자 사슬이 드물어진 층이다. |
+
+### 6.2 한국어 용어와 영어 용어
+
+연구자가 실제로 쓰는 쪽을 따른다. 조대화, 전원자, 자기조립, 자유 에너지, 역장처럼 굳은 한국어 용어는 한국어로 쓰고, 한국어 화면의 제목과 메뉴에도 한국어 용어를 쓴다. 번역어가 어색하거나 일상어의 다른 뜻으로 읽히면 공식 용어여도 영어를 쓴다. 상도는 phase diagram으로, 대리 모델은 surrogate model로, 시간 의존 밀도범함수이론은 TD-DFT로 쓴다. 영어 용어가 처음 나올 때는 한국어로 짧게 풀이한다. 용어가 아닌 말까지 영어로 바꾸지는 않는다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 온도와 조성에 따른 상도를 작성했다. | 온도와 조성에 따라 어떤 구조가 안정한지 나타내는 phase diagram을 작성했다. |
+| Coarse-grained 시뮬레이션 (한국어 화면의 제목) | 조대화 시뮬레이션 |
+| 시간 의존 밀도범함수이론으로 흡수 파장을 구했다. | 들뜬 상태를 다루는 TD-DFT로 흡수 파장을 구했다. |
+
+### 6.3 연구 내용을 뭉뚱그린 동사
+
+「더하다」, 「담다」, 「재다」, 「되살리다」 같은 일상 동사는 연구에서 한 일을 흐리게 만든다. 무엇을 어떻게 계산에 반영했는지 드러나는 동사와 목적어를 쓴다. 동사를 한자어로 바꾸는 데서 멈추면 뜻은 여전히 흐리다. 모집 안내처럼 말을 거는 글에서는 쉬운 동사가 낫다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 이온을 계산에 더했다. | 이온과 물 분자 사이의 상호작용을 계산에 포함했다. |
+| 양자 계산의 결과를 모델에 담는다. | DFT로 구한 에너지와 힘을 모델에 학습시킨다. |
+| 탐침이 받는 힘을 잰다. | 탐침이 받는 힘을 측정한다. |
+
+### 6.4 영어를 옮긴 한국어
+
+문법이 맞아도 영어 단어가 비쳐 보이는 문장은 한국어로 다시 쓴다. 의심스러운 말을 하나씩 영어로 되돌려 본다. 「읽는다」에서 `read`, 「함께 놓고」에서 `put together`, 「적는다」에서 `write`, 「…만 바꿔」에서 `only with`가 떠오르면 옮긴 말이다. 능숙한 필자가 그 연구를 말할 때 쓸 동사로 바꾼다. 영어 화면을 보며 한 문장씩 옮기면 번역투가 생기므로, 전할 사실을 확인한 다음 한국어로 새로 쓴다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 마찰력에서 유리의 상태를 읽는다. | 마찰력으로 유리의 점도를 구한다. |
+| 여러 궤적을 함께 놓고 차이를 본다. | 궤적마다 물의 확산 계수를 구해 비교한다. |
+| 이 논문은 확산이 빨라진다고 적는다. | KCl을 녹이면 물의 확산이 빨라진다. |
+
+### 6.5 「갈리다」처럼 결과를 가리는 말
+
+「갈리다」, 「엇갈리다」, 「가르다」는 차이가 있다는 사실을 알리고 무엇이 어떻게 달라졌는지는 가린다. 실제로 일어난 변화를 조건과 결과로 쓴다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 확산의 변화는 염에 따라 갈렸다. | 물의 확산은 NaCl을 녹이면 느려지고 KCl을 녹이면 빨라졌다. |
+| 산화제가 반응 경로를 가른다. | 산화제를 바꾸면 우세한 반응 경로가 달라진다. |
+
+### 6.6 수를 세는 말
+
+개수가 정보가 아닐 때는 「하나의」, 「한 번에」, 「한 곳씩」, 「한 연구실에서」를 쓰지 않는다. 강조할 이유가 없는 것을 강조하고, 무엇을 바꾸었는지는 알려 주지 않는다. 바꾼 대상의 이름을 쓰거나 「체계적으로」처럼 하는 일을 나타내는 말을 쓴다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 한 번에 한 곳씩 바꾸며 비교했다. | 사슬의 길이와 가지의 수를 체계적으로 변화시켰다. |
+| 하나의 역장으로 여러 농도를 다룬다. | 농도가 달라져도 역장을 새로 학습시키지 않고 계산한다. |
+
+### 6.7 요즘 쓰지 않는 말
+
+지금 한국어 화자가 설명할 때 쓰는 말을 쓴다. 「살피다」, 「짝짓다」는 글에서 예스럽게 들린다. 문맥에 따라 「확인하다」, 「비교하다」, 「분석하다」로 바꾼다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 물 분자의 움직임을 살핀다. | 물 분자의 움직임을 분석한다. |
+| 구조와 에너지를 짝지어 학습한다. | 원자 구조마다 계산한 에너지를 학습한다. |
+
+### 6.8 명사로 굳힌 서술과 「것」
+
+본문은 주어와 서술어를 갖춘 문장으로 쓴다. 동작을 명사로 굳히거나 「것」으로 받으면 누가 무엇을 하는지, 무엇을 밝혔는지 숨는다. 제목과 라벨에는 서술어가 없어도 된다(8.1, 8.4).
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 이온 농도 증가에 따른 확산 감소의 관찰. | 이온의 농도를 높이자 물의 확산이 느려졌다. |
+| 여러 경로 가운데 유리한 것을 가려낸다. | 에너지 장벽이 가장 낮은 반응 경로를 찾았다. |
+
+## 7. 영어 글
+
+### 7.1 곧은 표현
+
+영어를 외국어로 배운 사람이 바로 알아듣는 단어를 글자 그대로의 뜻으로 쓴다. `sits at`, `turns on`, `whole numbers`처럼 영어권에서 자란 사람에게 익숙한 관용 표현은 읽는 사람을 멈추게 한다. 무엇이 무엇을 하는지 평범한 주어와 동사로 쓴다. `force field`, `free energy` 같은 표준 용어는 유지한다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| The probe sits tight until the pull kicks in. | The probe does not move until the pulling force exceeds a threshold. |
+| Read off where the curve takes off. | Find the temperature at which the viscosity starts to increase quickly. |
+
+### 7.2 끼워 넣은 정의
+
+용어의 정의는 문장으로 따로 쓴다. 쉼표 사이에 정의를 끼우면 목록인지 설명인지 구별하기 어렵고, 문장이 말하려던 내용도 끊긴다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| Percolation, the appearance of a connected path of touching particles, begins earlier for longer arms. | Percolation is the appearance of a path of touching particles that crosses the space. With longer arms, it begins at a lower density. |
+
+## 8. 제목과 그림의 글
+
+### 8.1 개념의 이름으로 쓴 제목
+
+제목은 그 글이 다루는 개념이나 대상의 이름을 짧은 명사구로 쓴다. 「…한다」로 끝나는 설명이나 「…하는지 밝힘」 같은 긴 구절은 본문의 첫 문장으로 보낸다. 상자와 카드의 제목에는 수단보다 목적이 드러나는 이름을 붙인다. 독자가 모르는 대상을 제목에서 먼저 꺼내지 않는다. 이웃한 제목끼리 단어가 겹치지 않는지, 제목이 아래 내용을 모두 아우르는지도 확인한다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 사슬의 설계에 따라 하이드로겔이 어떻게 달라지는지 밝힌다 | 하이드로겔의 구조와 탄성 |
+| 불확실성 계산 | 학습할 원자 구조의 선택 |
+| How Salts Change the Way Water Moves | Water Diffusion in Salt Solutions |
+
+### 8.2 질문과 구호로 쓴 제목
+
+질문, 대구, 광고 문구를 제목으로 쓰지 않는다. `What`, `Why`, `How`로 시작하는 제목도 내용의 이름을 숨긴다. 멀티스케일 화면에는 질문을 두는 칸이 따로 있으므로 질문은 거기에 쓴다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 유리는 왜 굳을까? | 유리의 동역학 |
+| 같은 원자, 다른 이야기 | 원자 주변 환경의 표현 |
+| What Electrons Reveal | Electron Density |
+
+### 8.3 그림 설명
+
+그림 설명은 그림의 이름을 적고, 무엇을 알아내려고 무엇을 계산한 그림인지 한 문장으로 쓴다. 이름만 있는 설명은 독자에게 더해 주는 것이 없고, 긴 설명은 읽히지 않는다. 칸을 차례로 해설하거나 기호를 풀이하지 않는다. 계산 조건, 화면의 자리나 제목이 이미 알려 주는 정보, 출처를 밝히는 문장도 빼고, 출처는 그림의 이름 옆에 짧게 붙인다. 바로 위의 제목과 할 말이 같으면 그림 설명을 달지 않는다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 리튬 이온과 용매. | 리튬 이온과 용매. 이온이 어떤 분자에 둘러싸여 움직이는지 알아내려고 계산한 액체의 한 장면이다. |
+| (a)는 초기 배치, (b)는 최종 배치이며 점선은 상자의 경계, 붉은 구는 산소, 음영은 표준오차이다. | 원통 구조의 정렬. 블록 공중합체의 원통들이 어떤 중간 구조를 거쳐 정렬되는지 추적했다. |
+
+### 8.4 그림 속 라벨
+
+라벨은 대상의 이름을 짧은 명사구로 쓴다. 어느 그림에 붙는 말인지, 어느 글의 아래에 놓인 말인지가 설명 없이 보여야 한다. 그래서 가리키는 대상 바로 옆에 두고, 자리가 없으면 그림을 옮겨 자리를 만든다. 되풀이되는 뜻은 색과 모양으로 나타내고 글자는 범례처럼 한 번 적는다. 「같은 크기의」처럼 다른 것과의 관계를 말하는 수식어는 라벨에서 빼고 그림으로 보인다. 이름만으로 뜻이 통하지 않으면 무엇에 따라 무엇이 달라지는지 쓴다.
+
+색이나 기호의 뜻을 모르면 그림을 이해할 수 없을 때는 그 색이 쓰인 곳에 이름을 적는다. 그림 설명에서 문장으로 풀이하지 않는다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 이웃 원자의 위치를 입력값으로 바꾼다 | 이웃 원자의 위치 |
+| 기공 | 사슬 길이에 따른 기공의 크기 |
+| 화살표마다 적은 「전달」 | 화살표 옆에 한 번 적은 「DFT로 구한 에너지와 힘」 |
+
+### 8.5 줄인 라벨
+
+줄여서 다른 뜻으로 읽히면 원래 이름을 쓴다. 라벨과 버튼은 홀로 읽히므로, 그 말만 떼어 처음 보는 사람이 무엇으로 읽을지 확인한다. 명사를 이어 붙인 짧은 글에는 줄의 이름이나 조사를 넣어 뜻이 통하게 한다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 버튼 「맞춤」 | 화면에 맞추기 |
+| 버튼 「Reset」 | Reset View |
+| 역장 학습 비교 데이터 | 역장의 학습 자료 |
+
+### 8.6 부차적인 글
+
+그림과 화면에는 꼭 필요한 글자만 둔다. 작은 회색 글씨로 단서나 만든 조건을 덧붙이지 않는다. 제목 위아래에 얹는 작은 라벨, 같은 화면에서 되풀이한 목록과 숫자, 조작 방법을 안내하는 문장도 쓰지 않는다. 눈금이나 색이 이미 나타내는 것을 글로 다시 적지 않는다. 화면의 밀도는 그림의 부품으로 만든다.
+
+화면에서 가장 작은 글자부터 읽고, 지웠을 때 독자가 무엇을 못 하게 되는지 묻는다. 같은 화면에 같은 정보가 또 있는지도 본다. 꼭 필요한 설명은 본문에 넣거나 그림을 더 분명하게 그려 해결한다. 색을 진하게 바꾸거나 위치를 옮기는 것으로 대신하지 않는다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 학습용 궤적이며 실제 시간과의 대응은 모형에 따라 달라진다 | 지운다. |
+
+### 8.7 그림이 할 일
+
+그림은 글로 풀면 길어지거나 글로 나타내기 어려운 것을 보여 준다. 글자를 가려도 무엇을 말하는 그림인지 알 수 있어야 한다. 축의 방향, 강조한 색, 화살표, 빈칸마다 독자가 물을 만한 질문을 적어 보고, 그림이 답하는지 확인한다. 그래프는 글이 말하는 결론이 바로 보이게 그리고, 축의 범위를 좁게 잡아 작은 차이를 부풀리지 않는다. 비교하는 그림이 이름만 다르고 모양이 같으면 비교가 되지 않는다.
+
+본문은 그림에서 바로 보이지 않는 것을 말한다. 그림에 나오는 대상이 본문에 없거나 글과 그림이 어긋나면 어느 한쪽을 고친다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 확산이 빨라진다고 설명한 글 옆에 놓인, 멈춘 물 분자의 그림 | 일정한 시간 동안 물 분자가 움직인 자취를 NaCl 수용액과 KCl 수용액에서 그려 나란히 놓은 그림 |
+| 산소가 이온에 다가가는 화면 옆의 글: 산소가 이온에 다가간다. | 이 물 분자는 이온에서 둘째로 가까운 층보다 더 먼 곳에서 왔다. |
+
+### 8.8 식과 기호
+
+식을 보이면 그 식이 무엇을 말하는지 문장으로 쓰고, 기호마다 이름을 단다. 화면에서 바뀌는 변수는 식에도 드러나야 한다. 그림에 있는 식을 본문에 되풀이하지 않고, 다시 쓰지 않는 기호와 필요 없는 식은 지운다. 설명의 자세함은 화면마다 고르게 한다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| E = Σ Eᵢ | 전체 에너지 E는 원자마다 예측한 에너지 Eᵢ를 더한 값이다. |
+| 선택 버튼의 「HOMO φ_H」 | HOMO |
+
+### 8.9 굵은 글씨
+
+본문에서는 강조를 쓰지 않는 것을 기본으로 한다. 굵은 글씨로 짧은 구호를 앞세우고 뒤에 설명을 붙이지 않는다. 강조가 꼭 필요하면 그 부분을 읽고 요지를 알 수 있는 의미 단위에 건다. 문장을 통째로 굵게 하거나 단어에 걸지 않으며, 같은 종류의 정보에는 같은 기준을 쓴다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| **빠른 계산**: 머신러닝 역장은 전자를 풀지 않는다. | 머신러닝 역장은 전자의 분포를 계산하지 않고 힘을 예측하므로 DFT보다 빠르다. |
+
+### 8.10 가운뎃점과 화살표
+
+본문과 그림 속 글자에서 단어를 가운뎃점으로 잇거나 화살표로 관계를 나타내지 않는다. 조사와 접속어, 문장으로 쓴다. 자동 검사가 가운뎃점과 줄표를 찾아 준다. 화학식과 단위, 논문 제목에 든 기호는 유지한다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 이온·용매의 상호작용 | 이온과 용매의 상호작용 |
+| 온도 감소 → 점도 증가 | 온도를 낮추면 점도가 커진다. |
+
+## 9. 사실
+
+### 9.1 확인되지 않은 내용
+
+연구한 대상과 방법, 계획은 근거가 있는 것을 쓴다. 연구책임자가 말하지 않은 가설이나 연구의 틀을 만들어 넣지 않고, 쓰지 않은 방법을 쓴 것처럼 적지 않는다. 아직 없는 구성원과 장비, 결정되지 않은 공동 연구도 있는 것처럼 쓰지 않는다. 근거를 찾지 못하면 그 사실에 기대지 않는 문장으로 쓴다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 대학원생들이 머신러닝 역장을 개발하고 있다. (아직 대학원생이 없다.) | 머신러닝 역장을 함께 연구할 대학원생을 모집합니다. |
+| 본 연구는 구조가 확산을 결정한다는 가설에서 출발했다. | 물의 평균 구조가 거의 같은데 확산이 달라지는 이유를 찾았다. |
+
+### 9.2 한 일과 하고 있는 일
+
+발표한 결과, 진행하는 연구, 계획을 서술어로 구별한다. 알아내려는 내용을 「찾는다」, 「밝힌다」로 쓰면 이미 알아낸 것처럼 들린다. 발표한 결과는 과거형으로, 진행하는 연구는 「-고 있다」로, 계획은 「-(으)려고 한다」로 쓴다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 폭이 몇 나노미터인 통로에서 양성자가 이동하는 원리를 밝힌다. | 폭이 몇 나노미터인 통로에서 양성자가 어떻게 이동하는지 연구하고 있다. |
+| We reveal how nuclear quantum effects change liquid ammonia. | We are calculating how nuclear quantum effects change liquid ammonia. |
+
+### 9.3 방법과 인과의 설명
+
+방법을 쓴 이유는 전공자가 읽어도 맞아야 한다. 다른 방법으로도 되는 일을 그 방법의 장점처럼 쓰면 곧바로 드러난다. 여러 원인이 함께 작용하는 현상을 한 가지 원인으로 간단히 정리하지 않는다. 확인한 관계만큼 조건과 결과로 쓴다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 강화 샘플링을 써야 자유 에너지를 구할 수 있다. | 장벽을 넘는 변화는 드물게 일어나므로 강화 샘플링으로 자유 에너지를 구했다. |
+| 사슬의 길이가 겔의 탄성을 결정한다. | 고분자의 함량이 일정할 때 가교점 사이의 사슬이 길어지면 겔이 물러진다. 사슬이 접힌 정도도 탄성을 바꾼다. |
+
+### 9.4 예와 전체
+
+연구한 물질이나 논문 한 편을 분야 전체처럼 소개하지 않는다. 예로 든 대상 때문에 연구의 범위가 실제보다 좁게 읽히면, 넓은 범위를 먼저 말하고 그 대상이 예라는 사실을 밝힌다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 우리 연구실은 NaCl 수용액을 연구한다. | 이온이 녹은 물에서 분자들이 어떻게 움직이는지 연구한다. NaCl과 KCl 수용액이 그런 예이다. |
+
+### 9.5 실제로 한 일의 표현
+
+줄인 말이 실제로 한 일과 다르게 읽히면 한 일을 동작 그대로 풀어 쓴다. 맥락을 알면 이해된다는 이유로 틀린 표현을 두지 않는다. 정해서 넣은 값과 계산해서 얻은 값도 구별한다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 거리에 자유 에너지를 합산했다. | 물체 사이의 거리를 바꾸어 가며 거리마다 자유 에너지를 구했다. |
+| 시뮬레이션으로 온도 300 K를 얻었다. | 온도를 300 K로 유지하며 시뮬레이션했다. |
+
+### 9.6 사실의 보존
+
+글을 다듬으면서 사실을 바꾸지 않는다. 대표 논문과 그 순서, 직책과 역할, 연구책임자가 결정한 제목과 용어는 묻지 않고 바꾸지 않는다. 연구책임자가 주도한 일을 받은 일처럼 쓰거나, 공동 연구자가 한 실험을 우리가 한 일처럼 쓰지 않는다. 근거로는 지정된 자료를 쓰고, 전에 고쳐 쓴 글을 원문으로 삼지 않는다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 우리 연구실은 나노선의 전기 전도도를 측정했다. (공동 연구자가 측정했다.) | 공동 연구자가 측정한 전도도의 변화를 나노선이 변형되는 시뮬레이션으로 설명했다. |
+| 배정받은 계산 자원으로 계산했다. (연구 과제로 확보한 자원이다.) | 연구 과제로 확보한 계산 자원으로 계산했다. |
+
+## 10. 홈페이지에서 결정한 것
+
+### 10.1 연구 정체성
+
+연구책임자는 제일원리부터 메조스케일까지 다루는 전산화학자이다. 연구 주제와 사이트 소개, 약력에는 현상과 설계 변수, 방법, 풀리지 않은 질문을 쓴다. 의약, 광학, 소자, 배터리처럼 연구책임자가 연구 분야로 밝히지 않은 응용을 연구의 이유로 들지 않는다. 논문이 응용을 언급하더라도 연구실의 정체성으로 옮기지 않는다. 연구실의 우선순위와 앞으로의 방향을 대신 말하지도 않는다. 공동 연구와 개발 중인 연구 방향에서는 응용이 사실의 일부이므로 쓸 수 있다.
+
+`src/lib/topicIdentity.test.ts`가 이미 알려진 단어를 검사한다. 새로운 종류가 나오면 검사 목록에 더하고, 글을 통과시키려고 목록을 줄이지 않는다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 하이드로겔은 약물 전달에 널리 쓰인다. | 화학 조성이 같은 하이드로겔도 사슬의 배열에 따라 겔이 되는 조건이 달라진다. |
+| 최근에는 연구 범위를 에너지 소재로 넓히고 있다. | 지운다. |
+
+### 10.2 고치지 않는 글
+
+논문 제목과 과제명, 소속, 날짜, 저자 이름, 서지 정보는 기록이므로 원문을 유지한다. 저자 이름은 줄이지 않고 모두 쓴다. 홈 첫 화면의 소개 문구와 표본 이름, 설명, 버튼은 확정된 글이다. 연구책임자가 직접 쓴 단어가 어색해 보이면 바꾸지 않고 의견을 따로 전한다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 용어를 맞추려고 논문 제목의 `potential`을 `force field`로 바꾼 목록 | 논문 제목은 원문을 유지한 목록 |
+
+### 10.3 영역마다 맡은 일
+
+연구 주제는 어떤 분야이고 그 분야에서 우리가 무엇을 연구해 왔는지 하나로 묶어 쓴 글이다. 논문을 한 편씩 소개하지 않으며, 읽고 나서 논문의 경계가 보이면 다시 쓴다. 논문 목록과 상세 화면에는 서지 정보와 연구 주제를 두고 해설을 붙이지 않는다.
+
+구성원의 연구 분야는 분야의 이름으로 적는다. 대표 논문을 모두 넣을 수 있는 말을 찾거나 이력서의 항목을 옮기지 않는다. 멀티스케일 화면은 해상도마다 무엇을 알 수 있는지 설명하고, 첫 문장에서 질문 칸의 질문에 답한다. 버튼에는 누르면 일어나는 일을 쓴다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 첫 논문에서는 마찰을 구했다. 둘째 논문에서는 점도를 구했다. | 유리 속에서 작은 탐침을 끌어, 탐침이 받는 마찰력과 주변의 점도가 온도에 따라 어떻게 달라지는지 계산해 왔다. |
+| 구성원의 연구 분야: 염 수용액의 확산과 하이드로겔의 탄성과 유리의 마찰 | 액체와 연성물질의 분자 시뮬레이션 |
+
+### 10.4 말투
+
+연구를 설명하는 글은 「-다」로, 방문자에게 말을 거는 부제와 안내, 소식, 모집은 「-습니다」나 「-세요」로 맺는다. 이어서 읽는 글에서는 말투를 섞지 않는다. 명사형으로 문장을 맺는 개조식은 본문에 쓰지 않는다.
+
+안내와 모집은 짧고 친절하게 쓴다. 무엇을 보내야 하는지, 보낸 뒤에 무슨 일이 있는지 분명히 적는다. 결정을 통보하는 말투나 독자를 시험하는 말투는 쓰지 않는다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 지원자는 연구 계획을 제출할 것. 미비한 서류는 검토하지 않음. | 해 보고 싶은 연구를 짧게 적어 이력서와 함께 이메일로 보내 주세요. 읽어 보고 면담 일정을 알려 드리겠습니다. |
+
+### 10.5 한국어 화면과 영어 화면
+
+한국어와 영어 화면은 사실과 주장의 세기가 같아야 한다. 문장의 수와 순서는 달라도 된다. 한쪽에서 사실이나 용어를 고치면 다른 쪽도 고친다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 영어: KCl slightly speeds up the diffusion of water. 한국어: KCl은 물의 확산을 크게 바꾼다. | 한국어: KCl은 물의 확산을 조금 빠르게 한다. |
+
+### 10.6 분량과 자동 검사
+
+화면마다 허용하는 분량은 `scripts/validate-writing.mjs`와 `src/components/multiscale/consistency.test.ts`에 있다. 범위를 채우려고 문장을 늘리거나 범위에 맞추려고 문장을 접지 않는다. 내용을 덜거나 더해도 맞지 않으면 화면의 칸과 검사의 범위를 다시 결정한다.
+
+자동 검사는 기계로 셀 수 있는 것을 맡는다. 두 언어의 항목 일치, 분량, 줄표와 가운뎃점, 연구 정체성을 해치는 단어, 서지 정보가 여기에 든다. 검사를 통과했다는 사실은 글이 좋다는 근거가 되지 않는다.
+
+| 고칠 글 | 고친 글 |
+| --- | --- |
+| 분량을 채우려고 붙인 끝 문장: 이러한 연구는 큰 의미를 지닌다. | 지우고, 빠진 이유나 결과가 있는지 찾는다. |
+
+## 11. 고치는 순서
+
+1. 고치라고 한 범위를 확인한다. 범위 밖에서 문제를 찾으면 고치지 않고 알린다.
+2. 글을 처음부터 끝까지 읽고, 문단과 화면마다 전하는 내용을 한 줄로 적는다. 이 줄을 이어 읽으며 빠진 것, 겹친 것, 순서가 어긋난 것을 찾는다(1장).
+3. 문장마다 앞뒤 문장과 함께 읽는다. 뜻 있는 정보를 전하는지, 너무 당연하지 않은지, 지금 할 이야기인지, 수치보다 그 뜻을 말하는지 묻고 남길지 지울지 고칠지 판정한다. 필요한데 빠진 이야기도 이때 찾는다.
+4. 걸린 문장은 왜 걸리는지 먼저 설명한다. 표현의 문제인지, 문장이 놓인 자리나 내용의 문제인지 구별해야 엉뚱한 곳을 고치지 않는다.
+5. 원래 문장을 덮고 전하려는 사실을 보며 새로 쓴다.
+6. 고친 문장을 앞뒤 문장과 이어 읽고, 정말 나아졌는지 원래 문장과 비교한다.
+7. 원인이 같은 문장을 한국어와 영어, 다른 화면, 그림 속 글자에서 모두 찾아 고친다. 새로 쓴 문장도 처음부터 다시 점검한다.
+8. 배경을 모르는 사람에게 읽게 하고, 멈춘 곳을 묻는다.
+9. 자동 검사를 실행하고, 방문자가 보는 화면에서 고친 글을 직접 확인한다.
+
+## 12. 점검 질문
+
+고친 글을 끝까지 읽으며 묻는다. 답이 막히는 문장은 해당하는 규칙으로 돌아가 고친다.
+
+### 글과 문단
+
+- 첫 문장에서 무엇을 알아내려는 글인지 알 수 있는가? (1.1)
+- 문장의 순서를 바꾸면 어색해질 만큼 앞뒤가 이어지는가? (1.2)
+- 왜 그런지, 그래서 무엇을 알게 되는지가 글 안에 있는가? (1.3, 1.4)
+- 모든 문단이 제목에 답하는가? (1.7)
+- 이웃한 글과 첫머리나 끝맺음이 닮지 않았는가? (1.11)
+
+### 독자
+
+- 자연계열 학부생이 이 글로 내용을 이해할 수 있는가? (2.1)
+- 전공자가 읽어도 이유와 용어가 맞는가? (2.1, 9.3)
+- 처음 나온 용어를 풀이했고, 꺼낸 개념을 뒤에서 쓰는가? (2.2, 2.3)
+- 무엇을 바꿀 때 무엇이 어떻게 달라지는지 쓰여 있는가? (2.5)
+
+### 문장과 단어
+
+- 지웠을 때 독자가 잃는 내용이 있는 문장인가? (3장)
+- 남긴 수치마다 독자에게 알려 주는 뜻이 있고, 필요한 수치와 원리는 남아 있는가? (3.1)
+- 글쓴이를 지키려는 말, 자랑하는 말, 놀라게 하려는 말을 지웠는가? (3.3, 3.4, 3.8)
+- 한 번 읽고 장면을 떠올릴 수 있는가? (4장)
+- 실제로 쓴 방법과 물리량의 이름을 썼는가? (5.1)
+- 연구자가 말할 때 쓰는 한국어인가? (6장)
+- 영어를 외국어로 배운 사람이 바로 알아듣는가? (7장)
+
+### 제목과 그림
+
+- 제목이 개념의 이름인가? (8.1, 8.2)
+- 그림 설명이 무엇을 알아내려는 그림인지 말하는가? (8.3)
+- 그림 속 글자마다 없으면 안 되는 이유가 있는가? (8.4, 8.6)
+
+### 사실
+
+- 근거를 댈 수 있고, 이미 한 일과 하고 있는 일이 구별되는가? (9.1, 9.2)
+- 연구책임자가 밝히지 않은 응용이나 방향을 쓰지 않았는가? (10.1)
+
+## 부록. 고치지 않아도 되는 문장
+
+| 걸리기 쉬운 규칙 | 예 | 이유 |
+| --- | --- | --- |
+| 1.2 문장 사이의 관계 | 접속어 없이 앞 문장의 단어로 시작한 문장 | 관계가 이미 드러난다. |
+| 3.1 수치와 사양 | 리튬 이온 주위에는 산소가 평균 네 개쯤 있다. | 이온의 환경을 알려 주는 결과이다. |
+| 3.3 방어하는 말 | 고전 역장에서는 결합이 끊어지지 않으므로 반응에는 DFT를 쓴다. | 한계가 방법을 선택한 이유이다. |
+| 3.4 없는 대립과 반전 | 선택한 조건에 맞는 논문이 없습니다. | 실제 상태를 알리는 부정이다. |
+| 3.8 자랑과 가치의 선언 | 우리 연구실은 액체와 고분자의 움직임을 계산한다. | 무엇을 하는 곳인지 소개한다. |
+| 3.10 구호와 대구 | NaCl은 물의 확산을 느리게 하고 KCl은 빠르게 한다. | 염 사이의 차이가 전하려는 내용이다. |
+| 4.1 사실을 이어 붙인 문장 | 원인과 결과가 이어져 막힘없이 읽히는 긴 문장 | 길이는 결함이 아니다. |
+| 4.5 가리키는 말 | 온도와 압력이 같은 조건에서 비교했다. | 비교의 조건이다. |
+| 6.4 영어를 옮긴 한국어 | 원자 여러 개를 비드로 묶는다. | 실제로 묶는 계산을 가리킨다. |
+| 6.6 수를 세는 말 | 나노 입자에 고분자를 하나 붙이면 방향성이 생긴다. | 개수가 결과를 바꾼다. |

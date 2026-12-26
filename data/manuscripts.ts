@@ -2,14 +2,15 @@ import type { Manuscript } from "@/types/publication";
 
 // Transcribed from the PI's CV (October 2026), "Manuscripts in progress". The CV gives
 // initials; full names come from the lab's published records, the public preprints, and the
-// PI. Roles follow the CV's (co-)first † and (co-)corresponding * marks. Where the CV marks
-// no first author, the first-listed author is taken as first author.
+// PI. Roles follow the CV's (co-)first † and (co-)corresponding * marks, except that the two
+// ammonia and urea manuscripts take their corresponding authors from the preprints. Where the
+// CV marks no first author, the first-listed author is taken as first author.
 export const manuscripts: Manuscript[] = [
   {
     title: "Nuclear quantum effects enhance diffusion in supercooled ammonia through accelerated pyramidal inversion",
     authors: ["Minwoo Kim", "Hido Woo", "Taeyong Park", "Ji Woong Yu", "Won Bo Lee"],
     firstAuthors: ["Minwoo Kim"],
-    correspondingAuthors: ["Ji Woong Yu"],
+    correspondingAuthors: ["Ji Woong Yu", "Won Bo Lee"],
     status: "underReview",
     preprint: { label: "arXiv:2609.38688", url: "https://arxiv.org/abs/2609.38688" },
   },
@@ -17,8 +18,9 @@ export const manuscripts: Manuscript[] = [
     title: "Bottom-up design of the operating window for direct urea synthesis from first-principles molecular thermodynamics",
     authors: ["Minwoo Kim", "Seungtae Kim", "Ji Woong Yu", "Won Bo Lee"],
     firstAuthors: ["Minwoo Kim"],
-    correspondingAuthors: ["Ji Woong Yu"],
+    correspondingAuthors: ["Ji Woong Yu", "Won Bo Lee"],
     status: "underReview",
+    preprint: { label: "ChemRxiv", url: "https://doi.org/10.26434/chemrxiv.15008967/v1" },
   },
   {
     title: "Supersoft yet tough bottlebrush polymers via dynamic domain exchange",

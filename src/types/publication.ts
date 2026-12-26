@@ -13,13 +13,29 @@ export interface Publication {
   tags: string[];
   impactFactor?: number;
   coverImage?: string;
-  abstract?: string;
-  abstractKo?: string;
   featured?: boolean;
-  content?: string;
   firstAuthors?: string[];
   correspondingAuthors?: string[];
 }
+
+/** What the lists send to the browser. */
+export type PublicationSummary = Pick<
+  Publication,
+  | "slug"
+  | "title"
+  | "authors"
+  | "firstAuthors"
+  | "correspondingAuthors"
+  | "journal"
+  | "year"
+  | "date"
+  | "volume"
+  | "issue"
+  | "pages"
+  | "doi"
+  | "tags"
+  | "featured"
+>;
 
 export type ManuscriptStatus = "underReview" | "submitted" | "inPreparation";
 

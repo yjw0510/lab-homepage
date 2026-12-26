@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import yaml from "js-yaml";
 import { chromium } from "playwright";
+import { INSTRUMENT_ROUTE, SCENES, VIEWPORTS } from "./qa/sceneCatalog.mjs";
 
 const ROOT = process.cwd();
 const CHECKLIST_PATH = path.join(ROOT, "docs", "multiscale-scene-checklist.yaml");
@@ -169,18 +170,21 @@ function evaluateImageChecks(checks, stats, colorResults) {
 
 async function main() {
   const checklist = yaml.load(await fs.readFile(CHECKLIST_PATH, "utf8"));
-  const viewport = checklist.viewport ?? { width: 1440, height: 1024 };
+  const viewport = VIEWPORTS.desktopTall;
   const defaults = checklist.defaults ?? {};
   const baseUrl = process.env.RESEARCH_BASE_URL ?? "http://localhost:3000";
   const levelFilter = process.env.RESEARCH_LEVEL ?? "";
   const sceneFilter = process.env.RESEARCH_SCENE ?? "";
-  const route = checklist.canonicalRoute ?? "/ko/multiscale";
+  const route = `/ko${INSTRUMENT_ROUTE}`;
   const canonicalUrl = new URL(route, baseUrl).toString();
-  const scenes = (checklist.scenes ?? []).filter(
-    (scene) =>
-      (!levelFilter || scene.level === levelFilter) &&
-      (!sceneFilter || scene.sceneId === sceneFilter),
-  );
+  const scenes = SCENES.filter(
+    ({ key, level }) => (!levelFilter || level === levelFilter) && (!sceneFilter || key === sceneFilter),
+  ).map(({ key, level, step }) => ({
+    ...checklist.scenes.find(({ sceneId }) => sceneId === key),
+    sceneId: key,
+    level,
+    stepIndex: step,
+  }));
 
   await Promise.all([
     fs.mkdir(ARTIFACT_DIR, { recursive: true }),
@@ -229,12 +233,11 @@ async function main() {
 
     for (const scene of scenes) {
       const stepProgress = inferStepProgress(scene, defaults);
-      const sceneDirName = scene.sceneId.replace(/[^\w.-]+/g, "_");
-      const stableViewportPath = path.join(STILL_DIR, `${sceneDirName}.viewport.png`);
-      const stableVisualPath = path.join(STILL_DIR, `${sceneDirName}.visual.png`);
-      const stableRailPath = path.join(STILL_DIR, `${sceneDirName}.rail.png`);
-      const motionBase = path.join(MOTION_DIR, sceneDirName);
-      const tracePath = path.join(TRACE_DIR, `${sceneDirName}.zip`);
+      const stableViewportPath = path.join(STILL_DIR, `${scene.sceneId}.viewport.png`);
+      const stableVisualPath = path.join(STILL_DIR, `${scene.sceneId}.visual.png`);
+      const stableRailPath = path.join(STILL_DIR, `${scene.sceneId}.rail.png`);
+      const motionBase = path.join(MOTION_DIR, scene.sceneId);
+      const tracePath = path.join(TRACE_DIR, `${scene.sceneId}.zip`);
       const motionFrames = [];
 
       if (typeof context.tracing.startChunk === "function") {

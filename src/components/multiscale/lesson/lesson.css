@@ -1,0 +1,216 @@
+/* What the site adds to the ported page.css. */
+@font-face {
+  font-family: "NewCM Math";
+  src: url("./NewCMMath-Book.woff2") format("woff2");
+  font-display: swap;
+}
+
+.lesson-frame {
+  --lesson-top: calc(4rem + 1px); /* masthead and its rule */
+  --lesson-h: calc(100svh - var(--lesson-top));
+  background: #f4efe6;
+}
+.lesson-place {
+  position: relative;
+}
+/* From the width where the kit stacks the stage above the text, the stage stays at the top of the
+   screen while the text scrolls. The masthead would take two more lines from the text, so on these
+   pages it scrolls away. */
+@media (max-width: 1000px) {
+  .lesson-frame {
+    --lesson-top: 0px;
+  }
+  body:has(.lesson-frame) > nav {
+    position: relative;
+  }
+}
+.lesson .board {
+  max-width: 1760px;
+  margin-inline: auto;
+}
+
+/* The dark inks are page.css's own. Ground, text and grid lines are the site's. */
+.dark .lesson-frame {
+  background: var(--background);
+}
+.dark .lesson-frame .lesson {
+  --bg: var(--background);
+  --ink: var(--foreground);
+  --grid: var(--border);
+}
+
+/* A finger that moves up or down on the stage scrolls the page; sideways it turns the scene. */
+.lesson .stage canvas {
+  touch-action: pan-y !important;
+  transition: none;
+}
+/* The text and the steps are already in place when the stage is ready. Only what the waiting view
+   leaves out comes in. */
+.lesson-live .stage canvas,
+.lesson-live .play,
+.lesson-live .bar,
+.lesson-live .curve {
+  animation: lesson-in 0.45s ease-out backwards;
+}
+@keyframes lesson-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lesson-live * {
+    animation: none !important;
+  }
+}
+
+/* The stage is built at its real size behind the still and shown when its first frame is drawn. */
+.lesson-wait {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+/* The camera keeps its vertical angle down to an aspect of 1.07 and its horizontal one below that,
+   and moves the scene right when the text stands beside it. The still was taken with a wide stage
+   and no shift, so the same three rules place it on the scene. */
+.lesson-picture {
+  --shift: min(74px, 9cqw);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  mask: linear-gradient(90deg, #000 92%, transparent), linear-gradient(#000 94%, transparent);
+  mask-composite: intersect;
+}
+.lesson-picture img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: auto;
+  max-width: none;
+  height: min(100cqh, 100cqw / 1.07);
+  transform: translate(calc(-50% + var(--shift)), -50%);
+}
+.lesson-still .eq {
+  overflow-x: clip;
+}
+.lesson-flat .eq {
+  overflow: auto hidden;
+}
+.lesson-still .stage .bar,
+.lesson-still .stage .steps {
+  display: none;
+}
+.lesson-still .steps .again {
+  left: var(--again);
+}
+.lesson-still .fail {
+  inset: auto 0 0;
+  padding: 8px 20px;
+  background: var(--bg);
+}
+@container (max-width: 1000px) {
+  .lesson-picture {
+    --shift: 0px;
+    bottom: 60px; /* the row of steps under the canvas */
+    mask: none;
+  }
+  .lesson-still .fail {
+    bottom: 60px;
+  }
+  .lesson-still .stage .bar {
+    display: flex;
+  }
+  .lesson-still .stage .steps {
+    display: grid;
+  }
+  .lesson-still aside .steps,
+  .lesson-still .detail > .bar {
+    display: none;
+  }
+}
+
+.lesson-tabs {
+  display: flex;
+  gap: 30px;
+  max-width: 1760px;
+  margin-inline: auto;
+  padding: 8px 48px 0;
+  position: absolute;
+  inset-inline: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.lesson-tabs a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  min-width: 44px;
+  pointer-events: auto;
+  font-size: 17px;
+  font-weight: 600;
+  color: #6a635a;
+  transition: color var(--dur-fast);
+}
+/* An atom that passes under a name stays behind it. */
+.lesson-tabs a span {
+  background: rgb(244 239 230 / 0.85);
+  padding-bottom: 4px;
+  border-bottom: 2px solid transparent;
+}
+.lesson-tabs a:hover {
+  color: #1b1b1b;
+}
+.lesson-tabs a[aria-current] {
+  color: #1b1b1b;
+}
+.lesson-tabs a[aria-current] span {
+  border-color: #745399;
+}
+.dark .lesson-tabs a {
+  color: #a6a398;
+}
+.dark .lesson-tabs a:hover,
+.dark .lesson-tabs a[aria-current] {
+  color: var(--foreground);
+}
+.dark .lesson-tabs a span {
+  background: color-mix(in srgb, var(--background) 85%, transparent);
+}
+.dark .lesson-tabs a[aria-current] span {
+  border-color: #b79ad9;
+}
+@media (max-width: 1000px) {
+  .lesson-tabs {
+    position: static;
+    padding: 4px 32px 0;
+  }
+}
+@media (max-width: 600px) {
+  .lesson-tabs {
+    justify-content: space-between;
+    gap: 8px;
+    padding-inline: 20px;
+  }
+  .lesson-tabs a {
+    font-size: 16px;
+  }
+}
+/* A phone on its side: the stage is the left column. It ends with the first screen, below the
+   masthead, so its buttons are there before any scrolling, and the names lie on it. */
+@media (max-height: 520px) and (min-width: 601px) and (max-width: 1000px) {
+  .lesson-frame {
+    --stage-h: calc(100svh - 4rem - 1px);
+  }
+  .lesson-tabs {
+    position: absolute;
+    justify-content: flex-start;
+    gap: 20px;
+    padding: 0 24px;
+  }
+  .lesson-frame .lesson .stage {
+    height: var(--stage-h);
+    margin-bottom: calc(-1 * var(--stage-h));
+  }
+}

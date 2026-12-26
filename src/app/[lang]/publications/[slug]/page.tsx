@@ -1,23 +1,18 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { getAllPublications, getPublication } from "@/lib/publications";
-import { ExternalLink } from "@/components/ui/ExternalLink";
-import {
-  parseMarkdownSections,
-  renderMarkdownBody,
-} from "@/lib/markdown";
 import { AuthorList } from "@/components/publications/AuthorList";
+import { BackToList } from "@/components/publications/BackToList";
 import { keepCompounds } from "@/components/publications/keepCompounds";
-import { getAllTopics, getLabelIdsForPublication } from "@/lib/topics";
-import { getDictionary, hasLocale, locales } from "../../dictionaries";
+import { SubjectLayer } from "@/components/topics/SubjectLayer";
+import { PageContainer } from "@/components/ui/PageContainer";
+import { getAllPublications, getPublication } from "@/lib/publications";
+import { AB_INITIO_LABEL, getLabelIdsForPublication, getTopicsForPublication } from "@/lib/topics";
+import { getDictionary, hasLocale } from "../../dictionaries";
 
+// The locale layout generates `lang`, and this runs once for each of them.
 export function generateStaticParams() {
-  const pubs = getAllPublications();
-  return locales.flatMap((lang) =>
-    pubs.map((pub) => ({ lang, slug: pub.slug }))
-  );
+  return getAllPublications().map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({
@@ -32,10 +27,7 @@ export async function generateMetadata({
   }
   return {
     title: pub.title,
-    description:
-      (lang === "ko" ? pub.abstractKo : pub.abstract) ||
-      pub.abstract ||
-      `${pub.title}, ${pub.journal} (${pub.year})`,
+    description: `${pub.authors.join(", ")}. ${pub.journal} (${pub.year})`,
   };
 }
 
@@ -51,99 +43,70 @@ export default async function PublicationDetailPage({
   const pub = getPublication(slug);
   if (!pub) notFound();
 
-  // "## Abstract" holds the site's own short summary, so it is headed as one: a reader who
-  // follows the DOI finds a different, longer official abstract.
-  const sectionTitle = (title: string) =>
-    title === "Abstract" ? dict.publications.summaryHeading : title;
-
-  const topicLabels: Record<string, string> = dict.publications.topicLabels;
-  const topicNames = getLabelIdsForPublication(pub).map((id) => {
-    const topic = getAllTopics().find((t) => t.id === id);
-    return topicLabels[id] ?? (lang === "ko" ? topic?.titleKo : topic?.title) ?? id;
-  });
-
-  const sections = parseMarkdownSections(pub.content || "").map((section) =>
-    lang === "ko" && section.title === "Abstract" && pub.abstractKo
-      ? { ...section, body: pub.abstractKo }
-      : section,
-  );
+  const { volume, issue, pages } = dict.publications.details;
+  // Beside the paper stands only the cover of a research topic it belongs to, and it opens that topic, as
+  // on the news page. The method of the ab initio papers is a link without a picture.
+  const topics = getTopicsForPublication(pub);
+  const abInitio = getLabelIdsForPublication(pub).includes(AB_INITIO_LABEL);
+  // "58권 15호" and "Volume 58, Issue 15".
+  const numbered = (name: string, value?: number | string) =>
+    value && (lang === "ko" ? `${value}${name}` : `${name} ${value}`);
+  const place = [
+    pub.journal,
+    pub.year,
+    [numbered(volume, pub.volume), numbered(issue, pub.issue)].filter(Boolean).join(lang === "ko" ? " " : ", "),
+    // Some journals number the article instead of its pages: "eadp9662", "124054".
+    pub.pages && (/^\d+\s*[-\u2013]\s*\d+$/.test(pub.pages) ? numbered(pages, pub.pages) : pub.pages),
+  ].filter(Boolean);
 
   return (
-    <div className="py-20 sm:py-28">
-      <div className="mx-auto max-w-6xl px-6 sm:px-8">
-        <div className="max-w-3xl">
-          <Link
-            href={`/${lang}/publications`}
-            className="type-mono-meta inline-flex min-h-11 items-center gap-1.5 text-[12.5px] text-accent-ink transition-colors hover:text-primary underline decoration-1 underline-offset-[3px]"
+    <PageContainer className="pt-4 md:pt-6">
+      <BackToList slug={slug} href={`/${lang}/publications`} label={dict.common.backToPublications} />
+
+      <article data-bibliographic className="mt-4 max-w-[48rem] text-body text-foreground">
+        <h1 lang="en" className="text-section break-keep">
+          {keepCompounds(pub.title)}
+        </h1>
+        <p className="mt-5">
+          <AuthorList
+            lang={lang}
+            authors={pub.authors}
+            firstAuthors={pub.firstAuthors}
+            correspondingAuthors={pub.correspondingAuthors}
+            spellOut
+          />
+        </p>
+        <p className="mt-5">{place.join(", ")}</p>
+        {pub.doi && (
+          <a
+            href={`https://doi.org/${pub.doi}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="link inline-block py-2 [overflow-wrap:anywhere]"
           >
-            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
-            {dict.common.backToPublications}
-          </Link>
+            {dict.publications.readPaper}, DOI {pub.doi.split("/")[0]}/<wbr />
+            {pub.doi.split("/").slice(1).join("/")}
+          </a>
+        )}
+      </article>
 
-          <h1 className="type-display mt-6 text-[26px] text-foreground sm:text-4xl">
-            {keepCompounds(pub.title)}
-          </h1>
-
-          <p className="mt-5 leading-relaxed text-muted-foreground">
-            <AuthorList
-              lang={lang}
-              authors={pub.authors}
-              firstAuthors={pub.firstAuthors}
-              correspondingAuthors={pub.correspondingAuthors}
-            />
-          </p>
-
-          {/* Double rule closes the title block (content-page masthead) */}
-          <div className="mt-8 h-[3px] border-y border-border-strong" aria-hidden="true" />
-
-          {/* Metadata block */}
-          <div className="mt-6 border-b border-border pb-4 pt-1">
-            <p className="type-mono-meta flex flex-wrap items-baseline gap-x-4 gap-y-1.5 text-[12.5px] text-muted-foreground">
-              <span className="font-[500] text-foreground">{pub.journal}</span>
-              {pub.volume && (
-                <span>
-                  Vol. {pub.volume}
-                  {pub.issue ? `, No. ${pub.issue}` : ""}
-                  {pub.pages ? `, pp. ${pub.pages}` : ""}
-                </span>
-              )}
-              <span>{pub.year}</span>
-              {pub.doi && (
-                <ExternalLink
-                  href={`https://doi.org/${pub.doi}`}
-                  className="text-[12.5px] inline-flex min-h-6 items-center"
-                >
-                  {pub.doi}
-                </ExternalLink>
-              )}
-            </p>
-            {topicNames.length > 0 && (
-              <p className="type-mono-meta mt-2 text-[11px] text-muted-foreground">
-                {topicNames.map((topic) => `[${topic}]`).join(" ")}
-              </p>
-            )}
-          </div>
-
-          <div className="mt-10">
-            {sections.map((section) => (
-              <section key={section.title} className="mb-10">
-                <h2 className="type-heading text-lg text-foreground">
-                  {sectionTitle(section.title)}
-                </h2>
-                <div
-                  className={`mt-4 leading-relaxed text-muted-foreground ${
-                    lang === "ko" ? "max-w-[36rem]" : "max-w-[65ch]"
-                  }`}
-                >
-                  {/* No term glosses: the two-sentence summaries already define their terms
-                      inline, and a gloss on top stacked up to four labels on one term. */}
-                  {renderMarkdownBody(section.body)}
-                </div>
-              </section>
-            ))}
-          </div>
+      {abInitio && (
+        <Link
+          href={`/${lang}/publications?topic=${AB_INITIO_LABEL}`}
+          className="link mt-3 inline-flex min-h-11 items-center text-body text-foreground"
+        >
+          {dict.publications.abInitio}
+        </Link>
+      )}
+      {topics.length > 0 && (
+        <div className="mt-8 max-w-[34rem]">
+          {topics.map(({ id, short, shortKo }) => (
+            <Link key={id} href={`/${lang}/research-topics#${id}`} className="layer layer-inset h-28">
+              <SubjectLayer id={id} name={lang === "ko" ? shortKo : short} />
+            </Link>
+          ))}
         </div>
-      </div>
-    </div>
+      )}
+    </PageContainer>
   );
 }

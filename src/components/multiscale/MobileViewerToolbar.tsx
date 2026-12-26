@@ -1,32 +1,24 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { SlidersHorizontal, ZoomIn, ZoomOut, Maximize2, RotateCcw } from "lucide-react";
-import type { ResearchCameraActions } from "./VisualStage";
+import { useEffect, useRef, type ReactNode } from "react";
+import { SlidersHorizontal, X } from "lucide-react";
 
 interface Props {
-  cameraActionsRef: React.RefObject<ResearchCameraActions | null>;
   lang: string;
   isOpen: boolean;
   onToggle: () => void;
-  /** False where the stage offers Reset only (meso, MLFF). */
-  showFit?: boolean;
+  /** The scene's key, on the left of the row. */
+  legend: ReactNode;
+  /** The camera buttons, shown in a row of their own while the tray is open. */
+  children: ReactNode;
 }
 
-const ACTIONS = [
-  { key: "zoomIn", icon: ZoomIn, en: "Zoom in", ko: "확대" },
-  { key: "zoomOut", icon: ZoomOut, en: "Zoom out", ko: "축소" },
-  { key: "fit", icon: Maximize2, en: "Fit", ko: "맞춤" },
-  { key: "reset", icon: RotateCcw, en: "Reset", ko: "재설정" },
-] as const;
-
-const BTN =
-  "flex h-12 w-full items-center justify-center text-foreground transition-colors hover:bg-muted";
-
-export function MobileViewerToolbar({ cameraActionsRef, lang, isOpen, onToggle, showFit = true }: Props) {
+/** The row under a phone's scene: the scene's key, and the button that opens the camera tray. */
+export function MobileViewerToolbar({ lang, isOpen, onToggle, legend, children }: Props) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const Icon = isOpen ? X : SlidersHorizontal;
 
-  // Close on click outside
   useEffect(() => {
     if (!isOpen) return;
     const handler = (e: PointerEvent) => {
@@ -41,49 +33,36 @@ export function MobileViewerToolbar({ cameraActionsRef, lang, isOpen, onToggle, 
   return (
     <div
       ref={panelRef}
-      className="absolute bottom-3 right-3 z-10"
       data-testid="mobile-viewer-toolbar"
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || !isOpen) return;
+        onToggle();
+        triggerRef.current?.focus();
+      }}
     >
-      {/* Trigger sits in the bottom corner, clear of the step navigation above the scene. */}
-      <button
-        type="button"
-        className="flex h-12 w-12 flex-shrink-0 items-center justify-center border border-border-strong bg-surface-raised text-foreground transition-colors hover:bg-muted"
-        onClick={onToggle}
-        aria-label={lang === "ko" ? "뷰어 도구" : "Viewer tools"}
-        aria-expanded={isOpen}
-      >
-        <SlidersHorizontal className="h-4 w-4" strokeWidth={1.75} />
-      </button>
-
-      {/* A compact 2x2 tray opens below the trigger. Deliberately unanimated: it used to
-          reveal with a scaleY spring, and on the heaviest scene that animation frame never
-          arrived, so the buttons stayed at zero height and hit-testing returned nothing.
-          A control may not depend on an animation frame in order to exist. */}
-      {isOpen && (
+      <div className="flex min-h-16 items-center gap-4 border-t border-border pl-4 pr-2">
+        {legend}
+        <button
+          ref={triggerRef}
+          type="button"
+          className="ml-auto flex h-12 w-12 shrink-0 items-center justify-center text-foreground transition-colors hover:bg-lv-meso-wash focus-visible:outline-offset-[-4px]!"
+          onClick={onToggle}
+          aria-label={lang === "ko" ? "뷰어 도구" : "Viewer tools"}
+          aria-expanded={isOpen}
+        >
+          <Icon size={20} strokeWidth={1.75} absoluteStrokeWidth />
+        </button>
+      </div>
+      {/* Deliberately unanimated: on the heaviest scene an entrance animation's frame may never
+          arrive, and a control may not depend on one in order to exist. */}
+      {isOpen ? (
         <div
-            className="absolute bottom-[3.5rem] right-0 grid w-[6.5rem] grid-cols-2 gap-1 border border-border-strong bg-surface-raised p-1"
-            data-testid="mobile-viewer-toolbar-tray"
-          >
-            {ACTIONS.filter((action) => showFit || action.key !== "fit").map((action) => {
-              const Icon = action.icon;
-              const label = lang === "ko" ? action.ko : action.en;
-              return (
-                <button
-                  key={action.key}
-                  type="button"
-                  className={`${BTN} ${action.key === "reset" && !showFit ? "col-span-2" : ""}`}
-                  onClick={() => {
-                    cameraActionsRef.current?.[action.key as keyof ResearchCameraActions]?.();
-                  }}
-                  aria-label={label}
-                  title={label}
-                >
-                  <Icon className="h-4 w-4" strokeWidth={1.75} />
-                </button>
-              );
-            })}
+          className="grid h-12 auto-cols-fr grid-flow-col border-t border-border bg-surface-raised"
+          data-testid="mobile-viewer-toolbar-tray"
+        >
+          {children}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

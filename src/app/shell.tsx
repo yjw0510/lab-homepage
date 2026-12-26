@@ -1,17 +1,11 @@
-import localFont from "next/font/local";
-import Script from "next/script";
+import { fullFont, siteFont, titleHangul, titleLatin } from "./fonts";
+import { THEME_SCRIPT } from "@/providers/theme";
 
-// One text family for both scripts. The second face was Latin-only, so every Korean string
-// in the metadata register fell back mid-line to a system Hangul face at a monospace-ish
-// advance. Pretendard carries the whole scientific character set the register needs —
-// Å µ ≈ → superscripts, subscripts, Greek — plus tabular figures, so the register survives
-// as a style rather than a family. Code keeps a real monospace via --font-mono.
-const pretendard = localFont({
-  src: "../../public/fonts/PretendardVariable.woff2",
-  variable: "--font-pretendard",
-  display: "swap",
-  weight: "45 920",
-});
+// Pretendard sets the text and carries the whole scientific character set: Å µ ≈ → superscripts,
+// subscripts, Greek and tabular figures. `siteFont` holds the characters the site shows and is the
+// only one downloaded for them. `fullFont` covers every other character. The titles have a face of
+// their own in two files, one for each script (scripts/subset-font.py, tools/fonts).
+const fonts = [siteFont, fullFont, titleLatin, titleHangul].map((font) => font.variable).join(" ");
 
 /**
  * The `<html>`/`<body>` shell, shared by the two root layouts.
@@ -27,35 +21,16 @@ export function AppShell({ lang, children }: { lang: string; children: React.Rea
   return (
     <html
       lang={lang}
-      className={`${pretendard.variable} h-full antialiased`}
+      className={`${fonts} h-full antialiased`}
       suppressHydrationWarning
     >
+      <head>
+        {/* A plain script runs while the HTML is parsed. `beforeInteractive` waits for the Next
+            bundle, and on a slow connection the light page stays on screen until then
+            (docs/app/guides/preventing-flash-before-hydration.md). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col bg-background text-foreground break-keep">
-        <Script
-          id="theme-init"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  // Dark unless the visitor has chosen otherwise here before. The OS preference
-                  // is deliberately not consulted: these pages are mostly dark 3D scenes, and
-                  // ThemeProvider's initial state matches this exactly so the two cannot
-                  // disagree across hydration.
-                  var stored = localStorage.getItem('theme');
-                  var theme = stored === 'light' ? 'light' : 'dark';
-                  var root = document.documentElement;
-                  if (theme === 'dark') root.classList.add('dark');
-                  else root.classList.remove('dark');
-                  root.style.colorScheme = theme;
-                } catch (error) {
-                  document.documentElement.classList.add('dark');
-                  document.documentElement.style.colorScheme = 'dark';
-                }
-              })();
-            `,
-          }}
-        />
         {children}
       </body>
     </html>

@@ -3,132 +3,171 @@ import type { ResearchTopic } from "@/types/topic";
 export const topics: ResearchTopic[] = [
   {
     id: "self-assembly",
-    title: "Self-Assembly of Nanoparticles and Colloids",
-    titleKo: "나노 입자와 콜로이드의 자기조립",
-    tagline:
-      "Assembly and transport of nanoparticles and colloidal particles",
-    taglineKo: "나노 입자와 콜로이드 입자의 조립과 수송",
-    description: `Nanoparticles a few to a few tens of nanometers across stick together under strong attraction once they come close in solution, so they fail to stay evenly dispersed. One of the best known ways around this is to graft polymer chains onto the particles and tune the attraction and repulsion between them. The grafted chains engage each other at a distance, before the cores ever touch, and that early interaction keeps the particles from clustering. Our lab varies the character of the grafted polymer, for example grafting density and chain length, to determine how it shapes the self-assembled structure of the nanoparticles. We also examine which arrangement the particles adopt when confined between two parallel plates or inside a sphere, and compute thermodynamic stability to identify the stable phase as these design variables change.
+    title: "Self-Assembly of Polymers and Colloids",
+    titleKo: "고분자와 콜로이드의 자기조립",
+    short: "Self-Assembly",
+    shortKo: "자기조립",
+    intro: "The symmetry of a self-assembled structure depends on how its chains and particles are designed.",
+    introKo: "사슬과 입자를 어떻게 설계하는지에 따라 자기조립한 구조의 대칭이 달라진다.",
+    tagline: "Chain conformation and the symmetry of self-assembled structures",
+    taglineKo: "사슬의 conformation과 자기조립한 구조의 대칭",
+    description: `Block copolymers form cylinders and layers by microphase separation, and polymer-grafted nanoparticles arrange into superlattices. Changing the ratio of the block lengths or the number of grafted chains changes the symmetry of these structures. Because the symmetry emerges from collective interactions among many chains and particles, however, it is difficult to predict from the design of the chains and particles alone.
 
-The structures colloidal particles assemble into, and the way they move, depend on particle shape and size, surface properties, and the space the particles occupy. Experiments that track individual particles record this behavior directly. Explaining which conditions produce ordered structures, and why confined particles move differently than expected, requires a model. Our lab builds particle-level models of colloidal systems. We compute how shape, arrangement, surface properties, and confinement in droplets or thin liquid films relate to assembly structure, particle transport, and aggregation, and compare the results quantitatively with single-particle measurements.`,
-    descriptionKo: `지름이 수 나노미터에서 수십 나노미터인 나노 입자는 용액 속에서 서로 가까워지면 강한 인력으로 달라붙어 뭉친다. 이를 피하는 잘 알려진 방법은 입자 표면에 고분자 사슬을 접합해 입자 사이의 인력과 척력을 조절하는 것이다. 접합된 사슬은 입자가 맞닿기 전부터 먼 거리에서 서로 상호작용해 입자끼리 뭉치는 것을 막는다. 우리 연구실에서는 접합 밀도와 사슬 길이 같은 고분자의 특성을 바꾸어 가며 나노 입자의 자기조립 구조가 어떻게 달라지는지를 규명한다. 또한 두 평행판 사이나 구형 공간에 갇힌 나노 입자가 어떤 배열을 이루는지 확인하고, 열역학적 안정성을 계산해 이러한 설계 변수에 따라 어떤 상이 안정한지를 밝힌다.
+We use coarse-grained simulations to study chain conformation, which connects design and symmetry. Chains grafted to a nanoparticle are extended in the concentrated polymer brush (CPB) near the core and become flexible in the outer semidilute polymer brush (SDPB). The CPB regime is hard like the core, and as it thickens with the grafting density, the particles pack like hard spheres into a dense lattice. The symmetry of the superlattice is therefore explained by the effective softness, the length of the flexible outer chains divided by the radius of the hard region formed by the core and the CPB. The rate of assembly also affects the order. Microscopy shows that colloidal particles confined in a droplet are ordered to the center when the droplet shrinks slowly.`,
+    descriptionKo: `블록 공중합체는 microphase separation을 거쳐 원통이나 층을 이루고, 고분자를 접합한 나노 입자는 초격자(superlattice)로 배열된다. 블록의 길이 비율이나 접합한 사슬의 수를 바꾸면 이러한 구조의 대칭도 달라진다. 그러나 대칭은 수많은 사슬과 입자의 집단적 상호작용에서 나오므로, 사슬과 입자의 설계만으로 예측하기는 어렵다.
 
-콜로이드 입자가 어떤 구조로 모이고 어떻게 움직이는지는 입자의 모양과 크기, 표면 특성, 입자가 놓인 공간에 따라 달라진다. 개별 입자를 추적하는 실험은 이 거동을 직접 기록한다. 어떤 조건에서 질서 있는 구조가 생기는지, 좁은 공간에 갇힌 입자가 왜 예상과 다르게 움직이는지를 설명하려면 모형이 필요하다. 우리 연구실에서는 콜로이드 계를 입자 수준 모형으로 구성해, 입자의 모양과 배열, 표면 특성, 액적이나 얇은 액체층 같은 구속 조건이 집합체의 구조, 입자의 이동·응집과 어떻게 연관되는지를 계산하고, 그 결과를 단일 입자 측정과 정량적으로 비교한다.`,
+우리 연구실은 설계와 대칭을 잇는 사슬의 conformation을 조대화 시뮬레이션으로 연구한다. 나노 입자에 접합된 사슬은 코어 가까이의 CPB(concentrated polymer brush) 영역에서 신장되고, 바깥의 SDPB(semidilute polymer brush) 영역에서 유연해진다. Grafting density가 높아져 코어처럼 단단한 CPB 영역이 두꺼워지면, 입자는 단단한 구처럼 조밀한 격자로 쌓인다. 그래서 초격자의 대칭은 바깥쪽에 남은 유연한 사슬의 길이를 코어와 CPB 영역을 합친 단단한 부분의 반지름으로 나눈 effective softness로 설명된다. 질서는 조립 속도에 따라서도 달라진다. 액적에 가둔 콜로이드 입자를 현미경으로 관찰하면, 액적이 천천히 줄어들 때 중심까지 규칙적으로 배열된다.`,
     icon: "Hexagon",
     color: "#f59e0b",
     gridSpan: [2, 2],
-    tags: ["Self-Assembly", "Nanoparticle", "Colloidal Dynamics", "Nanoparticle Imaging"],
+    tags: ["Self-Assembly"],
   },
   {
-    id: "polymer-simulation",
-    title: "Molecular Simulation of Polymers",
-    titleKo: "고분자 분자 모사",
-    tagline: "Chain-level simulation of polymer ordering and interactions",
-    taglineKo: "사슬 수준에서 계산하는 고분자의 정렬과 상호작용",
-    description: `Polymer properties are set by monomer chemistry together with chain length, connectivity, and the way chains entangle and arrange. Our lab studies this relationship with chain-level molecular simulation. Block copolymers, chains built from chemically distinct blocks, order into periodic nanostructures, and the ordering transition sits behind a free-energy barrier too large to cross in ordinary simulation time. We design order parameters that measure how far the target structure has formed. Enhanced sampling then pushes the simulation across the barrier along those parameters, and we compute the ordering pathway and its free-energy landscape.
+    id: "depletion",
+    title: "Polymer-Induced Depletion Interactions",
+    titleKo: "고분자가 만드는 고갈 상호작용",
+    short: "Depletion",
+    shortKo: "고갈 상호작용",
+    intro: "Polymer entropy brings together objects that do not attract one another.",
+    introKo: "서로 끌어당기지 않는 물체도 고분자의 엔트로피 때문에 모인다.",
+    tagline: "Attraction and repulsion between objects in polymer solutions and brushes",
+    taglineKo: "고분자 용액과 브러시에서 물체 사이에 작용하는 인력과 척력",
+    description: `The depletion interaction makes particles that do not attract one another cluster in a polymer solution. The excluded volume effect leaves a depletion layer with a low chain concentration around each particle, and the volume available to the chains grows when particles gather and their layers overlap. The effective attraction between the particles comes from the resulting gain in polymer entropy.
 
-A polymer brush, a dense layer of chains tethered by one end to a surface, also exerts forces on objects placed inside it. Chains excluded from the region around an object, or piled above it, generate attraction and repulsion between embedded objects. Our lab computes the free energy of these interactions with coarse-grained simulation and polymer theory, varying brush height, grafting density, and the size and shape of the objects, to determine the conditions under which embedded objects aggregate.`,
-    descriptionKo: `고분자의 물성은 단위체의 화학과 함께 사슬의 길이와 연결 구조, 사슬들이 얽히고 배열되는 방식으로 정해진다. 우리 연구실에서는 사슬 수준의 분자 모사로 이 관계를 연구한다. 서로 다른 블록을 이어 붙인 블록 공중합체는 주기적인 나노 구조로 정렬한다. 이 정렬 과정은 자유 에너지 장벽이 높아 보통의 시뮬레이션 시간 안에는 일어나지 않는다. 목표 구조가 얼마나 형성됐는지를 재는 질서 변수를 설계하고, 이 변수를 따라 계가 장벽을 넘도록 미는 강화 샘플링으로 정렬 경로와 자유 에너지 지형을 계산한다.
+With polymer theory and coarse-grained simulations, we study when this force becomes stronger and when it turns into repulsion. In semidilute solutions, where chains overlap, the correlation length shortens as the concentration increases, and the attraction becomes stronger but shorter in range. In a mobile brush, whose grafted chain ends move along the surface, the same principle also produces repulsion. When objects covered by the brush approach each other, the depletion layer above them grows and the entropy of the chains decreases. Whether the attraction from the sides or the repulsion from the top prevails depends on the heights of the objects and the brush.`,
+    descriptionKo: `고갈 상호작용(depletion interaction)은 서로 끌어당기지 않는 입자들을 고분자 용액 속에서 모이게 한다. 배제 부피 효과(excluded volume effect)로 입자 주위에는 사슬의 농도가 낮은 고갈층이 형성되고, 입자들이 모여 고갈층이 중첩되면 사슬이 차지할 수 있는 부피가 늘어난다. 입자 사이의 유효 인력은 이때 증가하는 고분자의 엔트로피에서 나온다.
 
-사슬 한쪽 끝을 표면에 촘촘히 고정한 고분자 브러시는 그 안에 놓인 물체에도 힘을 미친다. 사슬이 물체 주위에서 배제되거나 물체 위를 덮으면서 물체 사이에 인력과 척력이 생긴다. 우리 연구실에서는 브러시의 높이와 접합 밀도, 물체의 크기와 형상을 바꾸어 가며 이 상호작용의 자유 에너지를 조대화 시뮬레이션과 고분자 이론으로 계산하고, 어떤 조건에서 물체가 응집하는지를 규명한다.`,
+이 힘이 언제 강해지고 언제 척력으로 바뀌는지를 고분자 이론과 조대화 시뮬레이션으로 연구한다. 사슬이 서로 겹치는 semidilute 용액에서는 농도가 높을수록 상관 길이(correlation length)가 짧아져, 인력은 강해지고 작용 범위는 좁아진다. 접합된 말단이 표면을 따라 움직이는 mobile brush에서는 같은 원리로 척력도 나타난다. 브러시에 덮인 물체들이 접근하면 윗면의 고갈층이 넓어져 사슬의 엔트로피가 줄어들기 때문이다. 옆면의 인력과 윗면의 척력 가운데 어느 쪽이 우세한지는 물체와 브러시의 높이에 달려 있다.`,
     icon: "Layers",
     color: "#f43f5e",
     gridSpan: [1, 1],
-    tags: ["Polymer Physics", "Polymer Brush"],
-  },
-  {
-    id: "aqueous-solution",
-    title: "Aqueous Chemistry with Machine-Learning Force Fields",
-    titleKo: "머신러닝 역장으로 다루는 수용액 화학",
-    tagline:
-      "Ion effects and solvation dynamics in liquid water",
-    taglineKo: "물의 집단 운동과 이온 수화",
-    description: `The measurable properties of liquid water, such as diffusion, dielectric relaxation, and the rearrangement of the hydrogen bond network, arise from many molecules moving together, so any calculation that reproduces them needs quantum-mechanical accuracy and long statistics at the same time. Direct quantum simulation supplies that accuracy for small systems over short times. Classical force fields reach long times and leave out the many-body interactions among water molecules. Machine-learning force fields trained on quantum-mechanical data remove that trade-off, so collective motion in aqueous systems can be followed at first-principles quality for as long as the statistics demand.
-
-Our lab uses these potentials to investigate how water and dissolved ions move together. We examine how an ion reshapes the collective motion of the water around it, and why water speeds up near some ions and slows down near others as ion identity and concentration change. The same simulations follow how a solvation shell is completed, which water molecule reaches the ion and by what route, and how long it stays before exchanging with the surrounding liquid. We study how changes in physical and chemical conditions, such as ion identity and concentration, temperature and pressure, and applied electric fields, relate to the structural and dynamical behavior of water at the level of single molecules and of their collective motion.`,
-    descriptionKo: `액체 상태 물의 확산, 유전 완화, 수소 결합 네트워크의 재배열은 여러 분자의 집단적인 움직임에서 나오는 양이어서, 계산으로 재현하려면 양자역학 수준의 정확도와 긴 시간의 통계가 동시에 필요하다. 양자 계산은 이 정확도를 작은 계와 짧은 시간 범위에서 제공한다. 고전 역장은 긴 시간 규모를 다루며, 물 분자 여럿이 동시에 주고받는 다체 상호작용은 빠뜨린다. 양자역학 계산을 학습한 머신러닝 역장이 이 제약을 해소하여, 수용액의 집단 운동을 제일원리 수준의 정확도로 긴 시간에 걸쳐 추적할 수 있게 되었다.
-
-우리 연구실에서는 이 퍼텐셜로 물과 이온의 동역학을 규명한다. 용해된 이온이 주변 물의 집단 운동을 어떻게 바꾸는지, 이온의 종류와 농도에 따라 물의 확산이 빨라지거나 느려지는 현상이 어디에서 비롯되는지 확인한다. 같은 시뮬레이션으로 이온을 둘러싼 용매화 껍질이 어떤 경로로 채워지는지, 배위된 물 분자가 얼마나 머무른 뒤 주변과 교환되는지도 추적한다. 이온의 종류와 농도, 온도와 압력, 외부 전기장 같은 조건이 바뀔 때 물의 구조와 운동이 분자 하나에서 분자 집단 수준까지 어떻게 달라지는지를 계산한다.`,
-    icon: "Droplets",
-    color: "#3b82f6",
-    gridSpan: [1, 1],
-    tags: ["Water", "Dissolution"],
-  },
-  {
-    id: "reaction-mlff",
-    title: "Chemical Reaction Simulation with Ab Initio and Machine-Learning Methods",
-    titleKo: "제일원리 계산과 머신러닝 역장으로 모사하는 화학 반응",
-    tagline: "Reactive dynamics, pathways, and intermediates from first-principles and learned potentials",
-    taglineKo: "제일원리와 학습 퍼텐셜로 계산하는 반응 동역학과 경로, 중간체",
-    description: `A chemical reaction breaks and forms bonds, which fixed-bond classical force fields cannot represent. Ab initio dynamics, which solves for the electrons directly, follows a reaction as it happens in small systems over short times. A reactive machine-learning force field learns from ab initio calculations that include bond changes and carries their accuracy to larger systems and longer times. Our lab uses the two methods together to study reactions in solution and under extreme conditions. Varying temperature, pressure, and composition, we determine the intermediates and pathways through which a reaction proceeds and the conditions that control its rate and products. Because the accuracy of a predicted pathway depends on training data near transition states, we refine the model by active learning, returning high-uncertainty structures to ab initio calculation.`,
-    descriptionKo: `화학 반응은 결합이 끊어지고 새로 형성되는 과정이어서, 결합을 고정해 둔 고전 역장으로는 모사할 수 없다. 전자를 직접 푸는 제일원리 동역학은 작은 계와 짧은 시간 범위에서 반응을 그대로 따라간다. 반응성 머신러닝 역장은 결합 변화가 포함된 제일원리 계산을 학습해, 그 정확도를 유지한 채 더 큰 계와 긴 시간에서 반응 동역학을 모사한다. 우리 연구실에서는 두 방법을 함께 써서 용액과 극한 조건에서 일어나는 반응을 연구한다. 온도와 압력, 반응물의 조성을 바꾸어 가며 반응이 어떤 중간체와 경로를 거쳐 진행하는지, 어떤 조건이 반응 속도와 생성물을 결정하는지를 규명한다. 반응 경로의 정확도는 전이 상태 부근의 학습 데이터가 좌우하므로, 불확실성이 큰 구조를 제일원리 계산으로 되돌려 보강하는 능동 학습으로 모형을 다듬는다.`,
-    icon: "FlaskConical",
-    color: "#8b5cf6",
-    gridSpan: [1, 1],
-    tags: ["Reaction"],
-  },
-  {
-    id: "glass",
-    title: "Glass Dynamics and Microrheology",
-    titleKo: "유리의 동역학과 미시유변학",
-    tagline:
-      "Particle-level measurement of the glass transition",
-    taglineKo: "입자 수준에서 재는 유리 전이",
-    description: `A glass keeps the disordered structure of a liquid and still holds its shape the way a crystal does, and why it can do both is unsettled. The dynamics inside such a material are patchy: some regions rearrange quickly, and their neighbors stay frozen for long stretches. A measurement that presses on the whole sample returns one averaged response in which that patchwork disappears. Our lab measures locally with active microrheology. In simulation we drag a single probe particle through the material at fixed velocity and record the force acting on it, reading the resistance of the neighborhoods it crosses one at a time. Varying temperature and drag speed, we find the temperatures at which the force on the probe stays finite even as the speed approaches zero. That remaining force is a threshold, and below it the material holds the probe in place. The way the recorded force fluctuates gives the sizes and lifetimes of the slow regions. The aim is a description of the glass transition stated at the level of single particles.`,
-    descriptionKo: `유리는 액체의 무질서한 구조를 그대로 지닌 채 결정처럼 형태를 유지한다. 무질서한 구조와 고체의 강성이 어떻게 양립하는지는 아직 밝혀지지 않았다. 유리 내부의 동역학은 균일하지 않아서, 빠르게 재배열되는 영역과 오랫동안 거의 움직이지 않는 영역이 한 시료 안에 공존한다. 시료 전체에 힘을 가하는 측정에서는 이러한 불균일성이 평균화되어 드러나지 않는다. 우리 연구실은 능동 미시유변학으로 이를 국소적으로 측정한다. 시뮬레이션에서 탐침 입자 하나를 일정한 속도로 재료 속에서 끌며 그 입자에 걸리는 힘을 기록하면, 탐침이 지나는 국소 영역의 저항을 순차적으로 얻는다. 온도와 끄는 속도를 바꿔 가며, 속도를 0에 가깝게 줄여도 탐침에 걸리는 힘이 0으로 줄지 않는 온도 범위를 찾는다. 이때 남는 힘이 문턱 힘이며, 이보다 약하게 끌면 탐침은 재료에 붙잡혀 제자리에 머문다. 기록한 힘의 요동에서는 느린 영역의 크기와 수명을 추출한다. 이렇게 얻은 값으로 유리 전이를 개별 입자의 운동 수준에서 기술한다.`,
-    icon: "Atom",
-    color: "#06b6d4",
-    gridSpan: [1, 1],
-    tags: ["Metallic Glass"],
+    tags: ["Depletion"],
   },
   {
     id: "hydrogel",
-    title: "Multiscale Modeling of Hydrogels",
-    titleKo: "하이드로겔 멀티스케일 모델링",
-    tagline:
-      "Molecular design of water-swollen polymer networks",
-    taglineKo: "물을 머금은 고분자 그물의 분자 설계",
-    description: `A hydrogel is a polymer network that holds water inside it. Macroscopic properties such as stiffness, gelation temperature, and swelling behavior are decided by choices made at the molecular level. They include the cross-linking density, the length and conformation of the strands between cross-links, the monomer sequence along a chain, and the water content. Chains of the same chemistry can arrange themselves in ways that give different mechanical and gelation behavior. Which of these choices to change to reach a target property remains an open question.
+    title: "Structure and Mechanics of Hydrogels",
+    titleKo: "하이드로겔의 구조와 역학 거동",
+    short: "Hydrogels",
+    shortKo: "하이드로겔",
+    intro: "When a gel forms and how stiff it becomes depend on the monomer sequence and the conformation of its chains.",
+    introKo: "겔이 언제 형성되고 얼마나 단단한지는 단위체의 서열과 사슬의 conformation에 달려 있다.",
+    tagline: "Connectivity and elasticity of polymer networks controlled by monomer sequence and chain conformation",
+    taglineKo: "단위체의 서열과 사슬의 conformation으로 조절하는 고분자 네트워크의 연결 구조와 탄성",
+    description: `Hydrogels with the same polymer content can differ in elasticity. Because the load on a gel is carried by a polymer network swollen with water, its mechanical properties depend on how the chains are connected and how far they are extended. The cross-links between chains can be chemical bonds or, in physical gels, micelles formed by the hydrophobic parts of the chains.
 
-Our lab connects these molecular choices to gel properties with coarse-grained simulation, which groups atoms into larger interaction sites and makes a full water-swollen network tractable. The bonded and nonbonded interactions of the coarse-grained model are calibrated against atomistic reference simulations, and the mechanical response of the simulated network is compared with tensile measurements on synthesized gels. We also investigate how chain-level variables such as monomer sequence and block architecture relate to gelation behavior.`,
-    descriptionKo: `하이드로겔은 다량의 물을 함유한 고분자 네트워크다. 강성, 겔화 온도, 팽윤 거동 같은 거시 물성은 분자 수준의 설계 선택으로 결정된다. 가교 밀도, 가교점 사이 사슬의 길이와 배좌, 사슬을 이루는 단위체의 배열 순서, 함수량이 대표적인 설계 변수다. 화학 조성이 같아도 사슬의 배열에 따라 역학 거동과 겔화 거동이 달라지므로, 목표 물성에 도달하려면 어느 변수를 어떻게 조절해야 하는지는 아직 체계적으로 밝혀져 있지 않다.
+As the chains extend, their entropic elasticity increases, but the contribution of contacts between monomers decreases. To calculate an elastic modulus that reflects both changes, we represent the entire network with the MARTINI coarse-grained model and simulate its deformation. Even at the same polymer content, a gel is softer when its chains are folded. In gels cross-linked by micelles, the monomer sequence controls the sol-gel transition. Blockier sequences are more hydrophobic and readily form bridges between micelles, so the gel forms at lower temperatures and concentrations.`,
+    descriptionKo: `고분자의 함량이 같은 하이드로겔도 탄성은 서로 다를 수 있다. 겔에 걸리는 하중은 물에 팽윤된 고분자 네트워크가 지지하므로, 겔의 역학적 성질은 사슬이 어떻게 연결되고 얼마나 신장되어 있는지에서 나온다. 사슬을 잇는 가교점은 화학 결합일 수도 있고, physical gel에서처럼 사슬의 소수성 부분이 모인 미셀일 수도 있다.
 
-우리 연구실에서는 여러 원자를 하나의 상호작용 단위로 묶는 조대화 시뮬레이션으로 물을 머금은 네트워크 전체를 계산해, 이러한 분자 수준의 선택이 겔의 물성과 어떻게 이어지는지를 규명한다. 조대화 모형의 결합과 비결합 상호작용은 전원자 시뮬레이션을 기준으로 보정하고, 계산한 역학 응답은 합성한 겔의 인장 측정과 비교한다. 단위체 배열과 블록 구조 같은 사슬 수준의 변수가 겔화 거동과 어떻게 연관되는지도 확인한다.`,
+사슬이 신장되면 엔트로피 탄성은 커지지만 단위체 사이의 접촉에서 나오는 기여는 줄어든다. 두 변화를 모두 반영한 탄성률을 구하기 위해, 우리 연구실은 네트워크 전체를 MARTINI 조대화 모델로 나타내어 겔의 변형을 시뮬레이션한다. 고분자의 함량이 같아도 사슬이 접혀 있는 겔은 더 무르다. 미셀이 가교점인 겔에서는 단위체의 서열이 졸-겔 전이(sol-gel transition)를 조절한다. 서열이 블록형에 가까우면 소수성이 커지고 미셀 사이에 bridge가 쉽게 형성되어, 더 낮은 온도와 농도에서 겔이 된다.`,
     icon: "FlaskConical",
     color: "#10b981",
     gridSpan: [1, 1],
     tags: ["Hydrogel"],
   },
   {
-    id: "misc",
-    title: "Collaborative Projects",
-    titleKo: "공동 연구",
-    tagline: "Computational models for experiment-led studies",
-    taglineKo: "실험 중심 연구를 위한 계산 모형",
-    description: `Experiment-led collaborations use targeted models to connect observations. Simulations show that strain in a stretchable silver-gold nanowire composite concentrates in soft, polymer-rich regions, so the conductive network stays connected during stretching. A thermodynamic film model explains why a perovskite precursor moves onto water-attracting patterns and why faster spin-coating improves pattern yield. An efficiency model, checked against measured plates, estimates window-scale performance for a clear luminescent solar concentrator that guides emitted light to edge-mounted solar cells.`,
-    descriptionKo: `실험 중심 공동 연구에서는 목적에 맞는 모형으로 관측 사이의 관계를 밝힌다. 시뮬레이션은 신축성 있는 은-금(Ag-Au) 나노선 복합체를 늘일 때 변형이 부드러운 고분자 영역에 모여 전도성 연결망이 끊어지지 않는다는 것을 보여 준다. 열역학 모형은 페로브스카이트 전구체가 물을 끌어당기는 패턴으로 이동하고 회전 도포 속도가 빨라질수록 패턴 형성률이 높아지는 이유를 설명한다. 측정한 시편으로 검증한 효율 모형은 방출광을 가장자리 태양전지로 보내는 투명 발광 집광판을 창문 크기로 키웠을 때의 효율을 추정한다.`,
-    icon: "FlaskConical",
-    color: "#9ca3af",
+    id: "percolation",
+    title: "Percolation of Anisotropic Particles",
+    titleKo: "비등방 입자의 퍼콜레이션",
+    short: "Percolation",
+    shortKo: "퍼콜레이션",
+    intro: "Particles with longer arms connect into a path across the whole system at a lower density.",
+    introKo: "팔이 긴 입자일수록 더 낮은 밀도에서 서로 이어져 계 전체를 가로지르는 경로를 이룬다.",
+    tagline: "Percolation thresholds and paths set by particle shape",
+    taglineKo: "입자의 모양에 따라 달라지는 퍼콜레이션 문턱과 경로",
+    description: `Percolation occurs when clusters of touching particles begin to span an entire system. Charges that move along contacts can cross the system only when the particle density exceeds the percolation threshold. Particles with extended arms, such as rods and tetrapods, have a lower threshold than spheres. Because such particles can reach between the arms of their neighbors, however, their size alone does not predict the threshold.
+
+We therefore follow all contacts in particle configurations obtained with molecular dynamics and determine the threshold and the paths directly. The threshold obtained in this way is lower for longer arms. Particle shape continues to affect conduction after a path has formed. In films of nanocrystals with long arms, charges cross fewer contacts, and the conductivity is higher.`,
+    descriptionKo: `퍼콜레이션(percolation)은 접촉한 입자들의 클러스터가 계 전체를 가로지르기 시작하는 현상이다. 접촉을 따라 이동하는 전하는 입자의 밀도가 퍼콜레이션 문턱(percolation threshold)을 넘어야 계를 통과한다. 막대나 테트라포드처럼 팔을 뻗은 입자는 구형 입자보다 문턱이 낮다. 그러나 이러한 입자는 서로의 팔 사이로 침투할 수 있어, 입자의 크기만으로는 문턱을 예측하기 어렵다.
+
+그래서 우리 연구실은 분자동역학으로 얻은 입자의 배치에서 모든 접촉을 추적하여 문턱과 경로를 직접 구한다. 이렇게 구한 문턱은 팔이 길수록 낮다. 입자의 모양은 경로가 이어진 뒤에도 전도를 좌우하여, 팔이 긴 나노 결정의 박막에서는 전하가 거치는 접촉이 줄어 전도도가 높아진다.`,
+    icon: "Network",
+    color: "#84cc16",
     gridSpan: [1, 1],
-    tags: [],
-    kind: "misc",
+    tags: ["Percolation"],
+  },
+  {
+    id: "glass",
+    title: "Glass Dynamics and Microrheology",
+    titleKo: "유리의 동역학과 미시유변학",
+    short: "Glass Dynamics",
+    shortKo: "유리 동역학",
+    intro: "Glasses are disordered like liquids yet rigid like solids, and we seek the origin of this rigidity in their local dynamics.",
+    introKo: "액체처럼 무질서한 유리가 고체처럼 단단해지는 원인을 국소 동역학에서 찾는다.",
+    tagline: "Local dynamics of a glass reflected in the friction on a probe",
+    taglineKo: "탐침이 받는 마찰력에 나타나는 유리의 국소 동역학",
+    description: `At the glass transition, a liquid becomes rigid like a solid while its atomic arrangement remains disordered. Why this happens is not yet understood. One difficulty is that regions that move fast and regions that move slowly coexist inside a glass. This dynamic heterogeneity becomes more pronounced on cooling, but measurements that deform the whole material average over the different motions of its regions.
+
+We implement active microrheology in molecular dynamics by pulling a probe through a model metallic glass, and we analyze the local dynamics around the probe through the friction on it. At high temperatures, the friction approaches zero as the probe is pulled more slowly, but at low temperatures a friction similar to a yield stress remains however slowly the probe is pulled. Analysis of the friction fluctuations distinguishes the fast relaxation of atoms vibrating in the cages formed by their neighbors from the slow relaxation of atoms leaving them.`,
+    descriptionKo: `액체는 유리 전이(glass transition)를 거치며 무질서한 원자 배열을 유지한 채 고체처럼 단단해진다. 그 원인은 아직 규명되지 않았다. 유리 안에 빠르게 움직이는 영역과 느리게 움직이는 영역이 섞여 있다는 점이 한 가지 어려움이다. 이러한 동적 불균일성(dynamic heterogeneity)은 온도를 낮출수록 뚜렷해지지만, 재료 전체를 변형하는 측정에서는 영역마다 다른 움직임이 평균에 묻힌다.
+
+우리 연구실은 모델 금속 유리 속에서 탐침을 끌어당기는 능동 미시유변학(active microrheology)을 분자동역학으로 구현하여, 탐침이 받는 마찰력으로 그 주위의 국소 동역학을 분석한다. 고온에서는 탐침을 천천히 끌수록 마찰력이 0에 가까워지지만, 저온에서는 아무리 천천히 끌어도 항복 응력(yield stress)과 유사한 마찰력이 남는다. 마찰력의 요동을 분석하면 원자가 이웃이 만든 케이지(cage) 안에서 진동하는 빠른 완화와 케이지를 벗어나는 느린 완화를 구분할 수 있다.`,
+    icon: "Atom",
+    color: "#06b6d4",
+    gridSpan: [1, 1],
+    tags: ["Metallic Glass"],
+  },
+  {
+    id: "aqueous-solution",
+    title: "Structure and Dynamics of Non-Simple Fluids",
+    titleKo: "비단순 유체의 구조와 동역학",
+    short: "Non-Simple Fluids",
+    shortKo: "비단순 유체",
+    intro: "The diffusion of water arises from the collective motion of hydrogen-bonded molecules.",
+    introKo: "물의 확산은 수소 결합으로 이어진 분자들의 집단 운동에서 나온다.",
+    tagline: "Structure and collective motion in water, salt solutions, and liquid ammonia",
+    taglineKo: "물과 염 수용액, 액체 암모니아의 구조와 집단 운동",
+    description: `A non-simple fluid is one whose structure and dynamics cannot be explained by the size and density of its particles alone. In water, a typical example, directional hydrogen bonds form a tetrahedral network, and the movement of one molecule is accompanied by the cooperative rearrangement of those around it. Water diffusion follows the Hofmeister series, becoming slower in sodium chloride (NaCl) solution and faster in potassium chloride (KCl) solution. No such trend is found in the structural changes that the two salts cause, so we seek the origin of their opposite effects on diffusion in the collective motion of the molecules.
+
+Analyzing this collective motion in simulations requires a force field that reproduces the opposite effects of the two salts, but the classical force fields we compared did not reproduce the faster diffusion in KCl solution. We therefore analyze the collective motion with a machine-learning force field (MLFF) trained on ab initio or first-principles calculations. Water diffuses faster when larger groups of molecules move together and when their relaxation time is shorter. In NaCl solution, the effect of slower relaxation exceeds that of larger groups, and in KCl solution, the effect of faster relaxation exceeds that of smaller groups.`,
+    descriptionKo: `비단순 유체(non-simple fluid)는 입자의 크기와 밀도만으로 구조와 동역학을 설명할 수 없는 유체이다. 대표적인 비단순 유체인 물에서는 방향성이 있는 수소 결합이 사면체 네트워크를 이루고, 한 분자의 이동은 주위 분자들의 협동적 재배열을 동반한다. 물의 확산은 Hofmeister series를 따라 염화 나트륨(NaCl) 용액에서 느려지고 염화 칼륨(KCl) 용액에서 빨라진다. 두 염은 물의 구조도 바꾸지만 그 변화에서는 이 순서를 따르는 경향이 발견되지 않아, 확산이 달라지는 원인을 분자들의 집단 운동에서 찾는다.
+
+이 집단 운동을 시뮬레이션으로 분석하려면 두 염의 상반된 효과를 재현하는 역장이 필요하지만, 우리가 비교한 고전 역장은 KCl 용액에서 확산이 빨라지는 현상을 재현하지 못했다. 그래서 제일원리 계산(ab initio or first-principles calculation)을 학습한 머신러닝 역장(MLFF)으로 집단 운동을 분석한다. 물은 함께 움직이는 분자 집단이 클수록, 그리고 집단의 완화 시간(relaxation time)이 짧을수록 빠르게 확산한다. NaCl 용액에서는 집단이 커지는 효과보다 완화가 느려지는 효과가 크고, KCl 용액에서는 집단이 작아지는 효과보다 완화가 빨라지는 효과가 크다.`,
+    icon: "Droplets",
+    color: "#3b82f6",
+    gridSpan: [1, 1],
+    tags: ["Hydrogen-Bonded Liquid"],
+  },
+  {
+    id: "reaction-mlff",
+    title: "Chemical Reaction Pathways and Energy Barriers",
+    titleKo: "화학 반응의 경로와 에너지 장벽",
+    short: "Chemical Reactions",
+    shortKo: "화학 반응",
+    intro: "Among competing reaction pathways, the one with the lowest free energy barrier is favored.",
+    introKo: "경쟁하는 반응 경로 가운데 자유 에너지 장벽이 가장 낮은 경로가 우세하다.",
+    tagline: "Competing reaction pathways in solution and in supercritical fluids",
+    taglineKo: "용액과 초임계 유체에서 경쟁하는 반응 경로",
+    description: `When several pathways compete in a reaction, the products of the pathway with the lowest activation free energy are favored. In the oxidation of acetic acid, for example, the subsequent reactions depend on whether a hydroxyl radical abstracts hydrogen from the methyl or the carboxyl group. To understand this selectivity, we need the structure and energy of the transition state on each pathway, but transition states exist too briefly to be observed easily in experiments.
+
+With ab initio or first-principles calculations and machine-learning force fields (MLFFs) trained on them, we calculate the energy barrier of each pathway and study what changes it. In reactions that use a base, replacing only its cation can change the energies of the transition states and thereby the main product. A pathway in which two molecules combine loses a large amount of entropy and can be slower than one within a single molecule even if its enthalpy barrier is lower. When solvent molecules take part in the reaction, we obtain free energies from MLFF simulations that include the solvent.`,
+    descriptionKo: `여러 경로가 경쟁하는 반응에서는 활성화 자유 에너지(activation free energy)가 가장 낮은 경로의 생성물이 우세하다. 가령 아세트산의 산화에서는 하이드록실 라디칼이 메틸기와 카복실기 가운데 어느 쪽의 수소를 떼어 내는지에 따라 이어지는 반응이 달라진다. 이러한 선택성(selectivity)을 이해하려면 경로마다 전이 상태의 구조와 에너지를 알아야 하지만, 전이 상태는 짧은 순간만 존재하여 실험으로 관찰하기 어렵다.
+
+우리 연구실은 제일원리 계산(ab initio or first-principles calculation)과 이를 학습한 머신러닝 역장(MLFF)으로 경로마다 에너지 장벽을 구하고, 무엇이 장벽을 바꾸는지 연구한다. 염기를 쓰는 반응에서는 염기의 양이온만 달라져도 전이 상태의 에너지가 변하여 주된 생성물이 바뀔 수 있다. 두 분자가 결합하는 경로는 엔트로피를 크게 잃어, 엔탈피 장벽이 더 낮더라도 한 분자 안에서 일어나는 경로보다 느릴 수 있다. 용매 분자가 반응에 관여할 때는 용매까지 포함한 MLFF 시뮬레이션으로 자유 에너지를 구한다.`,
+    icon: "FlaskConical",
+    color: "#8b5cf6",
+    gridSpan: [1, 1],
+    tags: ["Reaction"],
   },
   {
     id: "future",
     title: "Research Directions under Development",
     titleKo: "개발 중인 연구 방향",
-    tagline: "Calculations for switching, transport, coarse-graining, and interfaces",
-    taglineKo: "스위칭·수송·조대화·계면을 다루는 계산 방법 개발",
-    description: `- **HfO₂ ferroelectric switching**: Hafnium oxide reverses its electrical polarization under an applied field and keeps the reversed state. The effect supports memory and brain-inspired computing. We are developing calculations of atomic rearrangement along the reversal path to identify which atomic movements control switching.
-- **Proton transport under confinement**: Protons cross water by relaying charge along hydrogen bonds. We are studying how channels a few nanometers wide reorganize that relay.
-- **Machine-learned coarse-grained interactions**: Grouping atoms into single beads reaches larger systems and longer time scales. We are learning effective bead interactions from atomistic trajectories.
-- **Electron distribution under operating conditions**: We are developing calculations of electron distributions at device-relevant temperatures, pressures, and applied voltages.
-- **Liquid metal interfaces**: We are developing reaction-rate calculations across an ensemble of continually rearranging surface structures.`,
-    descriptionKo: `- **HfO₂ 강유전 스위칭**: 하프늄 산화물은 전압을 걸면 내부 전하의 치우침인 분극 방향이 뒤집히고 전압 제거 후 분극 방향을 유지한다. 메모리와 뇌 모사 연산에 쓰이는 성질이다. 분극 전환 경로에서 어떤 원자 운동이 스위칭을 좌우하는지 규명하는 계산을 개발하고 있다.
-- **구속된 환경의 양성자 수송**: 양성자는 수소 결합을 따라 이웃에 전하를 넘기며 물을 건넌다. 폭이 몇 나노미터인 통로가 이 릴레이를 어떻게 재편하는지 연구하고 있다.
-- **머신러닝 조대화 상호작용**: 원자 몇 개를 비드 하나로 묶으면 더 큰 계와 더 긴 시간 척도를 다룰 수 있다. 원자 단위 궤적에서 유효 비드 상호작용을 학습하고 있다.
-- **작동 조건에서의 전자 분포**: 소자 작동 온도와 압력, 전압에서의 전자 분포 계산을 개발하고 있다.
-- **액체 금속 계면**: 계속 재배열되는 액체 금속 표면 구조의 앙상블에서 계면 반응 속도를 추정하는 방법을 개발하고 있다.`,
+    short: "In Development",
+    shortKo: "개발 중인 연구",
+    intro: "We study how polarization switches, how protons move through water, how reactions proceed on surfaces, and how colloids self-assemble.",
+    introKo: "Polarization switching과 양성자 수송, 표면 반응, 콜로이드의 자기조립이 어떻게 일어나는지 연구한다.",
+    tagline: "Mechanisms of polarization switching, proton transport, surface reactions, and self-assembly",
+    taglineKo: "Polarization switching과 양성자 수송, 표면 반응, 자기조립의 메커니즘",
+    description: `- **Polarization switching in HfO₂**: HfO₂ is a ferroelectric used in memory and neuromorphic computing. Its polarization is reversed by an electric field and remains after the field is removed. We use calculations to find the atomic motions that control this reversal.
+- **Proton transport in confined water**: Protons move through water by the Grotthuss mechanism, in which they are passed to neighboring molecules along hydrogen bonds. We study how confining water in nanometer-wide spaces changes this transport.
+- **Self-assembly at the colloidal scale**: We aim to predict the structures that polymer-grafted nanoparticles form at the colloidal scale. Instead of representing every chain, we coarse-grain each nanoparticle into one bead and learn the effective interactions between beads by machine learning.
+- **Mechanisms of electrode reactions**: Reactions that exchange electrons with an electrode can proceed by different mechanisms at different potentials. Using grand canonical DFT and machine-learning force fields (MLFFs) to hold the potential fixed, we study how the potential changes the electrode surface and the reaction pathway under operando conditions, as the reaction proceeds.
+- **Reactions on liquid metal surfaces**: The surface of a liquid metal rearranges constantly, and no single structure can represent it. We therefore estimate how fast reactions proceed from an ensemble of surface structures.`,
+    descriptionKo: `- **HfO₂의 polarization switching**: HfO₂는 메모리와 뉴로모픽 연산에 쓰이는 강유전체(ferroelectric)로, 전기장으로 반전시킨 분극이 전기장을 제거한 뒤에도 유지된다. 이 반전을 좌우하는 원자의 움직임을 계산으로 찾고 있다.
+- **Confined water의 양성자 수송**: 물속의 양성자는 수소 결합을 따라 이웃 분자로 전달되는 Grotthuss mechanism으로 이동한다. 나노미터 폭의 공간에 물을 가두는 confinement가 이 이동을 어떻게 바꾸는지 연구한다.
+- **콜로이드 규모의 자기조립**: 고분자를 접합한 나노 입자가 콜로이드 규모에서 이루는 구조를 예측하려 한다. 사슬을 모두 나타내는 대신 입자 하나를 bead 하나로 조대화하고, bead 사이의 유효 상호작용(effective interaction)을 머신러닝으로 학습한다.
+- **전극 반응의 메커니즘**: 전극과 전자를 주고받는 반응은 전위에 따라 메커니즘이 달라질 수 있다. 전위를 고정하는 grand canonical DFT와 머신러닝 역장(MLFF)으로, 반응이 진행되는 operando condition에서 전위가 전극 표면과 반응 경로를 어떻게 바꾸는지 연구한다.
+- **액체 금속 표면의 반응**: 액체 금속의 표면은 계속 재배열되어 구조 하나로 대표할 수 없다. 그래서 표면 구조의 앙상블(ensemble)에서 반응이 얼마나 빠른지 추정한다.`,
     icon: "Orbit",
     color: "#a855f7",
     gridSpan: [2, 1],

@@ -8,24 +8,24 @@
 
 :root {
   color-scheme: light;
-  /* ledger — L21 Korean 오방색 on White (DESIGN.md §1) */
-  --background: #f5f5f5;
-  --foreground: #1a1a1a;
+  /* Shironeri ground with the five cardinal colours (DESIGN.md §1) */
+  --background: #f4efe6;
+  --foreground: #1b1b1b;
   --primary: #c3272b;
   /* Button fill, split from the mark red so dark mode can step down one shade (below). */
   --primary-fill: #c3272b;
   --accent-ink: #1e4c9a;
-  --primary-foreground: #f5f5f5;
-  --card: #fcfcfc;
+  --primary-foreground: #fbf8f2;
+  --card: #faf7f0;
   --card-foreground: #1a1a1a;
-  --muted: #e9e9e9;
-  --muted-foreground: #565656;
-  --border: #dcdcdc;
-  --border-strong: #acacac;
-  --accent: #f6efd3;
+  --muted: #e8e2d6;
+  --muted-foreground: #57534b;
+  --border: #dad3c5;
+  --border-strong: #aba496;
+  --accent: #efe0ac;
   --accent-foreground: #6e5a0a;
-  --surface-raised: #fcfcfc;
-  --surface-sunken: #eeeeee;
+  --surface-raised: #faf7f0;
+  --surface-sunken: #ede7db;
 
   /* Level identity colors (DESIGN.md §1) — 청/적/황/묵 from L21.
      Triads: mark+ink / hairline / broad wash. */
@@ -43,6 +43,15 @@
   --lv-meso: #1a1a1a;
   --lv-meso-line: rgba(26, 26, 26, 0.3);
   --lv-meso-wash: rgba(26, 26, 26, 0.05);
+
+  /* Line weights in CSS px, one √2 step apart (DESIGN.md §3c). src/lib/lineWeight.ts holds the
+     same values for SVG. */
+  --line-hair: 0.7px;
+  --line-thin: 1px;
+  --line-medium: 1.4px;
+  --line-strong: 2px;
+  --line-heavy: 2.8px;
+  --line-bold: 4px;
 
   /* motion */
   --ease-ledger: cubic-bezier(0.16, 1, 0.3, 1);
@@ -90,25 +99,25 @@
 
 .dark {
   color-scheme: dark;
-  /* instrument — D9 Flexoki Dark (DESIGN.md §1) */
-  --background: #100f0f;
-  --foreground: #cecdc3;
+  /* Sumi-iro ground with Flexoki inks, lightened to keep AA (DESIGN.md §1) */
+  --background: #1b1b1b;
+  --foreground: #dbd9cf;
   --primary: #d14d41;
   /* Flexoki red-500. The paper label measures 4.21:1 on red-400, under AA for 16px text,
      and 5.13:1 here. red-400 stays the mark colour, where 3:1 is the floor. */
   --primary-fill: #c03e35;
-  --accent-ink: #4385be;
+  --accent-ink: #66a0c8;
   --primary-foreground: #fffcf0;
-  --card: #1c1b1a;
+  --card: #242423;
   --card-foreground: #cecdc3;
-  --muted: #282726;
-  --muted-foreground: #878580;
-  --border: #343331;
-  --border-strong: #575653;
+  --muted: #2e2d2c;
+  --muted-foreground: #a09d97;
+  --border: #3a3938;
+  --border-strong: #5c5b58;
   --accent: #2f2610;
   --accent-foreground: #d0a215;
-  --surface-raised: #1c1b1a;
-  --surface-sunken: #0a0909;
+  --surface-raised: #242423;
+  --surface-sunken: #151515;
 
   /* Level identity colors — Flexoki 400 inks, hue held vs light */
   --lv-dft: #4385be;
@@ -191,6 +200,8 @@
   --color-lv-meso-line: var(--lv-meso-line);
   --color-lv-meso-wash: var(--lv-meso-wash);
   --font-sans: var(--font-pretendard);
+  --font-pretendard: var(--font-pretendard-site), var(--font-pretendard-full);
+  --font-title: var(--font-title-latin), var(--font-title-hangul), var(--font-pretendard);
   /* Reserved for actual code and raw numeric dumps, which need real fixed advance.
      The metadata register is `type-mono-meta` and is not a monospace. */
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -219,31 +230,28 @@ body {
   line-height: 1.75;
 }
 
-/* Type roles (DESIGN.md §2).
-   One rule governs the whole ladder: weight encodes how much emphasis an element
-   carries, and two adjacent levels never sit closer than 100 apart. The previous
-   system ran 830 / 650 / 600 / 430, so `heading` and `strong` differed by 50 and
-   read identically, which meant weight was decoration rather than hierarchy.
-   Every level below is a role, not a size — the same role keeps its weight at
-   15px and at 49px. */
+/* Titles have a face of their own: Source Sans 3 with Noto Sans KR, one family for both scripts, at two
+   weights. Body text is Pretendard. */
 @utility type-display {
-  font-weight: 900;
-  letter-spacing: -0.032em;
-  line-height: 1.06;
+  font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
   text-wrap: balance;
 }
 
 @utility type-title {
-  font-weight: 800;
-  letter-spacing: -0.024em;
-  line-height: 1.14;
+  font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  line-height: 1.25;
   text-wrap: balance;
 }
 
 @utility type-heading {
+  font-family: var(--font-title);
   font-weight: 700;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
+  line-height: 1.3;
   text-wrap: balance;
 }
 
@@ -251,6 +259,61 @@ body {
   font-weight: 600;
   letter-spacing: -0.005em;
   line-height: 1.45;
+}
+
+/* The four sizes of a page: 17, 24, 34 and 48px, each √2 times the last, and 17, 21, 27 and 34px on
+   a phone. Nothing is smaller than the body text. */
+@utility text-page {
+  font-family: var(--font-title);
+  font-size: 2.125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-wrap: balance;
+  @media (width >= 48rem) {
+    font-size: 3rem;
+  }
+}
+
+@utility text-section {
+  font-family: var(--font-title);
+  font-size: 1.6875rem;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  line-height: 1.3;
+  text-wrap: balance;
+  @media (width >= 48rem) {
+    font-size: 2.125rem;
+  }
+}
+
+@utility text-entry {
+  font-family: var(--font-title);
+  font-size: 1.3125rem;
+  font-weight: 600;
+  line-height: 1.36;
+  text-wrap: balance;
+  @media (width >= 48rem) {
+    font-size: 1.5rem;
+  }
+}
+
+@utility text-body {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+/* What can be pressed is underlined, in the ink of the text. */
+@utility link {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  text-underline-offset: 0.2em;
+  &:hover,
+  &:active {
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 2px;
+  }
 }
 
 /* Scientific metadata register. Pretendard with tabular figures and open tracking,
@@ -287,9 +350,9 @@ body {
   font-size: 1.03em;
 }
 
-/* Focus: instant signal-red ring on every interactive element */
+/* Focus: an instant ring on every interactive element */
 :focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--foreground);
   outline-offset: 2px;
   transition: none;
 }
@@ -306,8 +369,8 @@ body {
 }
 
 ::selection {
-  background: var(--accent);
-  color: var(--accent-foreground);
+  background: var(--foreground);
+  color: var(--background);
 }
 
 /* Scrollbar */
@@ -321,59 +384,24 @@ body {
   background: var(--muted-foreground);
 }
 
-/* Signature system: the scale ruler (DESIGN.md §7).
-   Hairline baseline, minor ticks every 24px, major ticks every 120px,
-   signal-red origin tick. Used ONLY on home scale-index, footer colophon,
-   multiscale overview header. Majors are the first layer so they paint over
-   the minors; the other order drew each major in two tones. */
-.scale-ruler {
-  position: relative;
-  height: 10px;
-  border-bottom: 1px solid var(--border-strong);
-  background-image:
-    repeating-linear-gradient(90deg, var(--border-strong) 0 1px, transparent 1px 120px),
-    repeating-linear-gradient(90deg, var(--border) 0 1px, transparent 1px 24px);
-  background-size: 100% 10px, 100% 5px;
-  background-position: bottom left, bottom left;
-  background-repeat: no-repeat;
-}
-.scale-ruler::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 2px;
-  height: 10px;
-  background: var(--primary);
-}
+/* Page grid (DESIGN.md §3). In the components layer so a utility on the element can override it. */
+@layer components {
+  /* Twelve equal columns with no gap, so column boundary k sits at exactly k/12 of the width and
+     boundaries 3, 6 and 9 land on the 25, 50 and 75% ticks of a ruler of the same width. The
+     space between a label and its text is padding inside the first cell. */
+  .ledger-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
 
-/* Home scale index: the ruler as a real four-decade log axis, 0.1 nm to 1 µm. Majors at each
-   decade (0, 25, 50, 75, 100%), minors at log10(2…9) inside each one, so labels and tier spans
-   placed at those percentages sit on their ticks. */
-.scale-ruler-log {
-  --decade: linear-gradient(90deg,
-    transparent 0 30.103%, var(--border) 0 calc(30.103% + 1px),
-    transparent 0 47.712%, var(--border) 0 calc(47.712% + 1px),
-    transparent 0 60.206%, var(--border) 0 calc(60.206% + 1px),
-    transparent 0 69.897%, var(--border) 0 calc(69.897% + 1px),
-    transparent 0 77.815%, var(--border) 0 calc(77.815% + 1px),
-    transparent 0 84.510%, var(--border) 0 calc(84.510% + 1px),
-    transparent 0 90.309%, var(--border) 0 calc(90.309% + 1px),
-    transparent 0 95.424%, var(--border) 0 calc(95.424% + 1px),
-    transparent 0);
-  background-image:
-    linear-gradient(90deg,
-      var(--border-strong) 0 1px, transparent 0 25%,
-      var(--border-strong) 0 calc(25% + 1px), transparent 0 50%,
-      var(--border-strong) 0 calc(50% + 1px), transparent 0 75%,
-      var(--border-strong) 0 calc(75% + 1px), transparent 0 calc(100% - 1px),
-      var(--border-strong) 0),
-    var(--decade), var(--decade), var(--decade), var(--decade);
-  /* A 25%-wide layer at position p% lands at p% of the remaining 75%, so 0 / 33.333 / 66.667 /
-     100% put the four decades at 0 / 25 / 50 / 75% of the ruler exactly. */
-  background-size: 100% 10px, 25% 5px, 25% 5px, 25% 5px, 25% 5px;
-  background-position: 0 100%, 0 100%, 33.333% 100%, 66.667% 100%, 100% 100%;
-  background-repeat: no-repeat;
+  @media (width >= 48rem) {
+    .ledger-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .ledger-grid > :first-child:not(:only-child) {
+      padding-right: 1.5rem;
+    }
+  }
 }
 
 /* Reveal policy (DESIGN.md §5): content is visible without JS.
@@ -472,30 +500,6 @@ body {
   }
 }
 
-/* Ruby term annotations (KR/EN) — superscript style */
-.term-ruby {
-  display: inline;
-}
-
-.term-ruby rt {
-  display: inline;
-  vertical-align: super;
-  font-size: 0.75rem;
-  line-height: 0;
-  margin-left: 1px;
-  letter-spacing: 0.01em;
-  /* Same ink as the term it annotates. Dimming was tried and cannot work here: the body text
-     is itself 5.19:1 on this background, so every opacity that still reads as subordinate
-     lands under the 4.5:1 floor (0.6 measured 2.61:1, and even 0.9 only reaches 4.41:1).
-     The gloss is already subordinate by being superscript and three quarters the size. */
-  color: currentColor;
-  font-weight: 500;
-}
-
-.term-ruby rp {
-  display: none;
-}
-
 /* Hide scrollbar for mobile nav */
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
@@ -572,21 +576,21 @@ body {
 .mlff-exact-cutoff-shell {
   fill: rgb(34 211 238 / 0.018);
   stroke: rgb(103 232 249 / 0.5);
-  stroke-width: 1.4;
+  stroke-width: var(--line-medium);
   stroke-dasharray: 8 7;
   vector-effect: non-scaling-stroke;
 }
 
 .mlff-exact-cutoff-radius {
   stroke: rgb(165 243 252 / 0.58);
-  stroke-width: 1.2;
+  stroke-width: var(--line-thin);
   stroke-dasharray: 5 4;
   vector-effect: non-scaling-stroke;
 }
 
 .mlff-exact-message-edge {
   stroke: rgb(103 232 249 / 0.34);
-  stroke-width: 1.25;
+  stroke-width: var(--line-medium);
   stroke-dasharray: 4 5;
   vector-effect: non-scaling-stroke;
 }
@@ -594,14 +598,14 @@ body {
 .mlff-exact-neighbor-anchor {
   fill: rgb(34 211 238 / 0.18);
   stroke: rgb(207 250 254 / 0.82);
-  stroke-width: 1.15;
+  stroke-width: var(--line-thin);
   vector-effect: non-scaling-stroke;
 }
 
 .mlff-exact-message-source {
   fill: none;
   stroke: rgb(103 232 249 / 0.84);
-  stroke-width: 1.35;
+  stroke-width: var(--line-medium);
   opacity: 0;
   transform-box: fill-box;
   transform-origin: center;
@@ -614,7 +618,7 @@ body {
 .mlff-exact-message-pulse {
   fill: #67e8f9;
   stroke: rgb(207 250 254 / 0.92);
-  stroke-width: 1.1;
+  stroke-width: var(--line-thin);
   filter: drop-shadow(0 0 0.3rem rgb(103 232 249 / 0.95));
   opacity: 0;
   transform-box: fill-box;
@@ -628,7 +632,7 @@ body {
 .mlff-exact-center-flash {
   fill: rgb(139 92 246 / 0.14);
   stroke: rgb(196 181 253 / 0.92);
-  stroke-width: 1.4;
+  stroke-width: var(--line-medium);
   filter: drop-shadow(0 0 0.65rem rgb(167 139 250 / 0.82));
   opacity: 0;
   transform-box: fill-box;
@@ -642,7 +646,7 @@ body {
 .mlff-exact-center-halo {
   fill: rgb(139 92 246 / 0.1);
   stroke: rgb(167 139 250 / 0.58);
-  stroke-width: 1.35;
+  stroke-width: var(--line-medium);
   filter: drop-shadow(0 0 0.6rem rgb(139 92 246 / 0.54));
   vector-effect: non-scaling-stroke;
 }
@@ -650,7 +654,7 @@ body {
 .mlff-exact-center-anchor {
   fill: rgb(196 181 253 / 0.74);
   stroke: rgb(237 233 254 / 0.94);
-  stroke-width: 1.2;
+  stroke-width: var(--line-thin);
   vector-effect: non-scaling-stroke;
 }
 
@@ -665,6 +669,10 @@ body {
 :root:not(.dark) .mlff-exact-neighbor-anchor {
   stroke: var(--sch-stretch);
   stroke-opacity: 0.7;
+}
+
+:root:not(.dark) .mlff-flow-dot {
+  background: var(--sch-stretch);
 }
 
 @keyframes mlff-exact-source-emit {
@@ -728,33 +736,37 @@ body {
   }
 }
 
-/* Equivariant force-field schematic: workflow flow cues.
+/* Equivariant force-field schematic: workflow flow cues. The connector fills the space between two
+   stages: the line leaves the lower edge of one box and the arrow tip lands on the upper edge of
+   the next.
    A glowing packet falls stage→stage and a glow travels down the pipeline so
    the schematic reads as a workflow in motion rather than a static stack. */
 .mlff-flow-conn {
   position: relative;
   width: 100%;
-  height: 1.9rem;
-  margin: 0.15rem 0;
+  height: 2.2rem;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .mlff-flow-line {
   position: absolute;
-  top: 2px;
-  bottom: 7px;
-  width: 1.5px;
-  background: linear-gradient(to bottom, rgb(103 232 249 / 0.06), rgb(103 232 249 / 0.42), rgb(103 232 249 / 0.06));
+  top: 0;
+  bottom: var(--line-thin); /* ends inside the arrow tip, which is wider than the line there */
+  width: var(--line-thin);
+  background: color-mix(in srgb, var(--sch-stretch) 72%, transparent);
 }
 .mlff-flow-arrowhead {
   position: absolute;
-  bottom: 2px;
+  /* Turned about its own lower right corner, so that corner is the tip and stays on the axis. */
+  right: 50%;
+  bottom: 0;
   width: 8px;
   height: 8px;
-  border-right: 1.5px solid rgb(103 232 249 / 0.6);
-  border-bottom: 1.5px solid rgb(103 232 249 / 0.6);
+  border-right: var(--line-thin) solid color-mix(in srgb, var(--sch-stretch) 72%, transparent);
+  border-bottom: var(--line-thin) solid color-mix(in srgb, var(--sch-stretch) 72%, transparent);
   transform: rotate(45deg);
+  transform-origin: 100% 100%;
 }
 .mlff-flow-dot {
   position: absolute;
@@ -796,7 +808,169 @@ body {
   .mlff-flow-dot { opacity: 0; }
 }
 
-/* Ruby annotations never break across lines (orphan superscript fix) */
-.term-ruby rt {
-  white-space: nowrap;
+/* The pictures of the research topics have no ground of their own. */
+.topic-ground {
+  --topic-ground: var(--background);
+  background-color: var(--topic-ground);
+}
+
+/* Headings inside the lessons and the scenes keep their own sizes and take the title face. */
+.lesson :is(h1, h2),
+.scales b,
+.overview-still b,
+.tstage h2 {
+  font-family: var(--font-title);
+}
+
+/* A subject of the lab as a layer: its name on the left, its picture out to the right edge. The picture
+   lies on the ground of the page and fades into it on the side of the name. */
+.layer {
+  position: relative;
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  text-align: left;
+}
+.layer-picture {
+  position: relative;
+  align-self: stretch;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%);
+  mask-image: linear-gradient(90deg, transparent, #000 24%);
+}
+.layer-picture img {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(transparent, #000 7%, #000 93%, transparent);
+}
+/* This picture has a ground painted in it, and blending takes it away against the ground here. */
+.layer-picture:has(.mix-blend-darken) {
+  background: var(--background);
+}
+.layer:focus-visible {
+  outline-offset: -2px;
+}
+/* A picture that ends before the edge of the window fades there too. */
+.layer-inset .layer-picture {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 24%, #000 86%, transparent);
+}
+@media (width < 64rem) {
+  .topic-shelf .layer-picture {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 86%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 24%, #000 86%, transparent);
+  }
+}
+@media (width > 112rem) {
+  .layer-picture {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 86%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 24%, #000 86%, transparent);
+  }
+}
+
+/* Text on the left, layers on the right, as the first screen of the site has its text and its specimen. */
+.with-layers {
+  --gutter: 1.5rem;
+  padding-inline: var(--gutter);
+}
+@media (width >= 40rem) {
+  .with-layers {
+    --gutter: 2rem;
+  }
+}
+@media (width < 64rem) {
+  .with-layers .layers:not(.topic-shelf) {
+    margin-right: calc(-1 * var(--gutter));
+  }
+}
+@media (width >= 64rem) {
+  .with-layers {
+    display: grid;
+    grid-template-columns:
+      minmax(2rem, 1fr) [text] minmax(0, 42rem) 4rem [layers] minmax(0, 22rem)
+      minmax(2rem, 1fr) [edge];
+    padding-inline: 0;
+  }
+  .with-layers > *,
+  .with-layers > .contents > * {
+    grid-column: text;
+  }
+  .with-layers > .layers,
+  .with-layers > .contents > .layers {
+    grid-column: layers / edge;
+    max-width: 44rem;
+  }
+}
+
+/* The topics of the publication list. From 1024px they fill the height of the window beside the papers,
+   and the one pointed at or chosen is the widest, as on the page of the topics. */
+@media (width < 64rem) {
+  .topic-shelf {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 0.75rem;
+  }
+  .topic-shelf .layer {
+    grid-template-columns: 6.75rem minmax(0, 1fr);
+    height: clamp(3.75rem, 11vw, 6rem);
+  }
+}
+@media (width >= 64rem) {
+  .with-layers > .topic-shelf {
+    grid-row: 1 / 3;
+    position: sticky;
+    top: 4rem;
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    margin-top: -2.5rem; /* the padding above the title, so the layers begin at the masthead */
+    height: max(calc(100svh - 4rem), 34rem);
+    max-height: 60rem;
+  }
+  .topic-shelf .layer {
+    flex: 1 1 0%;
+    min-height: 0;
+    transition: flex-grow 700ms cubic-bezier(0.2, 0.75, 0.2, 1);
+  }
+  .topic-shelf .layer[aria-pressed="true"],
+  .topic-shelf .layer:focus-visible {
+    flex-grow: 2.2;
+  }
+  @media (hover: hover) {
+    .topic-shelf .layer:hover {
+      flex-grow: 2.2;
+    }
+  }
+}
+.topic-shelf .layer-picture {
+  transition: opacity var(--dur-fast);
+}
+.topic-shelf[data-chosen] .layer:not([aria-pressed="true"], :hover, :focus-visible) .layer-picture {
+  opacity: 0.4;
+}
+@media (prefers-reduced-motion: reduce) {
+  .topic-shelf .layer,
+  .topic-shelf .layer-picture {
+    transition: none;
+  }
+}
+
+/* The masthead is a cashmere cable knit, rendered in Blender and dyed with the grounds of the page.
+ * Strands lean 30 degrees to either side and cross. All of its text takes the full ink, because grey does
+ * not hold on the yarn. */
+.knit {
+  --muted-foreground: var(--foreground);
+  background: var(--knit-light) 0 0 / 520px auto var(--background);
+  box-shadow: 0 1px 4px rgb(27 27 27 / 0.22);
+}
+.dark .knit {
+  background-image: var(--knit-dark);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
 }

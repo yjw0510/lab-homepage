@@ -43,6 +43,7 @@ export function AllAtomHybridStage({
   // coordination histogram, so it gets no band.
   const hasMechanism = activeSceneKey === "A3_forcefield";
   const effectiveTerm = activeTerm ?? (hasMechanism ? mechanismTerm : null);
+  const showMechanism = hasMechanism && !hideMechanism;
   const separateMobileMechanism = isMobile;
   const mechanism = (
     <AllAtomMechanism
@@ -74,9 +75,9 @@ export function AllAtomHybridStage({
           actionsRef={actionsRef}
           lang={effectiveLang}
         />
-        {!separateMobileMechanism && !hideMechanism && hasMechanism ? mechanism : null}
+        {!separateMobileMechanism && showMechanism ? mechanism : null}
       </div>
-      {separateMobileMechanism && hasMechanism ? (
+      {separateMobileMechanism && showMechanism ? (
         <div className="relative w-full flex-shrink-0 border-t border-border bg-surface-sunken">
           {mechanism}
         </div>

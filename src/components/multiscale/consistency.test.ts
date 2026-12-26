@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CHOREOGRAPHY } from "./levelData";
-import type { LevelId } from "./scrollState";
+import { LEVELS } from "./scrollState";
+import { SCENES } from "../../../scripts/qa/sceneCatalog.mjs";
 
 // The regularizer for the multiscale instrument.
 //
@@ -15,8 +16,7 @@ import type { LevelId } from "./scrollState";
 // eight steps. A future change must preserve that compact shape or move the band
 // deliberately.
 
-const LEVELS: LevelId[] = ["dft", "mlff", "allatom", "meso"];
-const STEPS = LEVELS.flatMap((level) =>
+const STEPS = LEVELS.flatMap(({ id: level }) =>
   CHOREOGRAPHY[level].steps.map((step, i) => ({ id: `${level}${i}`, level, index: i, step }))
 );
 
@@ -26,7 +26,21 @@ const sentences = (text: string) => text.split(/(?<=다\.)\s+/).filter(Boolean);
 describe("multiscale step shape", () => {
   it("has eight steps, two per level", () => {
     expect(STEPS).toHaveLength(8);
-    for (const level of LEVELS) expect(CHOREOGRAPHY[level].steps).toHaveLength(2);
+    for (const { id } of LEVELS) expect(CHOREOGRAPHY[id].steps).toHaveLength(2);
+  });
+
+  // LEVELS drives the navigation and CHOREOGRAPHY fills each step. A step missing from one of
+  // them is a page the reader cannot reach or a page with nothing in it.
+  it("gives each level as many steps as the navigation counts", () => {
+    expect(LEVELS.map(({ id }) => id)).toEqual(Object.keys(CHOREOGRAPHY));
+    for (const { id, steps } of LEVELS) expect(CHOREOGRAPHY[id].steps, id).toHaveLength(steps);
+  });
+
+  // The capture scripts name their images from this catalog.
+  it("matches the scene catalog of the capture scripts", () => {
+    expect(SCENES.map(({ key, level, step }) => ({ key, level, step }))).toEqual(
+      STEPS.map(({ level, index, step }) => ({ key: step.sceneKey, level, step: index })),
+    );
   });
 
   // Reviewed spread after the site-wide compression pass: 148 to 187 characters.

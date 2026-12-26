@@ -13,6 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
 import sharp from "sharp";
+import { CONTENT_ROUTES, INSTRUMENT_ROUTE, SCENES, VIEWPORTS, routeSlug } from "./qa/sceneCatalog.mjs";
 
 const BASE = process.env.BASE ?? "http://localhost:3000";
 const ROOT = process.env.EVIDENCE ?? ".superloopy/sessions/20260804-visual-code-audit/evidence";
@@ -21,12 +22,8 @@ const LAYERS = path.join(ROOT, "layers");
 const ZOOM = path.join(ROOT, "shots-zoom");
 for (const d of [LAYERS, ZOOM]) fs.mkdirSync(d, { recursive: true });
 
-const VIEWPORTS = { mobile: { width: 390, height: 844 }, desktop: { width: 1440, height: 900 } };
-const SCENES = [["dft", 0], ["dft", 1], ["mlff", 0], ["mlff", 1],
-                ["allatom", 0], ["allatom", 1], ["meso", 0], ["meso", 1]];
-const CONTENT = process.env.SCENES_ONLY ? [] : ["", "/people", "/publications", "/research-topics", "/news", "/funding",
-                 "/contact", "/multiscale/dft", "/multiscale/mlff", "/multiscale/allatom",
-                 "/multiscale/meso", "/publications/2025-acetic-acid-scw-mlip"];
+const { mobile, desktop } = VIEWPORTS;
+const CONTENT = process.env.SCENES_ONLY ? [] : CONTENT_ROUTES;
 
 /** Zoom factor for the crops. 3x on a 1x capture is a real re-render, not an upscale. */
 const ZOOM_SCALE = 3;
@@ -219,7 +216,7 @@ const LAUNCH = {
 
 const index = [];
 for (const theme of ["dark", "light"]) {
-  for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
+  for (const [vpName, viewport] of Object.entries({ mobile, desktop })) {
     // One browser per theme x viewport. At deviceScaleFactor 3 with a live WebGL scene the
     // renderer has died mid-run; a fresh process per block means a crash costs one block, not
     // the pass.
@@ -230,8 +227,7 @@ for (const theme of ["dark", "light"]) {
     const lang = "en";
 
     for (const route of CONTENT) {
-      const slug = (route || "/home").replace(/\//g, "_").replace(/^_/, "");
-      const id = `${theme}-${vpName}-${lang}-${slug}`;
+      const id = `${theme}-${vpName}-${lang}-${routeSlug(route)}`;
       const page = await ctx.newPage();
       try {
         await page.goto(`${BASE}/${lang}${route}`, { waitUntil: "domcontentloaded", timeout: 60000 });
@@ -246,9 +242,9 @@ for (const theme of ["dark", "light"]) {
 
     const page = await ctx.newPage();
     try {
-      await page.goto(`${BASE}/${lang}/multiscale`, { waitUntil: "domcontentloaded", timeout: 60000 });
+      await page.goto(`${BASE}/${lang}${INSTRUMENT_ROUTE}`, { waitUntil: "domcontentloaded", timeout: 60000 });
       await page.waitForFunction(() => typeof window.__multiscaleDebug?.jumpToScene === "function", undefined, { timeout: 60000 });
-      for (const [level, step] of SCENES) {
+      for (const { level, step } of SCENES) {
         const id = `${theme}-${vpName}-${lang}-scene-${level}${step}`;
         await page.evaluate(([l, s]) => window.__multiscaleDebug.jumpToScene(l, s, 0.8), [level, step]);
         await page.waitForTimeout(7000);

@@ -1,48 +1,47 @@
 import { siteConfig } from "../../../data/site-config";
+import type { Dictionary } from "@/app/[lang]/dictionaries";
+import { CopyButton } from "@/components/ui/CopyButton";
 
-export function ContactInfo({ dict, lang }: { dict: { contact: { email: string; office: string; location: string } }; lang: string }) {
+const { building, buildingKo, address, addressKo } = siteConfig.location;
+
+const maps = {
+  ko: { name: "네이버 지도", href: `https://map.naver.com/p/search/${encodeURIComponent(addressKo)}` },
+  en: { name: "Google Maps", href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}` },
+};
+
+/** The two ways to reach the lab: the e-mail address, and the room. */
+export function ContactInfo({ dict, lang }: { dict: Dictionary; lang: string }) {
   const ko = lang === "ko";
-  const building = ko && siteConfig.location.buildingKo ? siteConfig.location.buildingKo : siteConfig.location.building;
-  const address = ko && siteConfig.location.addressKo ? siteConfig.location.addressKo : siteConfig.location.address;
-  const university = ko && siteConfig.universityKo ? siteConfig.universityKo : siteConfig.university;
+  const map = maps[ko ? "ko" : "en"];
 
   return (
-    <dl className="border-b border-border">
-      <div className="border-t border-border py-4">
-        <dt className="text-sm font-[600] text-foreground">
-          {dict.contact.email}
-        </dt>
-        <dd className="type-mono-meta mt-1 text-[13px]">
-          <a
-            href={`mailto:${siteConfig.email}`}
-            className="inline-block py-2 text-accent-ink underline decoration-[1px] underline-offset-[3px] transition-colors hover:text-primary"
-          >
-            {siteConfig.email}
-          </a>
-        </dd>
+    <>
+      <div>
+        {/* The address stays on one line, so on a phone its size follows the width of the window. */}
+        <a href={`mailto:${siteConfig.email}`} className="text-section link inline-block max-md:text-[min(6.2vw,1.6875rem)]">
+          {siteConfig.email}
+        </a>
+        <div className="mt-1">
+          <CopyButton text={siteConfig.email} label={dict.contact.copyEmail} copiedLabel={dict.contact.copied} />
+        </div>
       </div>
-
-      <div className="border-t border-border py-4">
-        <dt className="text-sm font-[600] text-foreground">
-          {dict.contact.office}
-        </dt>
-        <dd className="type-mono-meta mt-1.5 space-y-1 text-[13px] leading-relaxed text-muted-foreground">
-          <p>{building}</p>
-          {siteConfig.departments.map((d) => (
-            <p key={d.name}>{ko && d.nameKo ? d.nameKo : d.name}</p>
-          ))}
-          <p>{university}</p>
-        </dd>
-      </div>
-
-      <div className="border-t border-border py-4">
-        <dt className="text-sm font-[600] text-foreground">
-          {dict.contact.location}
-        </dt>
-        <dd className="type-mono-meta mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
-          {address}
-        </dd>
-      </div>
-    </dl>
+      <address className="not-italic">
+        <h2 className="text-entry">{dict.site.fullName}</h2>
+        <p className="mt-1.5">
+          {ko ? `${siteConfig.universityKo} ${buildingKo}` : `${building}, ${siteConfig.university}`}
+        </p>
+        <p>{siteConfig.departments.map((d) => (ko ? d.nameKo : d.name)).join(", ")}</p>
+        <p>{ko ? addressKo : address}</p>
+        {/* For a taxi or a parcel in Korea. */}
+        {!ko && (
+          <p lang="ko">
+            {addressKo} {siteConfig.universityKo} {buildingKo}
+          </p>
+        )}
+        <a href={map.href} target="_blank" rel="noopener noreferrer" className="link inline-flex min-h-11 items-center">
+          {map.name}
+        </a>
+      </address>
+    </>
   );
 }

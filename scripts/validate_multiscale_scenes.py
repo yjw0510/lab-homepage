@@ -12,6 +12,8 @@ import yaml
 from PIL import Image
 from skimage import color, feature, measure
 
+from multiscale_validation import adjacency_from_bonds, pair_key
+
 
 ROOT = Path(__file__).resolve().parent.parent
 CHECKLIST_PATH = ROOT / "docs" / "multiscale-scene-checklist.yaml"
@@ -24,20 +26,8 @@ def load_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text())
 
 
-def pair_key(a: str, b: str) -> tuple[str, str]:
-    return tuple(sorted((a, b)))
-
-
 def distance(a: list[float] | np.ndarray, b: list[float] | np.ndarray) -> float:
     return float(np.linalg.norm(np.asarray(a, dtype=np.float64) - np.asarray(b, dtype=np.float64)))
-
-
-def adjacency_from_bonds(bonds: list[list[int]], atom_count: int) -> list[set[int]]:
-    adjacency = [set() for _ in range(atom_count)]
-    for left, right, *_ in bonds:
-        adjacency[left].add(right)
-        adjacency[right].add(left)
-    return adjacency
 
 
 def get_level_data(level: str) -> dict[str, Any]:
@@ -415,6 +405,7 @@ def main() -> None:
         manifest_entry = manifest_by_scene.get(scene["sceneId"])
         if manifest_entry is None:
             raise RuntimeError(f"Missing screenshot manifest entry for {scene['sceneId']}")
+        scene = {**scene, "level": manifest_entry["level"]}
         image, occupancy = masked_image(Path(manifest_entry["stableVisualPath"]))
         scene_report = {
             "sceneId": scene["sceneId"],

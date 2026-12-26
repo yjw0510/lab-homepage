@@ -1,90 +1,47 @@
-"use client";
-
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { ExternalLink } from "@/components/ui/ExternalLink";
-import type { Publication } from "@/types/publication";
-import { AuthorList } from "./AuthorList";
+import type { PublicationSummary } from "@/types/publication";
+import { openFromList } from "./BackToList";
 import { keepCompounds } from "./keepCompounds";
+import { PublicationEntry } from "./PublicationEntry";
 
+/** A published paper in the list. The title opens its page here and the journal opens the paper itself. */
 export function PublicationCard({
-  publication,
+  publication: { slug, title, journal, doi, ...people },
   lang,
-  topics = [],
+  readPaper,
 }: {
-  publication: Publication;
-  lang?: string;
-  /** Localized research-topic labels for the bracket line. */
-  topics?: string[];
+  publication: PublicationSummary;
+  lang: string;
+  /** "Read the paper", for a reader who hears only the name of the journal. */
+  readPaper: string;
 }) {
-  // Fallback for consumers that do not pass lang yet (home RecentPublications).
-  const pathname = usePathname();
-  const resolvedLang = lang ?? (pathname.split("/")[1] || "en");
-  const {
-    slug,
-    title,
-    authors,
-    journal,
-    year,
-    volume,
-    issue,
-    pages,
-    doi,
-    firstAuthors,
-    correspondingAuthors,
-  } = publication;
-
-  // Bibliography: titles, journals and author names stay in their published form in every
-  // locale, so the untranslated-English gate skips this subtree.
   return (
-    <article data-bibliographic className="border-t border-border py-5 transition-colors hover:bg-muted/50">
-      <h4 className="type-heading break-keep text-[16.5px] leading-snug">
-        <Link
-          href={`/${resolvedLang}/publications/${slug}`}
-          className="inline py-1 text-foreground transition-colors hover:text-accent-ink"
-        >
+    <PublicationEntry
+      authors={people.authors}
+      firstAuthors={people.firstAuthors}
+      correspondingAuthors={people.correspondingAuthors}
+      lang={lang}
+      title={
+        <Link lang="en" href={`/${lang}/publications/${slug}`} onNavigate={() => openFromList(slug)} className="link scroll-mt-32">
           {keepCompounds(title)}
         </Link>
-      </h4>
-
-      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-        <AuthorList
-          lang={lang}
-          authors={authors}
-          firstAuthors={firstAuthors}
-          correspondingAuthors={correspondingAuthors}
-        />
-      </p>
-
-      <p className="type-mono-meta mt-2 text-[12px] leading-relaxed text-muted-foreground">
-        <span className="font-[500] text-foreground">{journal}</span>
-        {volume && (
-          <>
-            {" · "}Vol. {volume}
-            {issue ? `, No. ${issue}` : ""}
-            {pages ? `, pp. ${pages}` : ""}
-          </>
-        )}
-        {" · "}
-        {year}
-        {doi && (
-          <>
-            {" · "}
-            <ExternalLink
-              href={`https://doi.org/${doi}`}
-              className="inline-flex min-h-6 items-center text-[12px] leading-none"
-            >
-              DOI
-            </ExternalLink>
-          </>
-        )}
-      </p>
-
-      {topics.length > 0 && (
-        <p className="type-mono-meta mt-2 text-[11px] text-muted-foreground">
-          {topics.map((topic) => `[${topic}]`).join(" ")}
-        </p>
+      }
+    >
+      {doi ? (
+        <a
+          href={`https://doi.org/${doi}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="link scroll-mt-32 max-md:inline-flex max-md:min-h-11 max-md:items-center"
+        >
+          <span lang="en">{journal}</span>
+          <span className="sr-only">, {readPaper}</span>
+        </a>
+      ) : (
+        <span lang="en" className="max-md:inline-flex max-md:min-h-11 max-md:items-center">
+          {journal}
+        </span>
       )}
-    </article>
+    </PublicationEntry>
   );
 }

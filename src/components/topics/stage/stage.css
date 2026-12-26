@@ -1,0 +1,18 @@
+/* What the site adds to the ported stage.css. */
+@font-face {
+  font-family: "NewCM Topics";
+  src: url("./NewCMMath-Topics.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* The stage has no ground of its own: the panel's shows through. */
+.tstage .cover {
+  transition: none;
+}
+
+/* The picture ends where the topic's name begins, so it fades into the ground instead of being cut. */
+.tstage canvas,
+.tstage .cover,
+.stage-still {
+  mask-image: linear-gradient(to top, transparent, #000 5rem);
+}

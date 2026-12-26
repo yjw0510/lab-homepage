@@ -43,25 +43,58 @@ export function parseMarkdownSections(content: string): MarkdownSection[] {
   return sections;
 }
 
-/**
- * Extract a specific section's body by heading name.
- */
-export function extractSection(
-  content: string,
-  heading: string
-): string | null {
-  const sections = parseMarkdownSections(content);
-  const section = sections.find(
-    (s) => s.title.toLowerCase() === heading.toLowerCase()
-  );
-  return section?.body ?? null;
-}
+/** The inline marks. Where two of them match at the same place, the first in this list wins. */
+const INLINE_MARKS: readonly {
+  pattern: RegExp;
+  render: (match: RegExpExecArray, key: string) => React.ReactElement;
+}[] = [
+  {
+    // **bold**
+    pattern: /\*\*(.+?)\*\*/,
+    render: (match, key) =>
+      React.createElement("strong", { key, className: "type-lead text-foreground" }, match[1]),
+  },
+  {
+    // *italic*. No asterisk inside or right after it, so that it never takes half of a bold mark.
+    pattern: /\*([^*]+)\*(?!\*)/,
+    render: (match, key) => React.createElement("em", { key }, match[1]),
+  },
+  {
+    // [text](url)
+    pattern: /\[(.+?)\]\((.+?)\)/,
+    render: (match, key) => {
+      const external = match[2].startsWith("http");
+      return React.createElement(
+        "a",
+        {
+          key,
+          href: match[2],
+          className: "text-foreground underline decoration-1 underline-offset-[3px] hover:decoration-2 transition-colors",
+          target: external ? "_blank" : undefined,
+          rel: external ? "noopener noreferrer" : undefined,
+        },
+        match[1],
+      );
+    },
+  },
+  {
+    // `code`
+    pattern: /`(.+?)`/,
+    render: (match, key) =>
+      React.createElement(
+        "code",
+        { key, className: "px-1.5 py-0.5 text-sm bg-muted text-foreground font-mono" },
+        match[1],
+      ),
+  },
+];
 
 /**
  * Render inline markdown formatting to React elements.
- * Handles: **bold**, *italic*, [links](url), inline `code`.
+ * Handles: **bold**, *italic*, [links](url), inline `code`. The mark that starts first is
+ * rendered first, and its text is not searched for further marks.
  * When lang is "ko", plain-text segments are post-processed to annotate
- * the first occurrence of each term in usedTerms with <ruby> elements.
+ * the first occurrence of each term in usedTerms with its English in brackets.
  */
 export function renderInlineMarkdown(
   text: string,
@@ -73,99 +106,26 @@ export function renderInlineMarkdown(
 
   const parts: React.ReactNode[] = [];
   let remaining = text;
-  let partKey = 0;
 
-  while (remaining.length > 0) {
-    // Bold: **text**
-    const boldMatch = remaining.match(/^(.*?)\*\*(.+?)\*\*(.*)/);
-
-    if (boldMatch) {
-      if (boldMatch[1]) parts.push(boldMatch[1]);
-      parts.push(
-        React.createElement(
-          "strong",
-          { key: `${key}-b-${partKey++}`, className: "type-lead text-foreground" },
-          boldMatch[2]
-        )
-      );
-      remaining = boldMatch[3];
-      continue;
+  while (remaining) {
+    let first: { match: RegExpExecArray; render: (typeof INLINE_MARKS)[number]["render"] } | null = null;
+    for (const { pattern, render } of INLINE_MARKS) {
+      const match = pattern.exec(remaining);
+      if (match && (!first || match.index < first.match.index)) first = { match, render };
     }
-
-    // Italic: *text*
-    const italicMatch = remaining.match(/^(.*?)\*(.+?)\*(.*)/);
-
-    if (italicMatch) {
-      if (italicMatch[1]) parts.push(italicMatch[1]);
-      parts.push(
-        React.createElement(
-          "em",
-          { key: `${key}-i-${partKey++}` },
-          italicMatch[2]
-        )
-      );
-      remaining = italicMatch[3];
-      continue;
+    if (!first) {
+      parts.push(remaining);
+      break;
     }
-
-    // Link: [text](url)
-    const linkMatch = remaining.match(/^(.*?)\[(.+?)\]\((.+?)\)(.*)/);
-
-    if (linkMatch) {
-      if (linkMatch[1]) parts.push(linkMatch[1]);
-      parts.push(
-        React.createElement(
-          "a",
-          {
-            key: `${key}-a-${partKey++}`,
-            href: linkMatch[3],
-            className: "text-accent-ink underline underline-offset-[3px] hover:text-primary transition-colors",
-            target: linkMatch[3].startsWith("http") ? "_blank" : undefined,
-            rel: linkMatch[3].startsWith("http")
-              ? "noopener noreferrer"
-              : undefined,
-          },
-          linkMatch[2]
-        )
-      );
-      remaining = linkMatch[4];
-      continue;
-    }
-
-    // Inline code: `code`
-    const codeMatch = remaining.match(/^(.*?)`(.+?)`(.*)/);
-
-    if (codeMatch) {
-      if (codeMatch[1]) parts.push(codeMatch[1]);
-      parts.push(
-        React.createElement(
-          "code",
-          {
-            key: `${key}-c-${partKey++}`,
-            className:
-              "px-1.5 py-0.5 text-sm bg-muted text-foreground font-mono",
-          },
-          codeMatch[2]
-        )
-      );
-      remaining = codeMatch[3];
-      continue;
-    }
-
-    // No more matches — push remaining text
-    parts.push(remaining);
-    break;
+    const { match, render } = first;
+    if (match.index > 0) parts.push(remaining.slice(0, match.index));
+    parts.push(render(match, `${key}-m-${parts.length}`));
+    remaining = remaining.slice(match.index + match[0].length);
   }
 
   // Post-process: annotate Korean terms in plain-text nodes
   if (lang === "ko" && usedTerms) {
-    const keyCounter = { value: 0 };
-    const processed = parts.flatMap((part) => {
-      if (typeof part === "string") {
-        return wrapKoreanTerms(part, `${key ?? 0}-t`, keyCounter, usedTerms);
-      }
-      return [part];
-    });
+    const processed = parts.map((part) => (typeof part === "string" ? wrapKoreanTerms(part, usedTerms) : part));
     return processed.length === 1 ? processed[0] : processed;
   }
 
@@ -176,7 +136,7 @@ export function renderInlineMarkdown(
  * Render a markdown body (multi-line) to React elements.
  * Handles paragraphs, bullet lists (- and - **bold** rest), and blank lines.
  * When lang is "ko", annotates first occurrence of each Korean term
- * with <ruby> elements.  Pass an external usedTerms Set to share
+ * with its English in brackets.  Pass an external usedTerms Set to share
  * first-occurrence tracking across multiple calls (e.g. across sections).
  */
 export function renderMarkdownBody(
@@ -219,7 +179,7 @@ export function renderMarkdownBody(
       elements.push(
         React.createElement(
           "p",
-          { key: `line-${i}`, className: "mb-2" },
+          { key: `line-${i}`, className: "mb-[0.5lh]" },
           renderInlineMarkdown(line, `line-${i}`, lang, usedTerms)
         )
       );

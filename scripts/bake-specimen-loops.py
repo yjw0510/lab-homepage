@@ -32,7 +32,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-RENDER_PROJECT = Path("/Users/yjw0510/Desktop/projects/rendering/molecular-backgrounds")
+RENDER_PROJECT = Path.home() / "Library/CloudStorage/Dropbox-Jiwoongs0510/유지웅/행정/아주대학교/연구실홈페이지/20260726_분자배경렌더링"
 ROOT = Path(__file__).resolve().parent.parent
 OUT_ROOT = ROOT / "public" / "renders"
 MANIFEST = OUT_ROOT / "manifest.json"

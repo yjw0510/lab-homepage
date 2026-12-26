@@ -1,57 +1,49 @@
 ---
 title: "Machine-Learning Force Fields"
 titleKo: "머신러닝 역장"
-shortDescription: "A model trained on quantum calculations predicts atomic forces fast enough to simulate reactive and aqueous systems at larger sizes and longer times than DFT allows."
-shortDescriptionKo: "양자 계산을 학습한 모형이 원자에 작용하는 힘을 빠르게 예측해, 반응계와 수용액을 DFT보다 큰 규모에서 더 오래 시뮬레이션한다."
+shortDescription: "A model trained on first-principles calculations rapidly predicts the forces on atoms, which allows simulations of aqueous solutions and chemical reactions on larger length and time scales."
+shortDescriptionKo: "제일원리 계산을 학습한 모델로 원자에 작용하는 힘을 빠르게 예측하여, 수용액과 화학 반응을 더 큰 계에서 더 오래 시뮬레이션한다."
 icon: "Brain"
 color: "#8b5cf6"
 order: 2
 scale: "1-10 nm"
 scaleKo: "1-10 nm"
 contentKo: |
-  ## 양자 계산에서 힘을 배운다
+  ## Rare event의 통계
 
-  머신러닝 역장(MLFF)은 양자 계산을 학습해 원자의 에너지와 힘을 예측하는 모형이다. 학습 자료 한 건에는 원자 배치와 그 배치에서 계산한 에너지, 원자별 힘이 담긴다. MLFF는 구조가 바뀔 때 에너지가 어떻게 달라지는지 연속적인 관계로 배운다. 학습이 끝난 MLFF는 각 스텝의 에너지와 힘을 예측한다.
+  결합이 끊어지거나 이온의 수화 껍질로 물이 들어오는 rare event는 한 번 일어나기까지 긴 시간이 걸린다. 제일원리 계산(ab initio or first-principles calculation)으로는 통계를 얻을 만큼 오래 시뮬레이션하기 어려우므로, 그 퍼텐셜 에너지 곡면을 학습한 머신러닝 역장(MLFF)을 사용한다. 충분히 긴 MLFF 시뮬레이션에서는 초임계수 속 아세트산의 산화처럼 중간체가 많은 반응도 경로를 미리 가정하지 않고 추적할 수 있다.
 
-  ## 학습 자료가 정하는 적용 범위
+  ## 고전 역장의 한계
 
-  계산이 빨라지면 원자 해상도를 유지한 채 더 큰 계에서 더 긴 분자동역학 궤적을 얻을 수 있다. 이온 주위의 물이 바뀌는 과정이나 일부 결합 반응처럼 직접 양자 동역학으로 짧게 관찰하던 현상도 충분히 반복해 볼 수 있다. 학습 자료가 포괄하는 화학 환경이 모형의 적용 범위를 정하고, 별도의 양자 계산과 실험 관측량으로 그 범위를 확인한다.
+  고전 역장은 원자 간 상호작용을 정해진 함수로 나타내므로 함수에 반영되지 않은 효과를 재현하지 못한다. 물의 확산은 NaCl 용액에서 느려지고 KCl 용액에서 빨라지는데, 우리가 비교한 고전 역장은 두 용액에서 모두 느려진다고 예측했다. MLFF 시뮬레이션에서는 두 염의 반대되는 효과가 재현되며, 이 차이는 함께 움직이는 분자 집단의 크기와 완화 시간의 균형으로 설명된다.
 
-  ## 연구실에서 묻는 질문
+  ## 학습 데이터와 적용 범위
 
-  연구실은 서로 다른 염이 물의 확산을 늦추거나 빠르게 하는 이유, 물 분자가 Al³⁺ 주위에 들어오는 경로, 고온·고압의 초임계 물에서 아세트산이 산화되는 과정을 MLFF 궤적으로 연구한다. 움직임 전체에서 평균과 속도, 반응 경로를 구한다. 염수에서는 물 분자 사이의 연동 운동이 염에 따른 차이를 가른다. 반응이 넘어야 하는 높은 에너지 구간의 학습 밀도가 장벽 정확도를 좌우한다.
-
-  ## 두 계층을 잇는 반복
-
-  MLFF는 더 단순한 역장이 맞춰야 할 구조와 속도를 제공한다. 예측 불확실성이 큰 원자 배치는 DFT로 되돌려 새 참조값을 얻는다. DFT가 모형의 기준을 잡고 MLFF가 다음 참조 계산을 고르는 순환이다.
+  MLFF의 예측은 학습 데이터에 없는 원자 배열에서는 신뢰하기 어렵다. 전이 상태 부근의 고에너지 구조처럼 드물게 나타나는 배열이 빠지면 에너지 장벽을 잘못 예측한다. 능동 학습(active learning)은 예측의 불확실성이 큰 구조를 골라 제일원리 계산을 수행하고, 그 결과를 학습 데이터에 포함하여 빠진 배열을 채운다.
 
   ## 관련 논문
 
-  - Yu et al., *Science Advances* (2024), MLFF를 이용한 물 확산 이상 현상
-  - Kim et al., *J. Phys. Chem. Lett.* (2024), Al³⁺ 용해
-  - Ryu et al., *J. Mol. Liquids* (2024), 물의 유전 완화
-  - Ryu et al., *J. Chem. Inf. Model.* (2025), 초임계수 내 아세트산 반응
+  - [Spatiotemporal characterization of water diffusion anomalies in saline solutions using machine learning force field](https://doi.org/10.1126/sciadv.adp9662), *Science Advances* (2024)
+  - [Anomalous water penetration in Al3+ dissolution](https://doi.org/10.1021/acs.jpclett.4c02430), *The Journal of Physical Chemistry Letters* (2024)
+  - [Understanding the dielectric relaxation of liquid water using neural network potential and classical pairwise potential](https://doi.org/10.1016/j.molliq.2024.124054), *Journal of Molecular Liquids* (2024)
+  - [Exploring the Reaction Network of Acetic Acid in Supercritical Water via Machine Learning Interatomic Potential](https://doi.org/10.1021/acs.jcim.5c01032), *Journal of Chemical Information and Modeling* (2025)
 ---
 
-## Learning Energies and Forces
+## Statistics of Rare Events
 
-A machine-learning force field (MLFF) is a model trained on quantum calculations to predict atomic energies and forces. Each training example contains one arrangement of atoms and the quantum result for that arrangement. The model learns a continuous relationship between structure and energy. Once trained, it predicts energy and forces at every step.
+Rare events, such as the breaking of a bond or the entry of water into the hydration shell of an ion, take a long time to occur even once. Ab initio or first-principles calculations can hardly be run long enough to obtain their statistics, so we use machine-learning force fields (MLFFs) that have learned the potential energy surface of these calculations. Sufficiently long MLFF simulations can follow even reactions with many intermediates, such as the oxidation of acetic acid in supercritical water, without assuming their pathways in advance.
 
-## A Domain Defined by Training Data
+## Limits of Classical Force Fields
 
-Because prediction is fast, trajectories run longer and systems grow larger at atom-level detail. Water around ions and some bond-changing reactions, seen only briefly in direct quantum dynamics, can be sampled repeatedly. The chemical environments represented by the training data define the model's working range, and separate quantum calculations and experimental observables test it.
+Classical force fields describe the interactions between atoms with fixed functions and cannot reproduce effects that these functions do not contain. Water diffuses more slowly in NaCl solution and faster in KCl solution, but the classical force fields we compared predicted slower diffusion in both. MLFF simulations reproduce the opposite effects of the two salts, and the difference is explained by the balance between the size of the groups of molecules that move together and their relaxation time.
 
-## Questions We Study
+## Training Data and Range of Use
 
-We use MLFF trajectories to ask why different salts slow or speed water, how a water molecule joins the shell around Al³⁺, and how acetic acid oxidizes in supercritical water, water under high temperature and pressure. Full trajectories yield averages, rates, and reaction pathways. In salt water, correlated motion between water molecules distinguishes the salt response. The density of training structures near a high-energy reaction step controls the accuracy of the predicted barrier.
-
-## A Loop Between Scales
-
-MLFF results can guide simpler force fields by supplying target structures, motion, and rates. Configurations with high prediction uncertainty return to DFT for new reference values. DFT sets the reference, and the MLFF maps training coverage and selects the next calculations.
+The predictions of an MLFF are not reliable for arrangements of atoms that are absent from its training data. If arrangements that appear rarely, such as high-energy structures near a transition state, are missing, the energy barriers are predicted incorrectly. Active learning fills these gaps by selecting structures with a large prediction uncertainty, performing first-principles calculations on them, and adding the results to the training data.
 
 ## Related Publications
 
-- Yu et al., *Science Advances* (2024), Water diffusion anomalies via MLFF
-- Kim et al., *J. Phys. Chem. Lett.* (2024), Al³⁺ dissolution
-- Ryu et al., *J. Mol. Liquids* (2024), Dielectric relaxation of water
-- Ryu et al., *J. Chem. Inf. Model.* (2025), Acetic acid in supercritical water
+- [Spatiotemporal characterization of water diffusion anomalies in saline solutions using machine learning force field](https://doi.org/10.1126/sciadv.adp9662), *Science Advances* (2024)
+- [Anomalous water penetration in Al3+ dissolution](https://doi.org/10.1021/acs.jpclett.4c02430), *The Journal of Physical Chemistry Letters* (2024)
+- [Understanding the dielectric relaxation of liquid water using neural network potential and classical pairwise potential](https://doi.org/10.1016/j.molliq.2024.124054), *Journal of Molecular Liquids* (2024)
+- [Exploring the Reaction Network of Acetic Acid in Supercritical Water via Machine Learning Interatomic Potential](https://doi.org/10.1021/acs.jcim.5c01032), *Journal of Chemical Information and Modeling* (2025)

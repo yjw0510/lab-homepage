@@ -25,8 +25,8 @@ from pathlib import Path
 
 from PIL import Image
 
-RENDER_ROOT = Path(
-    "/Users/yjw0510/Desktop/projects/rendering/molecular-backgrounds/final-renders"
+RENDER_ROOT = (
+    Path.home() / "Library/CloudStorage/Dropbox-Jiwoongs0510/유지웅/행정/아주대학교/연구실홈페이지/20260726_분자배경렌더링/final-renders"
 )
 OUT_ROOT = Path(__file__).resolve().parent.parent / "public" / "renders"
 

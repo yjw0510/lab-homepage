@@ -3,9 +3,44 @@
 import { useMeasuredBox } from "../useMeasuredBox";
 import katex from "katex";
 import "katex/dist/katex.min.css";
+import { LINE } from "@/lib/lineWeight";
 
-function clampNumber(value: number, min: number, max: number) {
+/** Tick lengths and the clear space between a tick and its numeral, in CSS px. */
+export const PLOT_TICK = { minor: 3, major: 6, gap: 4 } as const;
+
+/** Room beside the data area. Left holds a major tick and the widest numeral, 10⁻¹⁰; right holds
+ *  half of the slider's thumb, because the slider draws on the same x axis. */
+export const PLOT_INSET = { left: 44, right: 16 } as const;
+
+/** Axis numerals, in CSS px: the size of the metadata register (DESIGN.md §2). */
+export const PLOT_NUMERAL = 12;
+
+/** Half of Pretendard's cap height, in em: a baseline this far below a line centres figures on it. */
+export const PLOT_CAP_HALF = 1448 / 2048 / 2;
+
+export function clampNumber(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
+}
+
+/** Centre of the pixel holding `value`. A 1px line drawn there stays sharp at scale 1. */
+export function pixelCentre(value: number) {
+  return Math.floor(value) + 0.5;
+}
+
+/** Dash pattern with the gap adjusted so that a line of this length starts and ends on a dash. */
+export function fittedDash(length: number, dash: number, gap: number) {
+  const periods = Math.max(1, Math.round((length - dash) / (dash + gap)));
+  return `${dash} ${(length - dash) / periods - dash}`;
+}
+
+/** Text width from Pretendard's advances, for laying text out before it is painted. */
+export function plotTextWidth(text: string, fontSize: number) {
+  const advance = (glyph: string) =>
+    /[\u3131-\uD79D%mw]/.test(glyph) ? 0.864
+      : /[ .]/.test(glyph) ? 0.25
+      : /[a-z]/i.test(glyph) ? 0.56
+      : 0.6;
+  return [...text].reduce((sum, glyph) => sum + advance(glyph), 0) * fontSize;
 }
 
 export interface PlotOverlay {
@@ -15,7 +50,6 @@ export interface PlotOverlay {
   latex?: string;
   color?: string;
   align?: "start" | "middle" | "end";
-  rotate?: number;
   fontSize?: number;
   className?: string;
 }
@@ -47,6 +81,38 @@ export interface PlotRender {
   overlays?: PlotOverlay[];
 }
 
+function computePlotContext(
+  width: number,
+  aspectRatio: number,
+  minHeight: number,
+  maxHeight: number,
+): PlotContext {
+  const height = clampNumber(Math.round(width * aspectRatio), minHeight, maxHeight);
+  const font = {
+    axisLabel: clampNumber(Math.round(width * 0.042), 14, 16),
+    tick: PLOT_NUMERAL,
+    annotation: clampNumber(Math.round(width * 0.037), 12.5, 14),
+  } as const;
+  const margin = {
+    // The y title's line, then a line for the label of a marker, then clear of the top data point.
+    top: Math.round(font.axisLabel + font.annotation + 15),
+    right: PLOT_INSET.right,
+    // The axis, its ticks and numerals, then the x title's line.
+    bottom: Math.round(
+      LINE.thin + PLOT_TICK.major + PLOT_TICK.gap + 2 * PLOT_CAP_HALF * font.tick + 8 + font.axisLabel,
+    ),
+    left: PLOT_INSET.left,
+  } as const;
+  return {
+    width,
+    height,
+    innerWidth: width - margin.left - margin.right,
+    innerHeight: height - margin.top - margin.bottom,
+    margin,
+    font,
+  };
+}
+
 export function PlotContainer({
   children,
   ariaLabel,
@@ -62,38 +128,16 @@ export function PlotContainer({
   minHeight?: number;
   maxHeight?: number;
 }) {
-  // The viewBox is written from this number, so it has to be the real one. Flooring it at
-  // 320 made every container narrower than that paint the whole plot at boxWidth/320: in a
-  // 254px rail column the svg rendered at 0.794 and the 12.5-unit tick labels reached the
-  // reader as 9.92px while getComputedStyle still said 12.5. viewBox === measured pixels is
-  // what makes the font scale below literal.
+  // The viewBox is written from the measured width with no floor on it, so one unit is one CSS px.
+  // A floor would shrink the whole drawing in a narrower container, labels and strokes included.
   const [measureRef, measured] = useMeasuredBox<HTMLDivElement>({ width: 360, height: 260 });
-  const width = measured.width;
-
-  const height = clampNumber(Math.round(width * aspectRatio), minHeight, maxHeight);
-  const font = {
-    axisLabel: clampNumber(Math.round(width * 0.042), 14, 16),
-    tick: clampNumber(Math.round(width * 0.038), 12.5, 14),
-    annotation: clampNumber(Math.round(width * 0.037), 12.5, 14),
-  } as const;
-  // These floors used to be sized for a width that was never below 320. Now that the
-  // measured width is honest they have to hold at the real narrow end (a 254px rail
-  // column): at the old minimums the margins alone left 186 units while innerWidth
-  // insisted on 220, so the plot would have drawn 34 units past its own right edge.
-  const margin = {
-    top: clampNumber(Math.round(height * 0.085), 18, 24),
-    right: clampNumber(Math.round(width * 0.06), 14, 30),
-    bottom: clampNumber(Math.round(height * 0.2), 44, 56),
-    left: clampNumber(Math.round(width * 0.145), 44, 64),
-  } as const;
-  const innerWidth = Math.max(140, width - margin.left - margin.right);
-  const innerHeight = Math.max(120, height - margin.top - margin.bottom);
-
-  const rendered = children({ width, height, innerWidth, innerHeight, margin, font });
+  const context = computePlotContext(measured.width, aspectRatio, minHeight, maxHeight);
+  const { width, height, font } = context;
+  const rendered = children(context);
 
   return (
     <div
-      className={`border border-border bg-card p-3 ${className ?? ""}`}
+      className={`border border-border bg-card p-4 ${className ?? ""}`}
       role="img"
       aria-label={ariaLabel}
     >
@@ -118,7 +162,7 @@ export function PlotContainer({
             top: `${(overlay.y / height) * 100}%`,
             color: overlay.color ?? PLOT_COLORS.axisLabel,
             fontSize: overlay.fontSize ?? font.axisLabel,
-            transform: `translate(${alignShift}, -50%) rotate(${overlay.rotate ?? 0}deg)`,
+            transform: `translate(${alignShift}, -50%)`,
           } as const;
 
           return (

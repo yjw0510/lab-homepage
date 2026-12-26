@@ -1,0 +1,16 @@
+/* eslint-disable */
+/* Ported from _workspace/2026-12-25-redesign/web/topics/glass/text.en.js by integration/port-topics.mjs. Edit it there. */
+import { i, o, sub, sum, math } from "../math.js";
+import { x, psi, T, t, U, F, F0, meanF, msd, join, red, blue } from "./notation.js";
+const push = `<mrow style="color:var(--probe)">${sub(i("f"), i("i"))}</mrow>`, total = math(`<mrow style="color:var(--probe)">${i("F")}</mrow>`, o("="), sum("i"), push);
+
+export default {
+  hand: { symbol: T, label: "Temperature" },
+  scenes: [
+    { title: `Metallic Glass`, text: `A monodisperse metal, whose atoms all have the same size, crystallizes as the ${join(`temperature ${T}`)} is lowered. The Kob–Andersen mixture models the alloy Ni₈₀P₂₀, in which nickel (Ni) is mixed with smaller phosphorus (P) atoms, and when quenched it solidifies into a metallic glass instead. This is because the hexagonal bond-orientational order ${join(`${psi}`)} of a crystal disappears as the ${join(`fraction ${x}`)} of the smaller atoms increases, leaving the atoms irregularly interlocked. Why a glass is rigid like a solid without long-range order is not yet understood.` },
+    { title: `Active Microrheology`, text: `When a whole material is deformed, dynamics that differ from place to place are averaged out, which makes the origin of rigidity hard to find. Active microrheology instead pulls a single ${red("probe particle")} and measures the ${join(`${red("friction")} ${F}`)} on it. This friction is the sum of the forces ${math(push)} exerted by the individual atoms in contact with the probe, and it therefore reflects the dynamics around it. The time correlation function of the friction decays with ${join(`time ${t}`)} in two steps, like the structural relaxation of the glass, so that a single probe reveals the relaxation of the medium.`, math: total },
+    { title: `The Cage Effect`, text: `Structural relaxation has two steps because ${blue("atoms")} are trapped in cages formed by their neighbors. An atom first vibrates inside its cage and then rearranges by leaving it. As the ${join(`temperature ${T}`)} is lowered, this cage effect becomes stronger, and the ${blue("mean squared displacement")} ${msd} stays constant for a longer time.` },
+    { title: `Inherent Friction`, text: `The rigidity of a glass becomes apparent when the probe ${join(`speed ${U}`)} is lowered toward zero. At high temperatures, the ${join(`${red("friction")} ${F}`)} also vanishes, but below a critical temperature an ${join(`${red("inherent friction")} ${F0}`)} remains however slowly the probe is pulled, and it grows as the ${join(`temperature ${T}`)} falls further. Because a weaker force cannot move the probe, this friction is akin to a yield stress, at which a material that resisted like a solid begins to flow.` },
+    { title: `Dynamic Heterogeneity`, text: `Dynamic heterogeneity, in which ${blue("regions that rearrange rapidly")} coexist with regions that do not move, becomes more pronounced as a glass is cooled. The distribution of the ${join(`${red("friction")} ${F}`)} on the probe also becomes skewed as its ${join(`mean ${meanF}`)} increases, and this growing skewness is interpreted as a result of stronger dynamic heterogeneity. We look to such local dynamics for the origin of rigidity without order.` },
+  ],
+};

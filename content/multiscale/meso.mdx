@@ -1,56 +1,54 @@
 ---
 title: "Mesoscale Modeling"
 titleKo: "메조스케일 모델링"
-shortDescription: "Coarse-graining groups several atoms into one interaction site, so a simulation can follow larger systems and the slow collective motion that shapes a material."
-shortDescriptionKo: "조대화는 여러 원자를 하나의 상호작용 단위로 묶어, 더 큰 계와 재료의 성질을 좌우하는 느린 집단 운동까지 계산한다."
+shortDescription: "Coarse-grained models represent several atoms as one bead. The reduced number of degrees of freedom makes it possible to follow structures that many molecules form over long times."
+shortDescriptionKo: "여러 원자를 하나의 bead로 나타내어 계의 자유도를 줄이고, 많은 분자가 긴 시간에 걸쳐 형성하는 구조를 추적한다."
 icon: "Layers"
 color: "#f59e0b"
 order: 4
 scale: "10 nm - 1 μm"
 contentKo: |
-  ## 원자를 묶어 집단 거동을 본다
+  ## 고분자의 화학 구조와 보편적 거동
 
-  조대화는 이웃한 원자 여러 개를 비드라고 부르는 하나의 상호작용점으로 묶는 방법이다. 계산할 입자 수를 줄이고 빠른 내부 운동을 단순화하면 더 큰 계와 느린 집단 변화를 따라갈 수 있다. 모형은 고분자 사슬의 전체 모양과 연결 관계처럼 선택한 특징을 남긴다. 비드로 묶는 방식이 계산 범위와 해상도, 평균화할 원자 정보를 함께 정한다.
+  조대화 모델에서 고분자의 화학 구조를 얼마나 자세히 나타낼지는 무엇을 알아내려는지에 달려 있다. 특정 고분자의 물성을 구할 때는 전원자 시뮬레이션에 맞추는 bottom-up 조대화로 그 고분자의 구조를 재현한다. 여러 고분자에 공통된 거동은 사슬의 연결성과 배제 부피(excluded volume)만 남긴 generic 모델로 연구한다.
 
-  ## 이 규모에서 나타나는 성질
+  ## 특정 고분자의 모델
 
-  많은 재료의 성질은 분자가 여럿 모여야 생긴다. 고분자 그물은 탄성을 띤다. 블록 공중합체는 반복 구조를 만들고 고분자로 감싼 나노 입자는 결정처럼 배열된다. 이런 변화에는 조대화 모형이 제공하는 넓은 크기와 시간 범위가 필요하다. 계산 결과를 산란 실험의 반복 간격이나 현미경 구조와 직접 비교한다.
+  폴리아크릴아마이드 하이드로겔은 고분자의 함량이 같아도 네트워크의 사슬이 접혀 있으면 더 무르다. 사슬이 펴질 때는 엔트로피 탄성이 커지는 동시에 단위체 사이의 접촉이 줄어들므로, 겔이 얼마나 단단한지는 두 변화를 함께 계산해야 알 수 있다. 그래서 물까지 bead로 나타내는 MARTINI 모델로 네트워크 전체의 변형을 시뮬레이션한다.
 
-  ## 연구실에서 쓰는 방식
+  ## 보편적 거동의 모델
 
-  고분자 사슬을 표면에 붙인 나노 입자에서는 부드러운 고분자 껍질의 모양과 입자가 이루는 결정 구조를 연결한다. 주쇄에 곁사슬이 빽빽한 병솔형 고분자 하나를 입자에 붙이면 방향성이 생겨 정사각형, 육각형, 사슬 모양 배열을 고를 수 있다. 물을 머금은 고분자 그물인 하이드로겔에서는 사슬이 접히거나 펴진 상태와 사슬 사이 접촉이 탄성을 어떻게 바꾸는지 계산한다. 표면에 고정된 고분자 층인 브러시가 그 안의 물체 사이 인력을 바꾸는 과정도 연구한다.
+  블록 공중합체의 microphase separation에서 나타나는 원통 구조는 사슬의 연결성까지 생략한 입자 모델에서도 형성된다. 이 모델에서는 원통이 저마다 다른 방향으로 먼저 형성된 뒤 나란히 정렬된다. 우리가 설계한 질서 변수(order parameter)는 두 과정을 따로 나타내므로, 전이가 형성과 정렬 가운데 어느 단계에 있는지 판별하는 기준이 된다.
 
-  ## 원자 계산과 실험으로 보정한다
-
-  비드 사이의 유효 상호작용은 전원자 궤적이나 실험값에 맞춰 정한다. 목표 구조와 물성을 재현하는지 확인하면 모형의 작동 범위가 정해진다. 새로운 물성을 추가로 검증할 때마다 그 범위도 넓어진다.
+  고분자 브러시 속의 물체 사이에 작용하는 고갈 상호작용(depletion interaction)도 고분자의 종류와 무관하게 나타난다. 접합된 말단이 표면을 따라 움직이는 mobile brush에서는 배제 부피만 지닌 물체들도 사슬의 엔트로피 때문에 모인다. 이 유효 인력은 grafting density가 높을수록 강해진다.
 
   ## 관련 논문
 
-  - Yu et al., *Advanced Science* (2024), 표면에 붙인 고분자 사슬의 두 영역
-  - Kim et al., *Langmuir* (2025), 병솔형 고분자에 의한 나노 입자 조립
-  - Rho et al., *ACS Appl. Mater. Interfaces* (2025), 하이드로겔 탄성
-  - Yu et al., *Chemical Physics Reviews* (2025), 리뷰: 구조화 거대분자의 자기조립
+  - [Enhanced sampling of cylindrical microphase separation via a shell-averaged bond-orientational order parameter](https://doi.org/10.1039/c9sm01603a), *Soft Matter* (2020)
+  - [Two-Regime Conformation of Grafted Polymer on Nanoparticle Determines Symmetry of Nanoparticle Self-Assembly](https://doi.org/10.1002/advs.202406720), *Advanced Science* (2024)
+  - [Controlling 2D Nanoparticle Self-Assembly Mesophases via Symmetry Breaking Driven by Single Bottlebrush Polymer Conjugation](https://doi.org/10.1021/acs.langmuir.5c01468), *Langmuir* (2025)
+  - [Elasticity of swollen and folded polyacrylamide hydrogel using the MARTINI coarse-grained model](https://doi.org/10.1021/acsami.4c18162), *ACS Applied Materials & Interfaces* (2025)
+  - [Self-assembly of architected macromolecules: Bridging a gap between experiments and simulations](https://doi.org/10.1063/5.0236427), *Chemical Physics Reviews* (2025)
 ---
 
-## Collective Behavior from Simpler Units
+## Chemical Structure and Universal Behavior of Polymers
 
-Coarse-graining groups several atoms into one interaction site, often called a bead. By reducing particle count and smoothing fast motion, a coarse-grained simulation can follow larger systems and slower collective changes. The model preserves chosen features such as a polymer chain's shape and connectivity. The mapping sets the computational reach, resolution, and atomic details that are averaged out.
+How much chemical detail a coarse-grained model keeps depends on the question. To calculate the properties of a specific polymer, we reproduce its structure with bottom-up coarse-graining, which is fitted to all-atom simulations. Behavior common to many polymers is studied with generic models that keep only chain connectivity and excluded volume.
 
-## Questions at This Scale
+## Models of Specific Polymers
 
-Many material properties emerge from assemblies of molecules. Polymer networks become elastic, block copolymers form repeating structures, and coated nanoparticles organize into crystals. These patterns require the wider size and time scales available to coarse-grained models. Their predictions compare directly with repeat distances from scattering and structures seen in microscopy.
+Even at the same polymer content, a polyacrylamide hydrogel is softer when the chains of its network are folded. As the chains unfold, their entropic elasticity increases while contacts between monomers decrease, so the stiffness of the gel can be found only by calculating both changes together. We therefore simulate the deformation of the whole network with the MARTINI model, which also represents water as beads.
 
-## How We Use It
+## Models of Universal Behavior
 
-For polymer-grafted nanoparticles, we connect the shape of the soft polymer coating to the ordered particle arrangement that forms. A single bottlebrush polymer, a backbone crowded with side chains, can give a particle direction and select square, hexagonal, or chain-like order. For hydrogels, water-rich polymer networks, we relate strand shape and contacts to elasticity. We also study how polymer brushes, layers of chains fixed to a surface, change the attraction between embedded objects.
+The cylindrical structures formed by the microphase separation of block copolymers also appear in particle models that omit even chain connectivity. In these models, the cylinders first form with random orientations and then align. Because the order parameters we designed describe the two processes separately, they show whether the transition is at the stage of formation or of alignment.
 
-## How the Model Is Checked
-
-We fit effective bead interactions to atomistic trajectories or experimental measurements, then test the target structures and responses. The calibration targets define the model's working range. Tests of additional observables expand that range.
+The depletion interaction between objects in a polymer brush also appears regardless of the type of polymer. When objects with only excluded volume are placed in a mobile brush, whose grafted chain ends move along the surface, chain entropy brings them together even without direct attraction. This effective attraction becomes stronger as the grafting density increases.
 
 ## Related Publications
 
-- Yu et al., *Advanced Science* (2024), Two-regime conformation of grafted polymers
-- Kim et al., *Langmuir* (2025), Bottlebrush-driven nanoparticle assembly
-- Rho et al., *ACS Appl. Mater. Interfaces* (2025), Hydrogel elasticity
-- Yu et al., *Chemical Physics Reviews* (2025), Review: self-assembly of architected macromolecules
+- [Enhanced sampling of cylindrical microphase separation via a shell-averaged bond-orientational order parameter](https://doi.org/10.1039/c9sm01603a), *Soft Matter* (2020)
+- [Two-Regime Conformation of Grafted Polymer on Nanoparticle Determines Symmetry of Nanoparticle Self-Assembly](https://doi.org/10.1002/advs.202406720), *Advanced Science* (2024)
+- [Controlling 2D Nanoparticle Self-Assembly Mesophases via Symmetry Breaking Driven by Single Bottlebrush Polymer Conjugation](https://doi.org/10.1021/acs.langmuir.5c01468), *Langmuir* (2025)
+- [Elasticity of swollen and folded polyacrylamide hydrogel using the MARTINI coarse-grained model](https://doi.org/10.1021/acsami.4c18162), *ACS Applied Materials & Interfaces* (2025)
+- [Self-assembly of architected macromolecules: Bridging a gap between experiments and simulations](https://doi.org/10.1063/5.0236427), *Chemical Physics Reviews* (2025)

@@ -1,23 +1,17 @@
 import type { MetadataRoute } from "next";
 import { getAllMultiscaleAreas } from "@/lib/multiscale";
 import { getAllPublications } from "@/lib/publications";
+import { navigation } from "../../data/navigation";
+import { siteConfig } from "../../data/site-config";
+import { locales } from "./[lang]/dictionaries";
 
 export const dynamic = "force-static";
 
-const BASE_URL = "https://yu-mmcc.org";
-const locales = ["en", "ko"];
-
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticRoutes = [
-    "",
-    "/multiscale",
-    "/research-topics",
-    "/publications",
-    "/people",
-    "/news",
-    "/funding",
-    "/contact",
-  ];
+  // The multiscale tab shows the first method, which is listed under its own address.
+  const staticRoutes = navigation
+    .filter(({ href }) => href !== "/multiscale")
+    .map(({ href }) => (href === "/" ? "" : href));
 
   const multiscaleSlugs = getAllMultiscaleAreas().map(
     (area) => `/multiscale/${area.slug}`
@@ -32,13 +26,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // learn that /en/x and /ko/x are one page.
   return locales.flatMap((lang) =>
     allRoutes.map((route) => ({
-      url: `${BASE_URL}/${lang}${route}`,
+      url: `${siteConfig.url}/${lang}${route}`,
       lastModified: new Date(),
       alternates: {
         languages: {
-          ...Object.fromEntries(locales.map((l) => [l, `${BASE_URL}/${l}${route}`])),
+          ...Object.fromEntries(locales.map((l) => [l, `${siteConfig.url}/${l}${route}`])),
           // "/" redirects to English, so English is the fallback for other languages.
-          "x-default": `${BASE_URL}/en${route}`,
+          "x-default": `${siteConfig.url}/en${route}`,
         },
       },
     }))

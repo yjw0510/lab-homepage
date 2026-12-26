@@ -15,11 +15,18 @@ scientific marks retain their domain colors.
 
 - Genre: editorial (hallmark), brand register (impeccable)
 - Dials: `DESIGN_VARIANCE: 6` · `MOTION_INTENSITY: 4` · `VISUAL_DENSITY: 5`
-- Audience: prospective grad/undergrad students (recruitment), peer researchers,
-  funding reviewers. Bilingual ko/en; Korean is the primary voice.
+- Audience: prospective graduate and undergraduate students new to computational chemistry,
+  and general readers who want to know the lab. Copy is written for them and must also hold
+  up when a specialist reads it. Bilingual ko/en; Korean is the primary voice.
 - The one memorable thing: the site reads as a **continuous zoom across length
   scales**. Hairline "scale rulers" with real tick marks and mono scale
   annotations (Å → nm → µm) structure the home page and the footer colophon.
+- **Complication, not minimalism.** The word is a watchmaker's: a complication is anything a
+  dial shows besides the time. Log axes, span bars, step scales, connector curves, year columns
+  and legends are this site's complications, and the owner wants many of them in modern harmony,
+  not a cleared page. Order therefore never comes from removing an element. It comes from
+  putting the elements on shared coordinates (§3, §3d) and one ladder of line weights (§3c).
+  An added element has to carry information; ornament stays banned.
 
 ## 1. Color — palette-exact hex, three accent roles
 
@@ -50,8 +57,8 @@ across modes; color appears through fixed roles, several of them broad-area:
   broad tint) in globals.css; light values derive from L21, dark from the
   Flexoki 400 inks (`#4385BE` `#D14D41` `#D0A215`) and base-300. Washes are
   broad-area by design (whole panel headers, plot boxes) — the old ≤3% cap
-  applies only to signal-red marks. Colored text on a wash: headings and
-  labels ≥14px; body text on washes stays `--foreground`.
+  applies only to signal-red marks. Which ink a coloured label takes is set by
+  the ground it sits on (table below); body text on washes stays `--foreground`.
 - Remaining Flexoki accents (orange `#DA702C`, green `#879A39`, cyan
   `#3AA99F`, purple `#8B7EC8`, magenta `#CE5D97`) stay reserved for the
   scientific layer.
@@ -112,19 +119,20 @@ Level triads (`--lv-{dft,mlff,aa,meso}` + `-line` + `-wash`, globals.css):
 /* text-grade  */ --lv-dft-text:  #1E4C9A light / #66A0C8 dark  /* Flexoki blue-300 */
 ```
 
-Two level inks do not survive as text on their own wash in dark mode, so each has a
-text-grade sibling. Measured against the level's `-wash` composited over
-`--surface-raised`: DFT mark `#4385BE` gives **3.71:1**, under AA; Flexoki blue-300
-`#66A0C8` gives **5.16:1**. MLFF mark `#D14D41` gives **3.48:1**; `#E8705F` gives
-**4.96:1**. 황 (5.93:1) and 묵 (7.26:1) need no split. The mark values stay
-palette-exact for fills, rules and ticks.
+**Mark ink and text ink.** Two level inks are too dark to read as text in dark mode, so DFT and
+MLFF each have a lighter text-grade sibling. The ground decides which one a label takes, at any
+size. Contrast is light / dark; the wash row is measured with the wash composited over
+`--surface-raised`.
 
-The MLFF mark ink is the one level colour that does not survive as small type:
-`#D14D41` on `#100F0F` measures 4.42:1, under the AA floor. `--lv-mlff-text`
-carries a lightened red (`#E8705F`, 6.3:1) for level ink at 11–13px; the mark
-value stays palette-exact for fills, rules and ticks. Light mode needs no split
-(`#C3272B` is 5.28:1). This is the same mark-versus-text split the 황 ink
-already uses.
+| ground | DFT | MLFF | 전원자 | 메조 |
+|---|---|---|---|---|
+| text on `--background` | `--lv-dft` 7.54 / 4.86 | `--lv-mlff-text` 5.28 / 6.30 | `--lv-aa` 5.50 / 8.08 | `--lv-meso` 15.96 / 9.31 |
+| text on `--surface-raised` or on a wash | `--lv-dft-text` 7.06 / 5.16 | `--lv-mlff-text` 5.03 / 4.99 | `--lv-aa` 5.52 / 5.92 | `--lv-meso` 15.37 / 7.23 |
+| fills, rules, bars, ticks | `--lv-dft` | `--lv-mlff` | `--lv-aa` | `--lv-meso` |
+
+The mark values stay palette-exact and answer to the 3:1 floor for graphics; the lowest, dark
+MLFF on its own wash, is 3.50. A wash over `--surface-sunken` takes light MLFF text to 4.47, so
+a wash that carries MLFF text sits on `--background` or `--surface-raised`.
 
 Rules: no pure #000/#fff anywhere — Flexoki black `#100F0F` and paper
 `#FFFCF0` are the extremes, and paper is reserved (body text is tx `#CECDC3`
@@ -157,15 +165,17 @@ Latin-only face was retired because it carried no Hangul, so every Korean metada
 string silently broke into two typefaces inside one line.
 
 **The master rule: weight encodes emphasis, size encodes scale, and the two are set
-independently.** A role keeps its weight at 15px and at 49px. **Adjacent levels never
-sit closer than 100 apart** — the retired system ran 830 / 650 / 600 / 430, so
+independently.** A role keeps its weight at 15px and at 49px. **Adjacent levels of emphasis
+never sit closer than 100 apart** — the retired system ran 830 / 650 / 600 / 430, so
 `heading` and `strong` differed by 50 and were indistinguishable, which is how a site
-ends up using six weights that read as two.
+ends up using six weights that read as two. Body (430, 400 in dark) and the metadata register
+(500) are the one pair closer than that. They are not two levels of emphasis: size, tabular
+figures and open tracking tell them apart, and the 500 is there to hold up 11–13px type.
 
 | role | weight | what carries it |
 |---|---|---|
 | `type-display` | **900** Black | the page's own name; **one per page** |
-| `type-title` | **800** ExtraBold | section openings (`h2`), 26–49px |
+| `type-title` | **800** ExtraBold | section openings (`h2`), 28px; 37–49px on the multiscale overview, whose page has no visible `h1` |
 | `type-heading` | **700** Bold | block titles (`h3`), 15–24px |
 | `type-lead` | **600** SemiBold | the one sentence a block turns on; inline `strong` |
 | body | **430** | prose, `leading 1.7` (Korean needs air); dark mode 400 |
@@ -188,11 +198,12 @@ system monospace and is reserved for actual code and raw numeric dumps.
 - **Mathematical notation**: KaTeX's LaTeX/Computer-Modern-derived family is
   the sole mathematical register. Block equations render at 21px in display
   style; inline equations stay at 1em–1.05em on the prose baseline. Never type
-  equations with Pretendard, Geist Mono, Unicode lookalikes, or ad-hoc SVG
-  text. This is a domain-specific exception to the two-family text system.
+  equations with Pretendard, a system monospace, Unicode lookalikes, or ad-hoc
+  SVG text. This is a domain-specific exception to the one-family text system.
 - Scale (≈1.33 ratio): 12.5 / 14 / 16 (base) / 18 / 21 / 28 / 37 / 49 / 65px;
   display clamp ceiling 5.5rem. Body measure ≤ 34rem ko / 65ch en.
-- Hero headline ≤ 2 lines; subtext ≤ 20 words / ≤ 2 lines Korean.
+- Hero headline ≤ 2 lines; Korean subtext ≤ 2 lines. `scripts/validate-writing.mjs` holds the
+  copy lengths (`WRITING_POLICY.md` §10.6).
 
 ## 3. Spacing, shape, layout
 
@@ -206,11 +217,21 @@ system monospace and is reserved for actual code and raw numeric dumps.
 - **Shape lock: sharp.** `border-radius: 0` on every redesigned element
   (buttons, inputs, panels, images containers). The print/instrument register
   has no pills. Exception: none. (Engine overlay chrome is restyled to match.)
-- Layout language: asymmetric **margin-column grid** — a 12-col grid where
-  left cols 1–3 carry mono metadata (dates, years, scale ticks, section
-  labels) and cols 4–12 carry content. Hairline `border-t` rules open sections;
-  double rules (`border-t border-b` 1px pair, 3px apart) mark the page masthead
-  and footer only.
+- Layout language: asymmetric **margin-column grid** (`.ledger-grid`). The content width `W` is
+  cut into twelve equal columns with **no gap**, so boundary `k` sits at exactly `X_k = kW/12`.
+  Reading space is not a gutter between columns but 24px of padding inside the first cell (32px
+  where a connector curve crosses it). That is what makes the grid and the scale rulers one
+  coordinate system: boundaries 3, 6 and 9 are the 25, 50 and 75% ticks. At `W = 1088` they are
+  272, 544 and 816px.
+  - Columns 1–3 carry the metadata: date, year, status, period, scale. The entry starts at
+    column 4. This holds for every list on every page, so a date on one page and a year on
+    another end at the same line.
+  - Two layouts divide differently because their content does: the paper list beside the topic
+    sidebar (sidebar 1–3, year 4, title 5–12) and contact (5 + 7).
+  - Below 768px the grid is one column, not twelve columns that every child spans: eleven gaps
+    are still there when the columns are not.
+- A strong hairline (`border-t border-border-strong`) opens a section. The double rule closes the
+  page title block and opens the footer, nowhere else.
 - Cards are retired site-wide. Grouping = whitespace + hairlines + margin
   column. No side-stripe borders, no icon+heading+text tile grids, no pills
   as tags (tags render as mono text with `[brackets]` or plain).
@@ -279,10 +300,11 @@ disagree, the script is right and this text is stale.
   or a length inside `min()`. A fixed `rem` track doubles under text resize and clipped
   a paragraph by 35px at 200%.
 
-Content is a layout instrument here, not a fixed input. Where a block will not fit its
-budget, shortening the copy is a legitimate and preferred fix, and
-`src/components/multiscale/consistency.test.ts` keeps the eight steps inside one shape
-so that shortening one does not make it an outlier.
+Where a block will not fit its budget, first cut sentences that tell the reader nothing new
+(`WRITING_POLICY.md`, chapter 3). Never compress a sentence or drop a reason to save space.
+If the block still does not fit, change the layout.
+`src/components/multiscale/consistency.test.ts` keeps the eight steps inside one shape so
+that shortening one does not make it an outlier.
 
 ## 3b. Drawn surfaces — what a check on the DOM cannot see
 
@@ -370,6 +392,69 @@ to element geometry, so each rule below names the measurement that does see it.
   whichever cluster is denser and leaves the frame lopsided. And whatever sets the radius
   sets the near plane and the fog, so a frame tightened without it clips the context out.
 
+## 3c. Line weight — one √2 ladder
+
+Every line on the site takes one of six widths, each √2 times the last, the way ISO 128 steps
+its pens. The unit is the CSS px the reader sees, not the number in the source.
+
+| token | px | carries |
+|---|---:|---|
+| `--line-hair` | 0.7 | grid lines and minor ticks inside a plot |
+| `--line-thin` | 1 | borders, rules, ticks, axes, leader lines |
+| `--line-medium` | 1.4 | connector curves, arrows that carry a flow |
+| `--line-strong` | 2 | data lines, span bars, the selected state, focus |
+| `--line-heavy` | 2.8 | the one thing a schematic is about |
+| `--line-bold` | 4 | thick data bars |
+
+CSS reads the variables in `globals.css`; SVG reads `LINE` in `src/lib/lineWeight.ts`. A test
+holds the two equal. "Hairline" elsewhere in this file means a 1px `thin` rule, not `--line-hair`.
+
+- **Horizontal and vertical HTML lines are 1px or 2px.** The other steps blur or round unevenly
+  at a device pixel ratio of 1. They belong to SVG.
+- **Rank comes from width and colour together.** Two neighbouring roles differ clearly in one of
+  them. Ordinary and strong rules are both 1px and differ in colour (`--border`,
+  `--border-strong`); 2px is left for data, selection and focus.
+- **A `viewBox` rescales strokes exactly as it rescales type (R11).** A still line takes
+  `vectorEffect="non-scaling-stroke"` and a `LINE` value. A line that animates `pathLength`,
+  moves its dashes or carries a marker cannot, so it converts:
+  `strokeWidth={lineUnits(LINE.medium, viewBoxWidth, renderedWidth)}`.
+- **A width that belongs to the drawn object is a dimension, not a line.** Bond sticks and atom
+  outlines scale with their molecule and stay off the ladder. Within one drawing the ratio of
+  bond width to atom radius is a single value.
+- **Caps.** Data lines and curves are round; axes, ticks and borders are butt. Both ends of a
+  line match.
+- Lucide icons keep `strokeWidth 1.75`, which renders at 1.02px in a 14px glyph and 1.46px in a
+  20px one: beside a 1px underline and a 1.4px curve respectively.
+
+## 3d. Interlock — where lines and parts meet
+
+Tolerances, in CSS px: 0.5 for column starts and tick positions, 1 for connector ends and
+first-line baselines.
+
+- **Joins close.** A tick ends on the top face of its baseline. A connector ends on the outer
+  face of the border it reaches, and an arrow's tip lies on the edge of its target. No gap and
+  no overshoot.
+- **One boundary is drawn once.** Two boxes or two rows never both draw the line between them. In
+  a ledger the row owns its top rule and the list owns the last one.
+- **The length of a rule says what changed.** The rule that opens a group (a year, a status)
+  spans all twelve columns; a rule between entries of one group starts at column 4.
+- **Double rule: 1px, 3px of empty space, 1px.** 5px in all. The 3px is the clear space, not the
+  distance between centres (`DoubleRule`).
+- **First line, not block.** The red square of a heading is centred on the first line with
+  `calc((1lh - size) / 2)`, so it stays put when the title wraps (`.heading-anchor`). A date and
+  the title beside it share the baseline of their first line (`items-baseline`), whatever their
+  sizes.
+- **Shared centres are computed.** The centre of a circle and its ring, the axis of an arrow and
+  the middle of the box it enters come from one coordinate. A correction that is really needed is
+  derived from named constants, never typed in as a number that looked right.
+- **Clearance.** Arrowheads, atoms, labels and equations stay at least 8px inside the border of
+  their own panel, and labels, equations and leader lines never cross each other (R16, R19).
+- **Curves.** Consecutive segments share a tangent. Control points sit at a fixed fraction of the
+  distance between the two ends.
+- **Several instruments, one axis.** Things that describe the same quantity hang from one axis:
+  on the home page the span bars, the log ticks and the start of the method rows below them. A
+  small copy of a large scale keeps its grammar, so a row can repeat its own span in miniature.
+
 ## 4. Components
 
 - **Nav (masthead)**: hairline bottom rule; wordmark left = `Yu Lab` at `type-heading` 700
@@ -379,8 +464,8 @@ to element geometry, so each rule below names the measurement that does see it.
   64px. Mobile: full-width sheet below masthead, hairline-separated rows.
 - **Footer (colophon)**: double rule top; one dense band: wordmark + lab full
   name, mono address/email block, inline link row; beneath it the **scale
-  ruler**: a full-width hairline with tick marks and mono labels
-  `Å · nm · µm` linking DFT → MLFF → all-atom → meso pages; mono copyright line.
+  ruler** (`.scale-ruler`, §7): four equal intervals, each opened by the mono label
+  that links to its method page, DFT → MLFF → all-atom → meso; mono copyright line.
 - **Buttons**: primary = signal-red fill (`bg-primary-fill text-primary-foreground`,
   light `#C3272B`+`#F5F5F5`, dark `#C03E35`+`#FFFCF0`), sharp, `px-6 py-3`, weight
   600, label ≤ 3 words; hover = translateY(-1px) + `bg-primary-fill/90`; active =
@@ -389,15 +474,18 @@ to element geometry, so each rule below names the measurement that does see it.
   offset, instant.
 - **Links**: `text-accent-ink`, underline 1px, `underline-offset-[3px]`;
   hover → `text-primary`. External links keep ↗ icon (lucide, 14px).
-- **Ledger row** (publications, news, funding, topic index): `border-t
-  border-border` on each row group; left margin column mono metadata; row
-  hover = `bg-muted/50`; no boxes.
-- **Section heading**: display-650 28–37px, left-aligned. Every top-level
-  section heading carries the 10px signal-red square anchor (the ruler-origin
-  mark); in the three sanctioned scale-ruler locations the ruler itself is the
-  section's mark and sits below the anchored heading. Subsection headings
-  inside a document (CV blocks, drawer internals) stay plain. Never an anchor
-  AND a mono label on the same heading; label budget below.
+- **Page frame**: `PageContainer` (width, gutter, vertical rhythm) and `PageHeader` (37 / 49px
+  `type-display`, subtitle, double rule, and the space under it).
+- **Ledger** (publications, news, funding, topic index): `LedgerRow` for a row with its own
+  label, `LedgerGroup` for entries that share one. Metadata register in columns 1–3, 20px above
+  and below each entry, `bg-muted/50` on hover and on keyboard focus; no boxes. They hold the
+  grid and the rules only. What an entry contains stays in its own component, because a paper and
+  a news item set different things.
+- **Section heading** (`SectionHeading`): strong hairline, 24px, then `type-title` 800 at 28px,
+  left-aligned. Every top-level section heading carries the 10px signal-red square anchor (the
+  ruler-origin mark) on its first line; where a section also has a scale ruler (§7), the ruler
+  sits below the anchored heading. Subsection headings inside a document (CV blocks, drawer
+  internals) stay plain. Never a mono label on a heading (§7).
 - **Empty states**: mono label + one body line inside a hairline-ruled block
   (no dashed boxes). Loading: skeleton bars matching final layout. Error:
   plain body + accent-ink retry link.
@@ -470,16 +558,28 @@ scrim with no shadow, on `--surface-raised` in dark mode.
 
 ## 7. Signature system — the scale ruler
 
-The lab's identity is multiscale. The ruler motif encodes it with real data:
-a hairline with tick marks and mono labels of real length scales. Used in
-exactly three places: (a) home research-scale index (section spine),
-drawn as a four-decade log axis, 0.1 nm to 1 µm (`.scale-ruler-log`), with one
-span per method, (b) footer colophon, (c) multiscale overview header. It is the site's single
-"named brand system"; no other decorative rules/crosshairs allowed.
+The lab's identity is multiscale. The ruler motif encodes it: a hairline baseline with ticks
+standing on it and mono labels of real length scales. It is the site's single "named brand
+system" and appears in three places:
 
-**Mono-label budget** (eyebrow discipline): ≤ 1 uppercase/mono section label
-per 3 sections per page. The ruler labels in (a)–(c) are the budget spenders;
-plain headings elsewhere.
+- (a) the home research-scale index (section spine), drawn as a four-decade log axis from 0.1 nm
+  to 1 µm (`.scale-ruler .scale-ruler-log`) with one span per method;
+- (b) the footer colophon, four equal intervals of ten cells with a long tick every fifth cell
+  (`.scale-ruler`), one interval per method page;
+- (c) the multiscale overview header.
+
+**Geometry.** Long ticks are 10px, short ticks 5px, all 1px wide, and they end on the top face of
+a 1px baseline, 11px in all. The red origin tick is 2px wide and shares the same top and bottom
+lines. Positions are fractions of the width, never a fixed pitch, so they land on the column
+boundaries of §3 at every viewport. A tick's left edge is its coordinate.
+
+**Ticks elsewhere.** A tick is allowed wherever it stands for a value the reader can name: a step
+number, an SCF iteration, a length scale, the axis of a plot. It then follows the same geometry
+and the weights of §3c. What stays banned is a tick, rule or crosshair with no value behind it.
+
+**No eyebrow labels.** No small uppercase or mono label sits above a heading
+(`WRITING_POLICY.md` §8.6). The ruler labels in (a)–(c) and the readings on a value axis name
+positions on a scale, so they stay.
 
 ## 8. Per-page macrostructure families
 
@@ -499,8 +599,16 @@ plain headings elsewhere.
 - **People / Contact**: document register — CV sections with hairline rules
   (people page largely keeps its structure, restyled); contact recruitment
   block reads as a short letter with a hairline frame.
-- **Research topics**: margin-column index rows mapped to the drawer (bento
-  grid retired; rainbow accents retired).
+- **Research topics**: one sentence across the top, each of its four verbs over
+  the picture strips of two topics, edge to edge. From 1024px all eight stand on
+  one screen and widen in turn; below, they lie flat, about 200px tall so that
+  the subject and one line of text are readable, and one swipe reaches the last.
+  A pressed strip grows into the topic: a few moving scenes over the whole window
+  (`src/components/topics/stage`, ported from the workspace), each with a title,
+  two sentences and at most one equation. Graphs carry only variables, formulas
+  or English as labels, in both languages; the sentence defines the variable. The
+  text and the papers follow below, and the eight topics stay at the edge as book
+  spines. No bento grid, no cards.
 - **Multiscale**: instrument register preserved structurally; chrome, panels,
   plots, and viewer backgrounds derive from the site tokens (sharp corners,
   mono readouts). Scientific representation colors remain mode-stable.
@@ -510,7 +618,7 @@ plain headings elsewhere.
 - The token palette (signal red, link blue, highlight yellow; zero other
   chrome hues).
 - The Pretendard weight ladder + the metadata register (§2).
-- Sharp shape lock, hairline rule language, margin-column grid.
+- Sharp shape lock, the line ladder (§3c), the twelve-column coordinates (§3) and the joins (§3d).
 - CTA voice (one contact-intent label: `연구실 참여` / `Join the lab`).
 - Nav masthead + footer colophon.
 
@@ -574,9 +682,11 @@ per-atom): `#3e80f2` `#3f80f1` `#427fee` `#497ce7` `#4b7ce5` `#5678da`
 
 ## Anti-slop enforcement (binding)
 
-Zero em/en-dashes in visible copy (Korean gains 없음: use `,`/`·`/period —
-middle dot ≤ 1 per line). No gradient text, no glassmorphism, no side-stripes,
+Zero em/en-dashes in visible copy. Copy and labels carry no middle dot either: write the
+relation as a word (`와/과`, `and`) or split the label (`WRITING_POLICY.md` §8.10). A component
+may print `·` on its own between metadata fields, as in the journal, volume and year of a
+paper. No gradient text, no glassmorphism, no side-stripes,
 no icon-tile grids, no scroll cues, no decorative dots, no section-number
-eyebrows, no version labels, no fake metrics. Copy is preserved from the
-existing dictionaries; visible-string changes only where layout demands
-shorter labels (flag them).
+eyebrows, no version labels, no fake metrics. Copy follows
+`WRITING_POLICY.md`. A layout change does not rewrite copy; when a string does not fit, flag
+it. The home hero copy is settled and stays as it is.

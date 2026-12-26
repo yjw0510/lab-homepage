@@ -26,6 +26,9 @@ const JOURNAL_NAME_COLS = [
   "Journal",
 ];
 
+// Used when no header matches a name above, so "JCR Journal Name" is still found.
+const JOURNAL_NAME_PATTERN = /journal.*name|name.*journal/i;
+
 const IF_COLS = [
   "Journal Impact Factor",
   "JIF",
@@ -36,21 +39,17 @@ const IF_COLS = [
   "IF",
 ];
 
-function findColumn(headers, candidates) {
+// The year in the header changes with every edition: "2025 JIF".
+const IF_PATTERN = /^\s*\d{4}\s+(jif|journal impact factor)\s*$|impact.*factor/i;
+
+function findColumn(headers, candidates, pattern) {
   for (const candidate of candidates) {
     const found = headers.find(
       (h) => h && h.toLowerCase().trim() === candidate.toLowerCase().trim()
     );
     if (found) return found;
   }
-  // Fuzzy match: check if any header contains key terms
-  for (const header of headers) {
-    if (!header) continue;
-    const lower = header.toLowerCase();
-    if (lower.includes("journal") && lower.includes("name")) return header;
-    if (lower.includes("impact") && lower.includes("factor")) return header;
-  }
-  return null;
+  return headers.find((h) => h && pattern.test(h)) ?? null;
 }
 
 function normalizeJournalName(name) {
@@ -79,12 +78,12 @@ function parseJCR(filePath) {
     if (rows.length === 0) continue;
 
     const headers = Object.keys(rows[0]);
-    const journalCol = findColumn(headers, JOURNAL_NAME_COLS);
-    const ifCol = findColumn(headers, IF_COLS);
+    const journalCol = findColumn(headers, JOURNAL_NAME_COLS, JOURNAL_NAME_PATTERN);
+    const ifCol = findColumn(headers, IF_COLS, IF_PATTERN);
 
-    if (!journalCol || !ifCol) {
+    if (!journalCol || !ifCol || journalCol === ifCol) {
       console.warn(
-        `Sheet "${sheetName}": Could not find journal/IF columns. Headers: ${headers.join(", ")}`
+        `Sheet "${sheetName}": Could not find separate journal and IF columns. Headers: ${headers.join(", ")}`
       );
       continue;
     }
@@ -113,6 +112,8 @@ function parseJCR(filePath) {
     }
 
     console.log(`Parsed ${count} journals from sheet "${sheetName}"`);
+    // An empty result would replace the existing JSON with {}.
+    if (count === 0) continue;
     return result;
   }
 

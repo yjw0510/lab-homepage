@@ -6,21 +6,14 @@ export type AllAtomForceFieldTerm = "Ubond" | "Uangle" | "Udihedral" | "UvdW" | 
 export type AllAtomCueFamily = "bonded" | "nonbonded";
 export type AllAtomSceneKey = "A6_observables" | "A3_forcefield";
 
-
 export interface AllAtomCameraState {
   zoomIndex: number;
   viewRevision: number;
 }
 
-
-// Step order, and it has to match the sceneKey the same step declares in levelData.ts. The two
-// lists disagreed: step 0 is "Fixing the Chemistry to Buy Steps", a force-field subject, and it
-// was resolving to A6_observables, so the mobile mechanism band rendered the observables copy
-// and readout tabs under force-field prose while step 1 got the force-field term tabs under
-// observable prose. The Mol* scene keys off `step` directly and was always right, which is why
-// only the surrounding copy was wrong.
+// Step order. It has to match the sceneKey each step declares in levelData.ts, because the Mol*
+// scene is chosen by `step` and the copy around it by this key.
 export const ALLATOM_SCENE_KEYS: AllAtomSceneKey[] = ["A3_forcefield", "A6_observables"];
-
 
 export function getAllAtomSceneKey(step: number): AllAtomSceneKey {
   const sceneKey = CHOREOGRAPHY.allatom.steps[step]?.sceneKey;

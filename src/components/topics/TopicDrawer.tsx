@@ -1,160 +1,99 @@
 "use client";
 
-import { useEffect, useRef, useCallback } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import type { ResearchTopic } from "@/types/topic";
-import type { Publication } from "@/types/publication";
-import { TopicDrawerContent } from "./TopicDrawerContent";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import type { PublicationSummary } from "@/types/publication";
+import type { ResearchTopic, TopicPapers } from "@/types/topic";
+import { keptPanelScroll } from "./openTopic";
+import { TopicDrawerContent } from "./TopicDrawerContent";
 
-interface Props {
-  topicId: string | null;
+interface PanelProps {
+  topic: ResearchTopic;
   topics: ResearchTopic[];
-  publications: Publication[];
+  publications: PublicationSummary[];
+  topicPapers: TopicPapers;
   lang: string;
+  /** The strip that was pressed. The panel grows out of it. */
+  from: DOMRect | null;
   onClose: () => void;
   onTopicSwitch: (id: string) => void;
 }
 
+/** The panel of a topic, over the whole window. A panel that is open when the page comes back does not
+ *  grow again. */
 export function TopicDrawer({
   topicId,
   topics,
-  publications,
-  lang,
-  onClose,
-  onTopicSwitch,
-}: Props) {
-  const isDesktop = useMediaQuery("(min-width: 768px)");
-  const reducedMotion = useReducedMotion();
-  const triggerRef = useRef<Element | null>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-
-  const topic = topicId ? topics.find((t) => t.id === topicId) ?? null : null;
-  const isOpen = topic !== null;
-
-  // Save trigger element for focus restoration
-  useEffect(() => {
-    if (isOpen) {
-      triggerRef.current = document.activeElement;
-    }
-  }, [isOpen]);
-
-  // Body scroll lock + Escape key
-  useEffect(() => {
-    if (!isOpen) return;
-
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [isOpen, onClose]);
-
-  // Focus trapping
-  useEffect(() => {
-    if (!isOpen || !panelRef.current) return;
-
-    const panel = panelRef.current;
-    const focusables = panel.querySelectorAll<HTMLElement>(
-      'a[href], button, input, textarea, select, [tabindex]:not([tabindex="-1"])',
-    );
-    if (focusables.length > 0) focusables[0].focus();
-
-    const onTab = (e: KeyboardEvent) => {
-      if (e.key !== "Tab") return;
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last?.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first?.focus();
-      }
-    };
-    panel.addEventListener("keydown", onTab);
-
-    return () => {
-      panel.removeEventListener("keydown", onTab);
-      if (triggerRef.current instanceof HTMLElement) {
-        triggerRef.current.focus();
-      }
-    };
-  }, [isOpen, topicId]);
-
-  const dur = reducedMotion ? 0 : undefined;
-
-  const panelVariants = isDesktop
-    ? {
-        initial: { x: "100%" },
-        animate: { x: 0 },
-        exit: { x: "100%" },
-      }
-    : {
-        initial: { y: "100%" },
-        animate: { y: 0 },
-        exit: { y: "100%" },
-      };
-
-  const handleTopicSwitch = useCallback(
-    (id: string) => {
-      onTopicSwitch(id);
-    },
-    [onTopicSwitch],
+  ...rest
+}: Omit<PanelProps, "topic"> & { topicId: string | null }) {
+  const topic = topics.find((t) => t.id === topicId);
+  return (
+    <AnimatePresence initial={false}>
+      {topic && <ModalPanel topic={topic} topics={topics} {...rest} />}
+    </AnimatePresence>
   );
+}
+
+/** A modal `<dialog>`: the browser puts it above the masthead, keeps the focus inside and hands it
+ *  back to the topic that opened the panel. It is mounted from opening to the end of the closing
+ *  motion, whichever topics it shows in between. */
+function ModalPanel({ topic, topics, publications, topicPapers, lang, from, onClose, onTopicSwitch }: PanelProps) {
+  const reducedMotion = useReducedMotion();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current!;
+    const page = document.documentElement;
+    dialog.showModal();
+    dialog.querySelector("[data-panel-scroll]")!.scrollTop = keptPanelScroll();
+    // On the root, because its own overflow-x keeps the body's overflow from reaching the
+    // viewport. The padding takes the place of the scrollbar, so the page does not shift.
+    page.style.paddingRight = `${window.innerWidth - page.clientWidth}px`;
+    page.style.overflow = "hidden";
+    return () => {
+      page.style.overflow = "";
+      page.style.paddingRight = "";
+      dialog.close();
+    };
+  }, []);
+
+  const strip = from
+    ? `inset(${from.top}px ${window.innerWidth - from.right}px ${window.innerHeight - from.bottom}px ${from.left}px)`
+    : "inset(0px 0px 0px 0px)";
 
   return (
-    <AnimatePresence>
-      {isOpen && topic && (
-        <>
-          {/* Overlay */}
-          <motion.div
-            key="overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: dur ?? 0.25 }}
-            className="fixed inset-0 z-40 bg-[rgba(16,15,15,0.45)]"
-            onClick={onClose}
-            aria-hidden
-          />
-
-          {/* Panel */}
-          <motion.div
-            key="panel"
-            ref={panelRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label={lang === "ko" && topic.titleKo ? topic.titleKo : topic.title}
-            {...panelVariants}
-            transition={
-              dur !== undefined
-                ? { duration: 0 }
-                : { duration: 0.32, ease: [0.16, 1, 0.3, 1] }
-            }
-            className={
-              isDesktop
-                ? "fixed top-0 right-0 z-50 h-full w-[55vw] max-w-3xl border-l border-border-strong bg-background shadow-[0_8px_32px_rgba(16,15,15,0.24)] overflow-y-auto"
-                : "fixed bottom-0 left-0 right-0 z-50 h-[85vh] border-t border-border-strong bg-background shadow-[0_8px_32px_rgba(16,15,15,0.24)] overflow-y-auto"
-            }
-          >
-            <TopicDrawerContent
-              topic={topic}
-              topics={topics}
-              publications={publications}
-              lang={lang}
-              onClose={onClose}
-              onTopicSwitch={handleTopicSwitch}
-            />
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+    <dialog
+      ref={dialogRef}
+      aria-label={lang === "ko" ? topic.titleKo : topic.title}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      // The browser may close the dialog without asking. React closes it once in development too,
+      // right before opening it again.
+      onClose={() => {
+        if (!dialogRef.current?.open) onClose();
+      }}
+      className="h-full max-h-none w-full max-w-none overflow-clip bg-transparent text-foreground backdrop:bg-transparent"
+    >
+      <motion.div
+        initial={{ clipPath: strip, opacity: from ? 1 : 0 }}
+        animate={{ clipPath: "inset(0px 0px 0px 0px)", opacity: 1 }}
+        exit={{ opacity: 0, transition: { duration: reducedMotion ? 0 : 0.2 } }}
+        transition={reducedMotion ? { duration: 0 } : { duration: 0.6, ease: [0.2, 0.75, 0.2, 1] }}
+        className="topic-ground absolute inset-0"
+      >
+        <TopicDrawerContent
+          topic={topic}
+          topics={topics}
+          publications={publications}
+          topicPapers={topicPapers}
+          lang={lang}
+          onClose={onClose}
+          onTopicSwitch={onTopicSwitch}
+        />
+      </motion.div>
+    </dialog>
   );
 }

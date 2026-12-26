@@ -7,33 +7,21 @@ import { SpecimenPlate } from "@/components/renders/SpecimenPlate";
 import {
   SPECIMENS,
   posterSrc,
-  TIER_LABEL,
-  TIER_SCALE,
   type SpecimenTier,
 } from "@/lib/renderSpecimens";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import type { Dictionary } from "@/app/[lang]/dictionaries";
 
-/** Tailwind cannot compile class names built at runtime, so every level token is written
- *  out in full. `textInk` is the text-grade variant: the dark MLFF mark colour measures
- *  4.42:1 on the page background, under the AA floor for 12px type. */
-const TIER: Record<
-  SpecimenTier,
-  { textInk: string; fill: string; line: string }
-> = {
-  dft: { textInk: "text-lv-dft", fill: "bg-lv-dft", line: "border-lv-dft-line" },
-  mlff: {
-    textInk: "text-lv-mlff-text",
-    fill: "bg-lv-mlff",
-    line: "border-lv-mlff-line",
-  },
-  allatom: { textInk: "text-lv-aa", fill: "bg-lv-aa", line: "border-lv-aa-line" },
-  meso: { textInk: "text-lv-meso", fill: "bg-lv-meso", line: "border-lv-meso-line" },
+/** Tailwind cannot compile class names built at runtime, so every level token is written out in full. */
+const TIER: Record<SpecimenTier, { fill: string; line: string }> = {
+  dft: { fill: "bg-lv-dft", line: "border-lv-dft-line" },
+  mlff: { fill: "bg-lv-mlff", line: "border-lv-mlff-line" },
+  allatom: { fill: "bg-lv-aa", line: "border-lv-aa-line" },
+  meso: { fill: "bg-lv-meso", line: "border-lv-meso-line" },
 };
 
 const ROTATE_MS = 7000;
-const pad = (n: number) => String(n + 1).padStart(2, "0");
 
 /** The export ships one HTML file to every visitor, so a random first specimen cannot be
  *  chosen during render without a hydration mismatch. A layout effect runs after hydration
@@ -63,7 +51,6 @@ export function HeroSection({ lang, dict }: { lang: string; dict: Dictionary }) 
   }, []);
 
   const active = SPECIMENS[index];
-  const tier = TIER[active.tier];
   const t = (v: Record<"en" | "ko", string>) => (ko ? v.ko : v.en);
 
   // A hero that has scrolled away must stop rotating: each advance pulls a new
@@ -92,7 +79,7 @@ export function HeroSection({ lang, dict }: { lang: string; dict: Dictionary }) 
 
   const describe = (i: number) => {
     const s = SPECIMENS[i];
-    return `${pad(i)} ${t(TIER_LABEL[s.tier])} ${t(s.name)}`;
+    return t(s.name);
   };
 
   // Picking a specimen is an explicit choice; letting the timer overwrite it seven seconds
@@ -128,6 +115,8 @@ export function HeroSection({ lang, dict }: { lang: string; dict: Dictionary }) 
       className="flex min-h-[calc(100dvh-4rem)] flex-col bg-background"
     >
       <div className="relative flex min-h-0 flex-1 flex-col justify-center overflow-hidden">
+        {/* The renders carry the ground they were made on. Darken and lighten let the ground of
+            the page through there and leave the specimen as it is. */}
         {/* The specimen. Below lg it follows the masthead in reading order so a phone opens
             on the lab's name, not on a wordless render. From lg it is anchored to the right
             edge at full stage height, square so the render keeps its own composition, its
@@ -135,7 +124,7 @@ export function HeroSection({ lang, dict }: { lang: string; dict: Dictionary }) 
             pixels. The height cap keeps it square on tall viewports instead of cropping. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none order-2 mx-auto aspect-square h-[min(27dvh,58vw)] [@media(max-height:660px)]:h-[min(14dvh,32vw)] sm:h-[min(34dvh,72vw)] lg:absolute lg:inset-y-0 lg:right-0 lg:order-none lg:mx-0 lg:h-full lg:max-h-[58vw] lg:w-auto lg:max-w-[58%] lg:[mask-image:linear-gradient(to_right,transparent,black_34%)]"
+          className="pointer-events-none order-2 mx-auto mix-blend-darken dark:mix-blend-lighten aspect-square h-[min(27dvh,58vw)] max-lg:[@media(min-height:501px)_and_(max-height:660px)]:h-[min(22dvh,45vw)] max-lg:[@media(max-height:500px)]:h-[min(14dvh,32vw)] sm:h-[min(34dvh,72vw)] lg:absolute lg:inset-y-0 lg:right-0 lg:order-none lg:mx-0 lg:h-full lg:max-h-[58vw] lg:w-auto lg:max-w-[58%] lg:[mask-image:linear-gradient(to_right,transparent,black_34%)]"
         >
           <div key={active.slug} className="animate-fade-in h-full w-full">
             <SpecimenPlate
@@ -150,24 +139,23 @@ export function HeroSection({ lang, dict }: { lang: string; dict: Dictionary }) 
 
         <div className="relative z-10 order-1 mx-auto w-full max-w-6xl px-6 pt-8 pb-6 sm:px-8 lg:order-none lg:py-8 [@media(max-height:700px)]:py-3">
           <div className="max-w-[34rem] lg:max-w-[42rem]">
-            <p className="type-mono-meta text-[13px] text-muted-foreground">
-              {dict.site.university}{" "}
-              {dict.site.departments}
-            </p>
             {/* On a short viewport the type steps down as well as the margins. The English
                 name is 48 characters against the Korean's 17, so at 360x640 it took three
                 display lines where Korean took two and pushed the readout band and the
                 whole specimen tray 154px past the fold. */}
             <h1
-              className={`type-display mt-5 break-keep text-foreground [@media(max-height:660px)]:mt-2 ${
+              className={`type-display break-keep text-foreground ${
                 ko
-                  ? "text-[clamp(2.35rem,5.2vw,3.4rem)] [@media(max-height:660px)]:text-[1.95rem]"
-                  : "text-[clamp(1.85rem,3.1vw,2.5rem)] [@media(max-height:660px)]:text-[1.5rem]"
+                  ? "text-[clamp(2.35rem,5.2vw,3rem)] lg:max-xl:max-w-[26rem] max-lg:[@media(max-height:660px)]:text-[1.95rem]"
+                  : "text-[clamp(1.85rem,3.1vw,2.5rem)] max-lg:[@media(max-height:660px)]:text-[1.5rem]"
               }`}
             >
               {dict.site.fullName}
             </h1>
-            <p className="mt-4 max-w-[34rem] break-keep text-[17px] leading-relaxed text-muted-foreground sm:text-lg [@media(max-height:700px)]:mt-2 [@media(max-height:660px)]:text-[15px] [@media(max-height:660px)]:leading-snug">
+            <p className="mt-4 break-keep text-[17px] leading-relaxed text-foreground sm:text-lg [@media(max-height:700px)]:mt-2 max-lg:[@media(max-height:660px)]:text-[15px] max-lg:[@media(max-height:660px)]:leading-snug">
+              {dict.site.university} {dict.site.departments}
+            </p>
+            <p className="mt-2 max-w-[34rem] break-keep text-[17px] leading-relaxed text-foreground sm:text-lg [@media(max-height:700px)]:mt-2 max-lg:[@media(max-height:660px)]:text-[15px] max-lg:[@media(max-height:660px)]:leading-snug">
               {dict.site.description}
             </p>
             <div className="mt-7 flex flex-wrap gap-4 [@media(max-height:700px)]:mt-3 [@media(max-height:660px)]:gap-3">
@@ -184,27 +172,6 @@ export function HeroSection({ lang, dict }: { lang: string; dict: Dictionary }) 
                 {dict.home.joinLab}
               </Link>
             </div>
-
-            {/* Printed plate label. Needs both a wide and a tall viewport; where either is
-                missing, the readout band carries the same fields instead. */}
-            <div className="mt-8 hidden max-w-[24rem] border-t border-border-strong pt-3 lg:[@media(min-height:820px)]:block">
-              <p className={`type-mono-meta text-[12px] ${tier.textInk}`}>
-                {t(TIER_LABEL[active.tier])}
-                <span className="text-muted-foreground">
-                  {" · "}
-                  {TIER_SCALE[active.tier]}
-                </span>
-              </p>
-              <p className="type-heading mt-2 break-keep text-[17px] text-foreground">
-                {t(active.name)}
-              </p>
-              <p className="type-mono-meta mt-2.5 break-keep border-t border-border pt-2 text-[12px] leading-relaxed text-muted-foreground">
-                {t(active.method)}
-              </p>
-              <p className="type-mono-meta mt-2 break-keep border-t border-border pt-2 text-[12px] leading-relaxed text-muted-foreground">
-                {t(active.size)}
-              </p>
-            </div>
           </div>
         </div>
       </div>
@@ -218,22 +185,7 @@ export function HeroSection({ lang, dict }: { lang: string; dict: Dictionary }) 
           {announcement}
         </p>
         <div className="mx-auto flex w-full max-w-6xl items-baseline gap-x-4 px-6 py-2 sm:px-8 [@media(max-height:660px)]:py-1.5">
-          <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-4 gap-y-0.5">
-            <span className="type-mono-meta text-[12px] text-muted-foreground">
-              {pad(index)} / {pad(SPECIMENS.length - 1)}
-            </span>
-            <span className={`type-mono-meta text-[12px] ${tier.textInk}`}>
-              {t(TIER_LABEL[active.tier])}
-            </span>
-            <span className="type-heading min-w-0 break-keep text-[15px] text-foreground">
-              {t(active.name)}
-            </span>
-            <span className="type-mono-meta w-full text-[12px] leading-relaxed text-muted-foreground lg:[@media(min-height:820px)]:hidden">
-              {t(active.method)}
-              {" · "}
-              {t(active.size)}
-            </span>
-          </div>
+          <p className="type-heading min-w-0 break-keep text-[15px] text-foreground">{t(active.name)}</p>
         </div>
       </div>
 
@@ -254,18 +206,11 @@ export function HeroSection({ lang, dict }: { lang: string; dict: Dictionary }) 
               type="button"
               onClick={() => select(i)}
               aria-current={isActive ? "true" : undefined}
-              aria-label={`${pad(i)} ${t(TIER_LABEL[specimen.tier])} ${t(specimen.name)}`}
+              aria-label={t(specimen.name)}
               className={`flex min-w-0 flex-1 flex-col items-center gap-1.5 border-t-2 border-l border-l-border px-1 py-2.5 first:border-l-0 [&:focus-visible]:outline-offset-[-2px] sm:gap-2 sm:px-2 sm:py-2 sm:[@media(max-height:800px)]:py-1 [@media(max-height:700px)]:py-1.5 ${
                 isActive ? marks.line : "border-t-transparent hover:bg-muted"
               }`}
             >
-              <span
-                className={`type-mono-meta text-[12px] ${
-                  isActive ? marks.textInk : "text-muted-foreground"
-                }`}
-              >
-                {pad(i)}
-              </span>
               {/* Phone: a ruler tick in the level's colour. From sm: the plate. */}
               <span
                 aria-hidden="true"
@@ -284,7 +229,7 @@ export function HeroSection({ lang, dict }: { lang: string; dict: Dictionary }) 
                   alt=""
                   loading="lazy"
                   decoding="async"
-                  className="absolute inset-0 h-full w-full object-cover dark:hidden"
+                  className="absolute inset-0 h-full w-full object-cover mix-blend-darken dark:hidden"
                 />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -292,7 +237,7 @@ export function HeroSection({ lang, dict }: { lang: string; dict: Dictionary }) 
                   alt=""
                   loading="lazy"
                   decoding="async"
-                  className="absolute inset-0 hidden h-full w-full object-cover dark:block"
+                  className="absolute inset-0 hidden h-full w-full object-cover mix-blend-lighten dark:block"
                 />
               </span>
             </button>

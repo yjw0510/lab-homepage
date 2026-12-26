@@ -27,12 +27,9 @@ export function getAllNews(): NewsItem[] {
         summaryKo: data.summaryKo || "",
         image: data.image,
         link: data.link,
+        subjects: data.subjects,
         content,
       } as NewsItem;
     })
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-}
-
-export function getRecentNews(count = 5): NewsItem[] {
-  return getAllNews().slice(0, count);
 }

@@ -104,10 +104,9 @@ describe("specimen record", () => {
     });
   });
 
-  // The tier label is printed by the hero readout, the tier plates and the footer ruler,
-  // and the Korean side once carried three different names for the DFT tier. The footer now
-  // consumes the same record instead of copying those names into another array.
-  it("prints one name per tier on every surface", () => {
+  // The Korean side once carried three different names for the DFT tier, one of them in the
+  // footer. The record keeps one name, and neither the plates nor the footer prints a tier.
+  it("keeps one name per tier and prints none under a plate or in the footer", () => {
     expect(TIER_LABEL).toEqual({
       dft: { en: "Electron density", ko: "전자 밀도" },
       mlff: { en: "Learned atomic forces", ko: "학습한 원자 힘" },
@@ -115,8 +114,12 @@ describe("specimen record", () => {
       meso: { en: "Grouped particles", ko: "묶은 입자" },
     });
     const footer = readFileSync(resolve(__dirname, "../components/layout/Footer.tsx"), "utf8");
-    expect(footer).toContain("TIER_LABEL[tier]");
-    expect(footer).toContain("TIER_SCALE[tier]");
+    for (const { en, ko } of Object.values(TIER_LABEL)) {
+      expect(footer).not.toContain(en);
+      expect(footer).not.toContain(ko);
+    }
+    const plates = readFileSync(resolve(__dirname, "../components/renders/TierSpecimens.tsx"), "utf8");
+    expect(plates).not.toContain("TIER_LABEL");
   });
 
   // The first version of this assertion checked only U+2014, so `host–guest` (U+2013) sat

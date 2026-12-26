@@ -42,16 +42,14 @@ export interface MultiscaleAnchorSpec {
   point: [number, number, number];
 }
 
-// Rungs a quarter apart, six in and five out from rest. The seven-rung ladder this replaces
-// reached 2x in and stopped, which on a molecule that already fills the frame at rest is one
-// or two useful clicks before the button does nothing.
+// Rungs a quarter apart, six in and five out from rest. A molecule already fills the frame at
+// rest, so a ladder that stopped at 2x would give the button only one or two useful clicks.
 const DEFAULT_ZOOM_LADDER = [0.26, 0.33, 0.41, 0.51, 0.64, 0.8, 1, 1.25, 1.56, 1.95, 2.44, 3.05];
 
 /**
- * Where the ladder sits at rest, and its last rung. Exported because the stages own the buttons
- * and had been carrying their own numbers: the DFT stage clamped to 0..4 around a neutral of 2
- * against a seven-rung ladder whose neutral is 3, so zooming in ran out after two clicks and
- * every click after that changed nothing.
+ * Where the ladder sits at rest, and its last rung. Exported because the stages own the buttons:
+ * a stage clamping its index to any other range runs out of zoom before the ladder does, and
+ * every click after that changes nothing.
  */
 export const BASE_ZOOM_INDEX = DEFAULT_ZOOM_LADDER.indexOf(1);
 export const MAX_ZOOM_INDEX = DEFAULT_ZOOM_LADDER.length - 1;
@@ -68,8 +66,8 @@ const DFT_VIEW_SPEC: MultiscaleViewSpec = {
   elevationDeg: -26,
   rollDeg: 0,
   targetOffset: [0, 0, 0],
-  // The SCF density isosurface extends well past the atoms, and the schedule frames `molecule`,
-  // so this is set against the converged surface, the largest thing either DFT page draws.
+  // MolstarDftStage frames the bounds of what it paints, which on the SCF page is the density
+  // isosurface over every iteration. `molecule` is only the subset it falls back to.
   // Measured by scripts/probe-canvas-fit.mjs: height is the binding dimension on every desktop
   // viewport and width never comes close, so the number is chosen to put the surface at about
   // 78% of canvas height, leaving room for the control panel and colour bar it sits under.

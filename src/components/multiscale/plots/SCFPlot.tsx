@@ -1,48 +1,27 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { scaleLinear, scaleLog } from "d3-scale";
+import { scaleLog } from "d3-scale";
 import { line } from "d3-shape";
 import { withBasePath } from "@/lib/basePath";
-import { PLOT_COLORS, PlotContainer } from "./PlotContainer";
+import { LINE } from "@/lib/lineWeight";
+import { parseScfPlotData, SCF_PLOT_FALLBACK, type ScfPlotData } from "../dft/scfData";
+import {
+  clampNumber,
+  fittedDash,
+  pixelCentre,
+  PLOT_CAP_HALF,
+  PLOT_COLORS,
+  PLOT_TICK,
+  PlotContainer,
+  plotTextWidth,
+} from "./PlotContainer";
+import { ScfAxis, scfPitch } from "./ScfAxis";
 
-interface ScfSnapshotMeta {
-  index: number;
-  iteration: number;
-  label: string;
-}
+const LOG_FLOOR = -10;
 
-interface ScfData {
-  deltaE: number[];
-  trajectory?: { iteration: number; deltaE: number | null }[];
-  snapshots?: ScfSnapshotMeta[];
-  threshold: number;
-}
-
-/**
- * Shown for the frame or two before scf.json arrives, and permanently if that fetch fails.
- *
- * Sampled from the real run. The previous constant was an older 13-point curve numbered from 0
- * with a largest delta of 2.417, so on a fetch failure this drew a converged-looking trace that
- * contradicted the comment forty lines below asserting the run reaches 1275.84 Ha.
- */
-const FALLBACK: ScfData = {
-  deltaE: [1275.8398222322, 380.8553959527, 151.0666257163, 77.1386560472, 54.5315939654, 26.8227314605, 8.817025638, 1.3175500041, 2.262e-07, 1.6e-09],
-  trajectory: [
-    { iteration: 1, deltaE: null },
-    { iteration: 2, deltaE: 1275.8398222322 },
-    { iteration: 4, deltaE: 380.8553959527 },
-    { iteration: 6, deltaE: 151.0666257163 },
-    { iteration: 8, deltaE: 77.1386560472 },
-    { iteration: 10, deltaE: 54.5315939654 },
-    { iteration: 14, deltaE: 26.8227314605 },
-    { iteration: 20, deltaE: 8.817025638 },
-    { iteration: 30, deltaE: 1.3175500041 },
-    { iteration: 45, deltaE: 2.262e-07 },
-    { iteration: 59, deltaE: 1.6e-09 },
-  ],
-  threshold: 1e-8,
-};
+const superscript = (exponent: number) =>
+  String(exponent).replace(/./g, (glyph) => (glyph === "-" ? "⁻" : "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(glyph)]));
 
 export function SCFPlot({
   progress,
@@ -56,15 +35,14 @@ export function SCFPlot({
   lang?: string;
 }) {
   const ko = lang === "ko";
-  const [data, setData] = useState<ScfData>(FALLBACK);
+  const [data, setData] = useState<ScfPlotData>(SCF_PLOT_FALLBACK);
 
   useEffect(() => {
     fetch(withBasePath("/data/multiscale/dft/scf.json"))
       .then((response) => response.json())
       .then((next) => {
-        if (Array.isArray(next?.deltaE) && typeof next?.threshold === "number") {
-          setData(next);
-        }
+        const parsed = parseScfPlotData(next);
+        if (parsed) setData(parsed);
       })
       .catch(() => {});
   }, []);
@@ -80,7 +58,7 @@ export function SCFPlot({
 
   return (
     <PlotContainer ariaLabel={ko ? "전자 밀도를 다시 계산할수록 줄어드는 에너지 변화" : "Energy change decreasing as the electron density is recalculated"}>
-      {({ height, innerWidth, innerHeight, margin, font }) => {
+      {({ width, height, innerHeight, margin, font }) => {
         // Iteration 1 has no prior energy, so its deltaE is null: it keeps its x slot and is not drawn.
         const chart: { iteration: number; deltaE: number | null }[] = (data.trajectory?.length ? data.trajectory : data.deltaE.map((deltaE, index) => ({
           iteration: index + 1,
@@ -90,82 +68,113 @@ export function SCFPlot({
           deltaE: point.deltaE === null ? null : Math.max(1e-12, point.deltaE),
         }));
         const drawn = chart.flatMap((point) => (point.deltaE === null ? [] : [point.deltaE]));
-        const xScale = scaleLinear().domain([1, chart.length]).range([0, innerWidth]);
-        // The top of the axis comes from the data, not a constant. Held at 10 it cut the run's
-        // first decades off the chart: scf.json reaches 1275.84 Ha and 19 of its 59 points are
-        // above 10, so scaleLog mapped them to negative y and the viewBox clipped them away —
-        // exactly the "one large early excursion" the step's own prose points at. The floor
-        // stays fixed because the low end is already clamped at 1e-12 above.
-        const yScale = scaleLog()
-          .domain([1e-10, Math.max(10, ...drawn)])
-          .range([innerHeight, 0]);
+        const pitch = scfPitch(width, chart.length);
+        const x = (index: number) => index * pitch + 0.5;
+        const end = x(chart.length - 1) + 0.5;
+        // The top of the axis comes from the data: the first updates change the energy by more than
+        // 1000 Ha, decades above the rest of the run.
+        const top = Math.max(10, ...drawn);
+        const yScale = scaleLog().domain([10 ** LOG_FLOOR, top]).range([innerHeight, 0]);
         const path = line<{ iteration: number; deltaE: number | null }>()
           .defined((d) => d.deltaE !== null)
-          .x((_, index) => xScale(index + 1))
+          .x((_, index) => x(index))
           .y((d) => yScale(d.deltaE as number))(chart) || "";
-        const thresholdY = yScale(data.threshold);
-        const activeX = xScale(activeIndex + 1);
+        const decades = Array.from(
+          { length: Math.floor(Math.log10(top)) - LOG_FLOOR + 1 },
+          (_, i) => ({ exponent: LOG_FLOOR + i, y: pixelCentre(yScale(10 ** (LOG_FLOOR + i))) }),
+        );
+        const major = decades.filter(({ exponent }) => exponent % 2 === 0);
+        const minor = decades.filter(({ exponent }) => exponent % 2 !== 0);
+        const thresholdY = pixelCentre(yScale(data.threshold));
+        const activeX = x(activeIndex);
+        const activeDelta = chart[activeIndex].deltaE;
+        const activeLabel = ko ? "현재" : "current";
+        const activeLabelHalf = plotTextWidth(activeLabel, font.annotation) / 2;
+        // The label's line under the y title, and the guide that hangs from it.
+        const labelY = font.axisLabel + 6 + font.annotation / 2 - margin.top;
+        const guideTop = labelY + font.annotation / 2 + 2;
+        // Neighbouring dots stay apart whatever the pitch.
+        const dotRadius = Math.min(3, pitch * 0.36);
 
         return {
           svg: (
             <g transform={`translate(${margin.left},${margin.top})`}>
-              <line x1={0} y1={innerHeight} x2={innerWidth} y2={innerHeight} stroke={PLOT_COLORS.axis} strokeWidth={1.3} />
-              <line x1={0} y1={0} x2={0} y2={innerHeight} stroke={PLOT_COLORS.axis} strokeWidth={1.3} />
-              <line x1={0} y1={thresholdY} x2={innerWidth} y2={thresholdY} stroke="#ef4444" strokeWidth={1.1} strokeDasharray="5,4" opacity={0.55} />
-              <line x1={activeX} y1={0} x2={activeX} y2={innerHeight} stroke={accentColor} strokeOpacity={0.33} strokeWidth={1.1} strokeDasharray="4,4" />
-              <path d={path} fill="none" stroke={accentColor} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
-              {chart.map((point, index) => {
-                if (point.deltaE === null) return null;
-                const x = xScale(index + 1);
-                const y = yScale(point.deltaE);
-                const isActive = index === activeIndex;
-                return (
-                  <circle
-                    key={`${point.iteration}-${index}`}
-                    cx={x}
-                    cy={y}
-                    r={isActive ? 5 : 3.4}
-                    fill={isActive ? "var(--plot-dot)" : accentColor}
-                    stroke={accentColor}
-                    strokeWidth={isActive ? 2 : 0}
-                  />
-                );
-              })}
-              {/* Anchored toward the plot near either end: centred on the first or last point it
-                  ran past the svg edge and was clipped to "curren". */}
+              {/* The axis and the threshold already rule their own rows. */}
+              <path
+                d={major
+                  .filter(({ exponent, y }) => exponent !== LOG_FLOOR && y !== thresholdY)
+                  .map(({ y }) => `M${LINE.thin} ${y}H${end}`).join("")}
+                stroke={PLOT_COLORS.grid} strokeWidth={LINE.hair} />
+              <path d={minor.map(({ y }) => `M0 ${y}h${-PLOT_TICK.minor}`).join("")}
+                    stroke={PLOT_COLORS.axis} strokeWidth={LINE.hair} />
+              <path d={major.map(({ y }) => `M0 ${y}h${-PLOT_TICK.major}`).join("")}
+                    stroke={PLOT_COLORS.axis} strokeWidth={LINE.thin} />
+              {major.map(({ exponent, y }) => (
+                <text key={exponent} x={-PLOT_TICK.major - PLOT_TICK.gap} y={y + PLOT_CAP_HALF * font.tick}
+                      textAnchor="end" className="type-mono-meta" fontSize={font.tick}
+                      fill={PLOT_COLORS.axisLabel}>
+                  10{superscript(exponent)}
+                </text>
+              ))}
+              <line x1={LINE.thin / 2} y1={0} x2={LINE.thin / 2} y2={innerHeight}
+                    stroke={PLOT_COLORS.axis} strokeWidth={LINE.thin} />
+              <g transform={`translate(0 ${innerHeight})`}>
+                <ScfAxis iterations={chart.map((point) => point.iteration)} pitch={pitch}
+                         activeIndex={activeIndex} activeColor={accentColor} />
+              </g>
+
+              <line x1={LINE.thin} y1={thresholdY} x2={end} y2={thresholdY}
+                    stroke="#ef4444" strokeWidth={LINE.thin}
+                    strokeDasharray={fittedDash(end - LINE.thin, 5, 4)} opacity={0.7} />
+              {/* The slider's cursor, carried through the plot down to its tick. */}
+              <line x1={activeX} y1={innerHeight} x2={activeX} y2={guideTop}
+                    stroke={accentColor} strokeWidth={LINE.thin}
+                    strokeDasharray={fittedDash(innerHeight - guideTop, 4, 4)} opacity={0.6} />
+              <path d={path} fill="none" stroke={accentColor} strokeWidth={LINE.strong}
+                    strokeLinecap="round" strokeLinejoin="round" />
+              {chart.map((point, index) =>
+                point.deltaE === null ? null : (
+                  <circle key={`${point.iteration}-${index}`} cx={x(index)} cy={yScale(point.deltaE)}
+                          r={dotRadius} fill={accentColor} />
+                ))}
+              {activeDelta === null ? null : (
+                <g>
+                  <circle cx={activeX} cy={yScale(activeDelta)} r={5}
+                          fill="var(--card)" stroke={accentColor} strokeWidth={LINE.strong} />
+                  <circle cx={activeX} cy={yScale(activeDelta)} r={2} fill={accentColor} />
+                </g>
+              )}
+              {/* Centred on the cursor, and held inside the drawing at either end. */}
               <text
-                x={activeX}
-                y={innerHeight + 22}
-                textAnchor={activeX > innerWidth - 32 ? "end" : activeX < 32 ? "start" : "middle"}
+                x={clampNumber(activeX, activeLabelHalf - margin.left, width - margin.left - activeLabelHalf)}
+                y={labelY + PLOT_CAP_HALF * font.annotation}
+                textAnchor="middle"
                 fill={accentColor}
-                fontSize={font.tick}
+                fontSize={font.annotation}
                 fontWeight={600}
               >
-                {ko ? "현재" : "current"}
+                {activeLabel}
               </text>
             </g>
           ),
           overlays: [
             {
-              x: margin.left + innerWidth / 2,
-              y: height - font.axisLabel * 0.8,
-              text: ko ? "밀도 갱신" : "Density update",
-              align: "middle",
+              x: 0,
+              y: font.axisLabel / 2,
+              text: ko ? "에너지 변화(로그 눈금)" : "Energy change (log scale)",
+              align: "start",
               color: PLOT_COLORS.axisLabel,
               fontSize: font.axisLabel,
             },
             {
-              x: font.axisLabel * 0.95,
-              y: margin.top + innerHeight / 2,
-              text: ko ? "에너지 변화(로그 눈금)" : "Energy change (log scale)",
+              x: margin.left + end / 2,
+              y: height - font.axisLabel / 2,
+              text: ko ? "밀도 갱신 횟수" : "Density update",
               align: "middle",
-              rotate: -90,
               color: PLOT_COLORS.axisLabel,
               fontSize: font.axisLabel,
             },
-            // Inside the plot, just above the dashed line at its left end. The right margin is about
-            // 22px, so a label placed past the plot was cut at the rail edge; the left end of this
-            // row is empty because the curve is still decades above it there.
+            // Above the dashed line at its left end, where the curve is still decades higher.
             {
               x: margin.left + 8,
               y: margin.top + thresholdY - font.annotation,

@@ -1,8 +1,6 @@
-import { ExternalLink } from "@/components/ui/ExternalLink";
-import { SectionHeading } from "@/components/ui/SectionHeading";
 import type { Manuscript, ManuscriptStatus } from "@/types/publication";
-import { AuthorList } from "./AuthorList";
 import { keepCompounds } from "./keepCompounds";
+import { PublicationEntry } from "./PublicationEntry";
 
 const STATUS_ORDER: ManuscriptStatus[] = ["underReview", "submitted", "inPreparation"];
 
@@ -12,7 +10,8 @@ export interface ManuscriptListLabels {
   status: Record<ManuscriptStatus, string>;
 }
 
-/** Grouped by status the way PublicationList groups by year: label column, then entries. */
+/** Manuscripts in the order of their status, set like the published papers above them. The status stands
+ *  where a published paper has its journal. */
 export function ManuscriptList({
   manuscripts,
   lang,
@@ -25,49 +24,42 @@ export function ManuscriptList({
   if (manuscripts.length === 0) return null;
 
   return (
-    <section className="mt-10">
-      <SectionHeading title={labels.title} />
-      {STATUS_ORDER.map((status) => {
-        const group = manuscripts.filter((m) => m.status === status);
-        if (group.length === 0) return null;
-        return (
-          <section key={status} className="grid grid-cols-12 gap-x-6">
-            <h3 className="type-mono-meta col-span-12 border-t border-border pt-5 text-sm text-accent-ink md:col-span-2">
-              {labels.status[status]}
-            </h3>
-            <div className="col-span-12 md:col-span-10">
-              {group.map((m) => (
-                <article key={m.title} data-bibliographic className="border-t border-border py-5">
-                  <h4 className="type-heading break-keep text-[16.5px] leading-snug text-foreground">
-                    {keepCompounds(m.title)}
-                    {m.workingTitle && (
-                      <span className="text-muted-foreground"> ({labels.workingTitle})</span>
-                    )}
-                  </h4>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                    <AuthorList
-                      lang={lang}
-                      authors={m.authors}
-                      firstAuthors={m.firstAuthors}
-                      correspondingAuthors={m.correspondingAuthors}
-                    />
-                  </p>
-                  {m.preprint && (
-                    <p className="type-mono-meta mt-2 text-[12px] leading-relaxed text-muted-foreground">
-                      <ExternalLink
-                        href={m.preprint.url}
-                        className="inline-flex min-h-6 items-center text-[12px] leading-none"
-                      >
-                        {m.preprint.label}
-                      </ExternalLink>
-                    </p>
-                  )}
-                </article>
-              ))}
-            </div>
-          </section>
-        );
-      })}
+    <section>
+      <h2 className="text-section text-foreground">{labels.title}</h2>
+      <div className="mt-6 space-y-7">
+        {STATUS_ORDER.flatMap((status) => manuscripts.filter((m) => m.status === status)).map((m) => (
+          <PublicationEntry
+            key={m.title}
+            authors={m.authors}
+            firstAuthors={m.firstAuthors}
+            correspondingAuthors={m.correspondingAuthors}
+            lang={lang}
+            title={
+              <>
+                <span lang="en">{keepCompounds(m.title)}</span>
+                {m.workingTitle && ` (${labels.workingTitle})`}
+              </>
+            }
+          >
+            <span className="max-md:inline-flex max-md:min-h-11 max-md:flex-wrap max-md:items-center">
+              {labels.status[m.status]}
+              {m.preprint && (
+                <>
+                  ,&nbsp;
+                  <a
+                    href={m.preprint.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link max-md:inline-flex max-md:min-h-11 max-md:items-center"
+                  >
+                    {m.preprint.label}
+                  </a>
+                </>
+              )}
+            </span>
+          </PublicationEntry>
+        ))}
+      </div>
     </section>
   );
 }

@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
+import { CONTENT_ROUTES, INSTRUMENT_ROUTE, SCENES, VIEWPORTS, routeSlug } from "./qa/sceneCatalog.mjs";
 
 const BASE = process.env.BASE ?? "http://localhost:3000";
 const ROOT = process.env.EVIDENCE
@@ -14,19 +15,9 @@ const SHOTS = path.join(ROOT, "shots");
 const PROBES = path.join(ROOT, "probes");
 for (const d of [SHOTS, PROBES]) fs.mkdirSync(d, { recursive: true });
 
-const VIEWPORTS = { mobile: { width: 390, height: 844 }, desktop: { width: 1440, height: 900 } };
+const { mobile, desktop } = VIEWPORTS;
 const THEMES = ["dark", "light"];
 const LANGS = ["en", "ko"];
-
-const CONTENT_ROUTES = [
-  "", "/people", "/publications", "/research-topics", "/news", "/funding", "/contact",
-  "/multiscale/dft", "/multiscale/mlff", "/multiscale/allatom", "/multiscale/meso",
-  "/publications/2025-acetic-acid-scw-mlip",
-];
-const SCENES = [
-  ["dft", 0], ["dft", 1], ["mlff", 0], ["mlff", 1],
-  ["allatom", 0], ["allatom", 1], ["meso", 0], ["meso", 1],
-];
 
 // The declared ladder from DESIGN.md section 2. Anything outside it is an escape.
 const LADDER = { 900: "display", 800: "title", 700: "heading", 600: "lead", 500: "mono-meta", 430: "body", 400: "body-dark", 300: "quiet" };
@@ -150,7 +141,7 @@ async function capture(page, id, waitMs = 6000) {
 }
 
 for (const theme of THEMES) {
-  for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
+  for (const [vpName, viewport] of Object.entries({ mobile, desktop })) {
     const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
     await ctx.addInitScript((t) => {
       try { localStorage.setItem("theme", t); } catch { /* first-party storage may be blocked */ }
@@ -161,8 +152,7 @@ for (const theme of THEMES) {
         const url = `${BASE}/${lang}${route}`;
         try {
           await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
-          const slug = (route || "/home").replace(/\//g, "_").replace(/^_/, "");
-          await capture(page, `${theme}-${vpName}-${lang}-${slug}`);
+          await capture(page, `${theme}-${vpName}-${lang}-${routeSlug(route)}`);
         } catch (e) {
           console.log(`FAIL ${url}: ${e.message.split("\n")[0]}`);
         }
@@ -171,9 +161,9 @@ for (const theme of THEMES) {
       // The instrument: drive each scene through the page's own debug API.
       const page = await ctx.newPage();
       try {
-        await page.goto(`${BASE}/${lang}/multiscale`, { waitUntil: "domcontentloaded", timeout: 60000 });
+        await page.goto(`${BASE}/${lang}${INSTRUMENT_ROUTE}`, { waitUntil: "domcontentloaded", timeout: 60000 });
         await page.waitForFunction(() => typeof window.__multiscaleDebug?.jumpToScene === "function", undefined, { timeout: 60000 });
-        for (const [level, step] of SCENES) {
+        for (const { level, step } of SCENES) {
           await page.evaluate(([l, s]) => window.__multiscaleDebug.jumpToScene(l, s, 0.8), [level, step]);
           await capture(page, `${theme}-${vpName}-${lang}-scene-${level}${step}`, 4500);
         }

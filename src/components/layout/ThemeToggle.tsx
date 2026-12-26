@@ -15,7 +15,7 @@ export function ThemeToggle({ lang = "en" }: { lang?: string }) {
   return (
     <button
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-      className="flex h-11 w-11 items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+      className="flex h-11 w-11 items-center justify-center text-foreground"
       aria-label={
         theme === "dark"
           ? (lang === "ko" ? "라이트 모드로 전환" : "Switch to light mode")

@@ -3,6 +3,7 @@
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
+import { CONTENT_ROUTES, INSTRUMENT_ROUTE, VIEWPORTS, routeSlug } from "./qa/sceneCatalog.mjs";
 
 const outDir = process.argv[2];
 const baseUrl = process.argv[3] ?? "http://localhost:3000";
@@ -13,23 +14,14 @@ if (!outDir) {
 mkdirSync(outDir, { recursive: true });
 
 const routes = [
-  ["home-ko", "/ko"],
   ["home-en", "/en"],
-  ["people", "/ko/people"],
-  ["publications", "/ko/publications"],
-  ["news", "/ko/news"],
-  ["contact", "/ko/contact"],
-  ["funding", "/ko/funding"],
-  ["topics", "/ko/research-topics"],
-  ["multiscale", "/ko/multiscale"],
-  ["multiscale-meso", "/ko/multiscale/meso"],
-  ["pub-detail", "/ko/publications/2024-water-diffusion-mlff"],
+  ...[...CONTENT_ROUTES, INSTRUMENT_ROUTE].map((route) => [routeSlug(route), `/ko${route}`]),
 ];
 
 const viewports = [
-  ["390", { width: 390, height: 844 }],
-  ["768", { width: 768, height: 1024 }],
-  ["1280", { width: 1280, height: 800 }],
+  ["390", VIEWPORTS.mobile],
+  ["768", VIEWPORTS.tablet],
+  ["1280", VIEWPORTS.laptop],
 ];
 
 const themes = ["light", "dark"];

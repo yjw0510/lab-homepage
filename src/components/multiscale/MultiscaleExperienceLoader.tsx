@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { MOBILE_STAGE_HEIGHT, MULTISCALE_FRAME } from "./visualRules";
 
 const MultiscalePinned = dynamic(
   () =>
@@ -8,20 +9,28 @@ const MultiscalePinned = dynamic(
   {
     ssr: false,
     loading: () => (
-      // Same frame as the instrument that replaces it (pt-16 under the masthead, the 900px
-      // split, the rail's clamp), so nothing jumps when the bundle arrives.
-      <div
-        className="min-h-[100dvh] bg-background pt-16"
-        aria-busy="true"
-      >
-        <div className="grid h-[calc(100dvh-4rem)] grid-cols-1 gap-px bg-border min-[900px]:grid-cols-[minmax(0,1fr)_clamp(340px,32vw,460px)]">
-          <div className="bg-surface-sunken" />
-          <div className="space-y-4 bg-surface-sunken p-6">
+      // The frame that replaces it, with its rules drawn and its cells empty, so nothing jumps
+      // when the bundle arrives. Below 900px the same parts are stacked.
+      <div aria-busy="true" className="flex min-h-[calc(100dvh-4rem-1px)] items-center justify-center">
+        <div className={`${MULTISCALE_FRAME} max-[899px]:hidden`}>
+          <div className="h-24 border-b border-border bg-surface-raised" />
+          <div className="h-24 border-b border-l border-border bg-surface-raised" />
+          <div className="border-b border-border" />
+          <div className="row-span-2 space-y-4 border-l border-border p-6">
             <div className="h-3 w-24 bg-muted" />
-            <div className="h-7 w-3/4 bg-muted" />
+            <div className="h-6 w-3/4 bg-muted" />
             <div className="h-3 w-full bg-muted/70" />
             <div className="h-3 w-5/6 bg-muted/70" />
           </div>
+          <div className="bg-surface-sunken" />
+          <div className="h-[152px] border-t border-border-strong bg-surface-raised" />
+          <div className="border-l border-t border-border border-t-border-strong bg-surface-raised" />
+        </div>
+        <div className="w-full self-start min-[900px]:hidden">
+          <div className="h-24 border-b border-border bg-surface-raised" />
+          <div className="h-24 border-b border-border bg-surface-raised" />
+          <div className="h-12 border-b border-border" />
+          <div className="bg-surface-sunken" style={{ height: MOBILE_STAGE_HEIGHT }} />
         </div>
       </div>
     ),
@@ -38,8 +47,8 @@ export function MultiscaleExperienceLoader({
       role="region"
       aria-label={
         lang === "ko"
-          ? "멀티스케일 계산 방법 살펴보기"
-          : "Explore multiscale modeling methods"
+          ? "방법별 3D 그림과 설명"
+          : "3D figures and explanations for each method"
       }
     >
       <MultiscalePinned lang={lang} />

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Globe } from "lucide-react";
 
 /**
  * A real link to the same page in the other language, so it opens in a new tab and crawlers can
@@ -20,20 +19,18 @@ export function LanguageToggle({ lang }: { lang: string }) {
       href={targetPathname}
       hrefLang={targetLang}
       lang={targetLang}
-      className="flex min-h-11 items-center gap-1.5 px-2.5 py-2.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+      scroll={false}
+      className="flex min-h-11 items-center px-2.5 text-[1.0625rem] text-foreground decoration-1 underline-offset-[7px] hover:underline"
       onClick={(e) => {
         // The static href has no query, so a plain click carries it over (the multiscale
         // ?step=). Modified clicks keep the browser's own behaviour.
         const search = window.location.search;
         if (!search || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
-        router.push(`${targetPathname}${search}`);
+        router.push(`${targetPathname}${search}`, { scroll: false });
       }}
     >
-      <Globe className="h-4 w-4" strokeWidth={1.75} />
-      <span className="type-mono-meta text-[12px]">
-        {targetLang === "ko" ? "한국어" : "English"}
-      </span>
+      {targetLang === "ko" ? "한국어" : "English"}
     </Link>
   );
 }

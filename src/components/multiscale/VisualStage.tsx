@@ -9,6 +9,7 @@ import { MolstarDftStage } from "./molstar/MolstarDftStage";
 import type { ResearchCameraActions } from "./molstar/shared";
 import type { AllAtomForceFieldTerm } from "./allatom/allAtomPagePolicy";
 import type { DftOutputMode } from "./overlays/DftMechanism";
+import { MOBILE_SCENE_HEIGHT } from "./visualRules";
 
 export type { ResearchCameraActions } from "./molstar/shared";
 
@@ -25,15 +26,10 @@ export function VisualStage({
   lang = "en",
   sceneKey,
   reducedMotion = false,
-  hideMechanism = false,
-  mobileSceneHeight,
-  onAllAtomTermChange,
+  onMagnificationChange,
 }: {
   scrollState: ScrollState;
   isMobile: boolean;
-  /** Definite height for the scene on a phone; the mechanism band below it flows. */
-  mobileSceneHeight?: number;
-  onAllAtomTermChange?: (term: AllAtomForceFieldTerm) => void;
   actionsRef?: MutableRefObject<ResearchCameraActions | null>;
   dftManualSnapshotIndex?: number | null;
   onDftStatusChange?: (status: string) => void;
@@ -43,34 +39,31 @@ export function VisualStage({
   dftOutputModeOverride?: DftOutputMode | null;
   allAtomActiveTerm?: AllAtomForceFieldTerm | null;
   lang?: string;
-  sceneKey?: string;
+  sceneKey: string;
   reducedMotion?: boolean;
-  hideMechanism?: boolean;
+  /** Reported by the meso stage, whose wheel zooms as well as its buttons. */
+  onMagnificationChange?: (magnification: number) => void;
 }) {
-  const molstarProps = {
-    scrollState,
-    isMobile,
-    actionsRef,
-  };
+  // The frame gives a 3D scene a box of a definite size on every screen, and draws the controls and
+  // the readings beside it itself. So these stages always take their desktop form, which fills its
+  // box, without the panel they used to lay over the scene.
+  const boxed = { scrollState, isMobile: false, actionsRef, hideMechanism: true, lang, reducedMotion };
 
   switch (scrollState.level) {
     case "meso":
       return (
         <MesoStage
-          mobileSceneHeight={mobileSceneHeight}
           scrollState={scrollState}
-          isMobile={isMobile}
           actionsRef={actionsRef}
-          sceneKey={sceneKey}
           reducedMotion={reducedMotion}
           lang={lang}
-          hideMechanism={hideMechanism}
+          onMagnificationChange={onMagnificationChange}
         />
       );
     case "mlff":
       return (
         <MlffSchematicStage
-          mobileSceneHeight={mobileSceneHeight}
+          mobileSceneHeight={MOBILE_SCENE_HEIGHT[sceneKey]}
           sceneKey={sceneKey}
           lang={lang}
           isMobile={isMobile}
@@ -79,34 +72,18 @@ export function VisualStage({
         />
       );
     case "allatom":
-      return (
-        <AllAtomHybridStage
-          mobileSceneHeight={mobileSceneHeight}
-          {...molstarProps}
-          activeTerm={allAtomActiveTerm ?? null}
-          reducedMotion={reducedMotion}
-          lang={lang}
-          hideMechanism={hideMechanism}
-          onTermChange={onAllAtomTermChange}
-        />
-      );
+      return <AllAtomHybridStage {...boxed} activeTerm={allAtomActiveTerm ?? null} />;
     case "dft":
       return (
         <MolstarDftStage
-          mobileSceneHeight={mobileSceneHeight}
-          {...molstarProps}
+          {...boxed}
           manualSnapshotIndex={dftManualSnapshotIndex}
           onStatusChange={onDftStatusChange}
           scfPlaying={dftScfPlaying}
           onScfIndexChange={onDftScfIndexChange}
           outputModeOverride={dftOutputModeOverride ?? null}
-          lang={lang}
           sceneKey={sceneKey}
-          reducedMotion={reducedMotion}
-          hideMechanism={hideMechanism}
         />
       );
-    default:
-      return <div className="h-full w-full bg-surface-sunken" />;
   }
 }

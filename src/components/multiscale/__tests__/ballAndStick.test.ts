@@ -32,6 +32,14 @@ describe("ball and stick", () => {
     expect(shortestHeavyBond(positions, bonds, ["C", "H", "C"])).toBeCloseTo(0.15, 6);
   });
 
+  // The function returns the second shortest length, so a single C-H bond only shows up in the
+  // answer when there are two C-C bonds behind it: counted, it would hand back 0.12.
+  it("leaves a C-H bond out of the ranking, not just out of first place", () => {
+    const positions = [0, 0, 0, 0.01, 0, 0, 0, 0.12, 0, 0, 0, 0.16];
+    const bonds: [number, number][] = [[0, 1], [0, 2], [0, 3]];
+    expect(shortestHeavyBond(positions, bonds, ["C", "H", "C", "C"])).toBeCloseTo(0.16, 6);
+  });
+
   it("names one colour per element", () => {
     expect(ELEMENT_HEX.C).toBe("#3d4552");
     expect(ELEMENT_HEX.O).toBe("#ef4444");

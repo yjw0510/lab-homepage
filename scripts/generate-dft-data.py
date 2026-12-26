@@ -43,7 +43,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 NPZ = os.environ.get(
     "POT2T_NPZ",
-    "/Users/yjw0510/Desktop/projects/rendering_offloading/03_out/pot2t_slow.npz",
+    "/Users/yjw0510/workspace/001_LabHomepage/local/dft/pot2t_slow.npz",
 )
 ENERGIES = os.path.join(os.path.dirname(__file__), "pot2t-scf-energies.json")
 

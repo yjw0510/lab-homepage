@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { getAllMultiscaleAreas, getMultiscaleArea } from "@/lib/multiscale";
+import { Lesson } from "@/components/multiscale/lesson/Lesson";
+import { LessonTabs } from "@/components/multiscale/lesson/LessonTabs";
+import { LESSON_TEXT } from "@/components/multiscale/lesson/texts";
 import { TierSpecimens } from "@/components/renders/TierSpecimens";
-import { globalStepFromLevel, LEVELS } from "@/components/multiscale/scrollState";
-import type { SpecimenTier } from "@/lib/renderSpecimens";
+import { PageContainer } from "@/components/ui/PageContainer";
+import { LEVELS, type LevelId } from "@/components/multiscale/scrollState";
 import {
   parseMarkdownSections,
   renderMarkdownBody,
@@ -13,7 +15,7 @@ import {
 import { getDictionary, hasLocale, locales } from "../../dictionaries";
 
 // LEVELS already owns the four tier ids; re-declaring them here is how they drift apart.
-const isSpecimenTier = (slug: string): slug is SpecimenTier =>
+const isTier = (slug: string): slug is LevelId =>
   LEVELS.some((level) => level.id === slug);
 
 export function generateStaticParams() {
@@ -46,153 +48,72 @@ export default async function MultiscaleDetailPage({
   params: Promise<{ lang: string; slug: string }>;
 }) {
   const { lang, slug } = await params;
-  if (!hasLocale(lang)) notFound();
+  if (!hasLocale(lang) || !isTier(slug)) notFound();
 
-  const dict = await getDictionary(lang);
   const area = getMultiscaleArea(slug);
   if (!area) notFound();
+  const dict = await getDictionary(lang);
 
   const rawContent = (lang === "ko" && area.contentKo) ? area.contentKo : (area.content || "");
-  const scale = (lang === "ko" && area.scaleKo) ? area.scaleKo : area.scale;
   const sections = parseMarkdownSections(rawContent);
-  const currentLevelIndex = LEVELS.findIndex((level) => level.id === area.slug);
-  // The scale eyebrow and the handoff label name this tier, so they wear its ink. Both were
-  // --muted-foreground on all four pages, which left the first screen of every tier page with
-  // no chroma at all except a link, and that link is blue, i.e. DFT's colour on the MLFF,
-  // all-atom and meso pages. Literal strings so Tailwind compiles them.
-  // The h1 comes from MDX frontmatter and these links used to come from LEVELS.label, so the
-  // DFT page's forward link said "MLFF" while the MLFF page's back link to it said "Electronic
-  // Structure / DFT". One source for the page name; LEVELS.label stays as the instrument tab.
-  const neighbourTitle = (id: string) => {
-    const neighbour = getMultiscaleArea(id);
-    if (!neighbour) return id;
-    return lang === "ko" && neighbour.titleKo ? neighbour.titleKo : neighbour.title;
-  };
-  const tierInk = {
-    dft: "text-lv-dft-text",
-    mlff: "text-lv-mlff-text",
-    allatom: "text-lv-aa",
-    meso: "text-lv-meso",
-  }[area.slug] ?? "text-muted-foreground";
-  const previousLevel = currentLevelIndex > 0 ? LEVELS[currentLevelIndex - 1] : null;
-  const nextLevel = currentLevelIndex >= 0 && currentLevelIndex < LEVELS.length - 1
-    ? LEVELS[currentLevelIndex + 1]
-    : null;
-  const interactiveHref = currentLevelIndex >= 0
-    ? `/${lang}/multiscale?step=${globalStepFromLevel(currentLevelIndex, 0)}`
-    : `/${lang}/multiscale`;
-  const handoff = lang === "ko"
-    ? {
-        label: "멀티스케일 연결",
-        sequence: "전자 → 학습한 힘 → 원자 운동 → 집단 운동",
-        previous: "이전 방법",
-        next: "다음 방법",
-      }
-    : {
-        label: "ACROSS SCALES",
-        sequence: "electrons → learned forces → atom-level motion → collective motion",
-        previous: "Previous method",
-        next: "Next method",
-      };
+  const usedTerms = lang === "ko" ? new Set<string>() : undefined;
 
   return (
-    <div className="py-16 sm:py-20">
-      <div className="mx-auto max-w-6xl px-6 sm:px-8">
-        {/* The one way back, and it lands on this tier's own step of the instrument. A second
-            link in the handoff block below went to the same place under a different name. */}
-        <Link
-          href={interactiveHref}
-          className="inline-flex items-center gap-1.5 py-2 text-sm text-accent-ink underline decoration-1 underline-offset-[3px] transition-colors hover:text-primary"
-        >
-          <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
-          {dict.common.backToMultiscale}
-        </Link>
+    <>
+      <Lesson tier={slug} lang={lang} text={LESSON_TEXT[slug][lang]}>
+        <LessonTabs tier={slug} lang={lang} />
+      </Lesson>
 
-        {/* Title block */}
-        <header className="mt-8">
-          {scale && (
-            <p className={`type-mono-meta text-[12px] ${tierInk}`}>
-              {scale}
-            </p>
-          )}
-          <h1 className="type-display mt-3 max-w-3xl text-3xl text-foreground sm:text-4xl">
-            {lang === "ko" && area.titleKo ? area.titleKo : area.title}
-          </h1>
-          <p className="type-lead mt-4 max-w-2xl break-keep leading-relaxed text-muted-foreground [text-wrap:pretty]">
-            {lang === "ko" && area.shortDescriptionKo ? area.shortDescriptionKo : area.shortDescription}
-          </p>
-        </header>
+      <PageContainer className="pt-16">
+        <h2 className="text-section text-foreground">
+          {lang === "ko" && area.titleKo ? area.titleKo : area.title}
+        </h2>
+
+        <div className="mt-8 space-y-10">
+          {sections.map((section) => {
+            // Citation lines are bibliographic records, so they carry no term glosses.
+            const isReferences = /^(Related Publications|관련 논문)$/.test(section.title);
+            return (
+              <section key={section.title}>
+                <h3 className="text-entry text-foreground">{section.title}</h3>
+                <div className="mt-2 max-w-[42rem] break-keep text-body text-foreground max-md:[&_rt]:hidden">
+                  {renderMarkdownBody(
+                    section.body,
+                    isReferences ? undefined : lang,
+                    isReferences ? undefined : usedTerms,
+                  )}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+
+        <div className="mt-16">
+          <TierSpecimens tier={slug} lang={lang} />
+        </div>
 
         <nav
-          className="mt-8 border-y border-border py-4"
-          aria-label={lang === "ko" ? "멀티스케일 방법 연결" : "Multiscale method handoff"}
+          className="mt-12 flex flex-wrap justify-between gap-x-6 text-body text-foreground"
+          aria-label={lang === "ko" ? "이전 방법과 다음 방법" : "Previous and next methods"}
         >
-          <div>
-            <p className={`type-mono-meta text-[11px] ${tierInk}`}>{handoff.label}</p>
-            <p className="mt-1 text-sm text-foreground">{handoff.sequence}</p>
-          </div>
-          {(previousLevel || nextLevel) && (
-            <div className="mt-4 grid gap-2 border-t border-border pt-3 sm:grid-cols-2 sm:gap-6">
-              {previousLevel ? (
-                <Link
-                  href={`/${lang}/multiscale/${previousLevel.id}`}
-                  className="type-mono-meta inline-flex min-h-6 min-w-0 items-center truncate text-xs text-accent-ink underline decoration-1 underline-offset-[3px] transition-colors hover:text-primary"
-                >
-                  ← {handoff.previous}: {neighbourTitle(previousLevel.id)}
-                </Link>
-              ) : <span />}
-              {nextLevel ? (
-                <Link
-                  href={`/${lang}/multiscale/${nextLevel.id}`}
-                  className="type-mono-meta inline-flex min-h-6 min-w-0 items-center truncate text-left text-xs text-accent-ink underline decoration-1 underline-offset-[3px] transition-colors hover:text-primary sm:justify-end sm:text-right"
-                >
-                  {handoff.next}: {neighbourTitle(nextLevel.id)} →
-                </Link>
-              ) : <span />}
-            </div>
-          )}
+          {[-1, 1].map((offset) => {
+            const id = LEVELS[LEVELS.findIndex((level) => level.id === slug) + offset]?.id;
+            const neighbour = id && getMultiscaleArea(id);
+            if (!neighbour) return null;
+            return (
+              <Link
+                key={id}
+                href={`/${lang}/multiscale/${id}`}
+                rel={offset < 0 ? "prev" : "next"}
+                className={`link inline-flex min-h-12 items-center ${offset < 0 ? "" : "ml-auto text-right"}`}
+              >
+                {dict.multiscale[offset < 0 ? "previous" : "next"]}{" "}
+                {lang === "ko" && neighbour.titleKo ? neighbour.titleKo : neighbour.title}
+              </Link>
+            );
+          })}
         </nav>
-
-        {/* Double rule closes the title block (content-page masthead) */}
-        <div className="mt-10 h-[3px] border-y border-border-strong" aria-hidden="true" />
-
-        {isSpecimenTier(area.slug) && (
-          <div className="mt-12">
-            <TierSpecimens tier={area.slug} lang={lang} />
-          </div>
-        )}
-
-
-        {/* Document sections — margin-column grid */}
-        <div className="mt-6">
-          {(() => {
-            const usedTerms = lang === "ko" ? new Set<string>() : undefined;
-            return sections.map((section, i) => {
-              // Citation lines are bibliographic records, so they carry no term glosses.
-              const isReferences = /^(Related Publications|관련 논문)$/.test(section.title);
-              return (
-                <section
-                  key={section.title}
-                  className={`grid grid-cols-1 gap-x-6 gap-y-3 py-10 md:grid-cols-12 ${
-                    i > 0 ? "border-t border-border" : ""
-                  }`}
-                >
-                  <h2 className="type-heading text-lg text-foreground md:col-span-3">
-                    {section.title}
-                  </h2>
-                  <div className={`${lang === "ko" ? "max-w-[34rem]" : "max-w-[65ch]"} break-keep leading-relaxed text-muted-foreground md:col-span-9`}>
-                    {renderMarkdownBody(
-                      section.body,
-                      isReferences ? undefined : lang,
-                      isReferences ? undefined : usedTerms,
-                    )}
-                  </div>
-                </section>
-              );
-            });
-          })()}
-        </div>
-      </div>
-    </div>
+      </PageContainer>
+    </>
   );
 }

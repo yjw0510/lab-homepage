@@ -312,7 +312,7 @@ export const EQUATIONS: Record<string, EquationSet> = {
         { latex: "+" },
         { latex: "\\sum_{\\substack{i<j\\\\r_{ij}<r_c}}^{\\prime}A\\exp[-r_{ij}^2/(2\\sigma^2)]", termId: "Ugauss" },
       ],
-      ariaLabel: "A teaching model combines chain shape with smooth interactions between nonbonded beads.",
+      ariaLabel: "The energy of the bead model is the sum of the bond and angle terms along each chain and a smooth interaction between nonbonded beads.",
     },
     subs: [],
   },

@@ -12,17 +12,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
+import { CONTENT_ROUTES, INSTRUMENT_ROUTE, SCENES, VIEWPORTS, routeSlug } from "./qa/sceneCatalog.mjs";
 
 const BASE = process.env.BASE ?? "http://localhost:3000";
 const OUT = process.env.OUT
   ?? ".superloopy/sessions/20260804-visual-code-audit/evidence/probes/CLIPPING.md";
 
-const VIEWPORTS = { mobile: { width: 390, height: 844 }, desktop: { width: 1440, height: 900 } };
-const ROUTES = ["", "/people", "/publications", "/research-topics", "/news", "/funding", "/contact",
-                "/multiscale/dft", "/multiscale/mlff", "/multiscale/allatom", "/multiscale/meso",
-                "/publications/2025-acetic-acid-scw-mlip"];
-const SCENES = [["dft", 0], ["dft", 1], ["mlff", 0], ["mlff", 1],
-                ["allatom", 0], ["allatom", 1], ["meso", 0], ["meso", 1]];
+const { mobile, desktop } = VIEWPORTS;
 
 /** A slice this thin is antialiasing or a rounding edge, not lost content. */
 const TOLERANCE = 1.5;
@@ -121,13 +117,13 @@ const browser = await chromium.launch({
 
 const rows = [];
 for (const theme of ["dark", "light"]) {
-  for (const [vpName, viewport] of Object.entries(VIEWPORTS)) {
+  for (const [vpName, viewport] of Object.entries({ mobile, desktop })) {
     const ctx = await browser.newContext({ viewport });
     await ctx.addInitScript((t) => { try { localStorage.setItem("theme", t); } catch { /* pre-nav */ } }, theme);
     for (const lang of ["en", "ko"]) {
-      for (const route of ROUTES) {
+      for (const route of CONTENT_ROUTES) {
         const page = await ctx.newPage();
-        const id = `${theme}-${vpName}-${lang}-${(route || "/home").replace(/\//g, "_").replace(/^_/, "")}`;
+        const id = `${theme}-${vpName}-${lang}-${routeSlug(route)}`;
         try {
           await page.goto(`${BASE}/${lang}${route}`, { waitUntil: "domcontentloaded", timeout: 60000 });
           await page.waitForTimeout(3500);
@@ -137,9 +133,9 @@ for (const theme of ["dark", "light"]) {
       }
       const page = await ctx.newPage();
       try {
-        await page.goto(`${BASE}/${lang}/multiscale`, { waitUntil: "domcontentloaded", timeout: 60000 });
+        await page.goto(`${BASE}/${lang}${INSTRUMENT_ROUTE}`, { waitUntil: "domcontentloaded", timeout: 60000 });
         await page.waitForFunction(() => typeof window.__multiscaleDebug?.jumpToScene === "function", undefined, { timeout: 60000 });
-        for (const [level, step] of SCENES) {
+        for (const { level, step } of SCENES) {
           await page.evaluate(([l, s]) => window.__multiscaleDebug.jumpToScene(l, s, 0.8), [level, step]);
           await page.waitForTimeout(5000);
           const id = `${theme}-${vpName}-${lang}-scene-${level}${step}`;

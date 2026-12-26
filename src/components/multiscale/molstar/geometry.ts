@@ -34,3 +34,22 @@ export function trimBondEndpoints(
     ],
   };
 }
+
+export function centerPoints(points: number[][]) {
+  const center = [0, 0, 0];
+  if (points.length === 0) return { center, points: [] as number[][] };
+
+  points.forEach(([x, y, z]) => {
+    center[0] += x;
+    center[1] += y;
+    center[2] += z;
+  });
+  center[0] /= points.length;
+  center[1] /= points.length;
+  center[2] /= points.length;
+
+  return {
+    center,
+    points: points.map(([x, y, z]) => [x - center[0], y - center[1], z - center[2]]),
+  };
+}

@@ -9,7 +9,7 @@ export type Locale = keyof typeof dictionaries;
 export const locales: Locale[] = ["en", "ko"];
 
 export const hasLocale = (locale: string): locale is Locale =>
-  locale in dictionaries;
+  Object.hasOwn(dictionaries, locale);
 
 export const getDictionary = async (locale: Locale) => dictionaries[locale]();
 

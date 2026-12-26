@@ -3,28 +3,35 @@
 import { useEffect, useState } from "react";
 import { scaleLinear } from "d3-scale";
 import { withBasePath } from "@/lib/basePath";
-import { PlotContainer, PLOT_COLORS } from "./PlotContainer";
+import { LINE } from "@/lib/lineWeight";
+import {
+  COORDINATION_COLORS,
+  ELECTROLYTE_JSON_PATH,
+  type CoordinationSummary,
+} from "../allatom/electrolyteData";
+import {
+  pixelCentre,
+  PLOT_CAP_HALF,
+  PLOT_COLORS,
+  PLOT_TICK,
+  PlotContainer,
+  plotTextWidth,
+} from "./PlotContainer";
 
 /**
  * One observable, as it comes out of the run: how often each coordination number turns up, and
  * where the mean sits among them.
  *
- * Subordinate to the canvas beside it, so it is drawn small and quiet. It is also the only
- * place the three colours the scene paints the ions with are named, which is why the bars carry
- * those colours rather than one neutral fill.
- *
  * Bars run horizontally. Upright, the 76 % column left more than half the panel as empty sky
- * above the 18 % and 5 % bars, and the mean annotation landed on top of the tallest bar's own
- * label. Lying down, the long bar is simply long.
+ * above the 18 % and 5 % bars. Lying down, the long bar is simply long.
  *
- * The mean is printed rather than drawn. On a count axis 3.83 falls five sixths of the way from
- * the third row to the fourth, so any rule at that position lies across the 76 % bar and its
- * label, which is where the upright version's collision reappeared.
+ * The counts stand between two rules. The left one is the count axis, with a tick for each count
+ * on its inner face and the mean pointing at its outer face, so the pointer reads on the same
+ * scale as the bars without crossing one: 3.83 lies inside the 76 % bar's own thickness. The
+ * right one is the range each colour stands for, and the bars grow out of it.
  *
- * The three bands are labelled directly on the bars they belong to rather than in a legend
- * strip. The bands are contiguous blocks of rows, so their identity is spatially fixed and a
- * detached key only adds eye travel and a fourth row of text. No grid; the baseline the bars
- * start from is the only rule drawn.
+ * Each band is named on the bar carrying nearly all of it rather than in a legend strip, because
+ * its rows are contiguous and a detached key only adds eye travel.
  */
 
 /**
@@ -33,23 +40,23 @@ import { PlotContainer, PLOT_COLORS } from "./PlotContainer";
  * names are the intervals themselves, so they need no translating and read as the axis does.
  */
 export const BANDS = [
-  { max: 3, color: "#2dd4bf", label: 3, name: "≤ 3" },
-  { max: 4, color: "#facc15", label: 4, name: "4" },
-  { max: Infinity, color: "#f472d0", label: 5, name: "≥ 5" },
+  { max: 3, color: COORDINATION_COLORS[0], label: 3, name: "≤ 3" },
+  { max: 4, color: COORDINATION_COLORS[1], label: 4, name: "4" },
+  { max: Infinity, color: COORDINATION_COLORS[2], label: 5, name: "≥ 5" },
 ] as const;
 
 const bandOf = (count: number) => BANDS.findIndex((band) => count <= band.max);
 
-interface Coordination {
-  criterionNm: number;
-  mean: number;
-  blockError: number;
-  histogram: number[];
-  ionFrames: number;
-}
+/** Largest odd whole number up to `value`. A row and a bar of odd height share a middle pixel
+ *  with the 1px tick between them. */
+const oddFloor = (value: number) => 2 * Math.floor((value - 1) / 2) + 1;
+
+/** Bar thickness as a share of the distance between two ticks. */
+const BAR_SHARE = 0.65;
+const POINTER = { length: 6, half: 4 };
 
 // Drawn if the asset has not arrived yet, from the same run, so the shape never jumps.
-const FALLBACK: Coordination = {
+const FALLBACK: CoordinationSummary = {
   criterionNm: 0.28,
   mean: 3.83,
   blockError: 0.018,
@@ -64,15 +71,15 @@ export function AllAtomCoordinationPlot({
   accentColor: string;
   lang?: string;
 }) {
-  const [data, setData] = useState<Coordination>(FALLBACK);
+  const [data, setData] = useState<CoordinationSummary>(FALLBACK);
 
   useEffect(() => {
-    fetch(withBasePath("/data/multiscale/allatom/electrolyte.json"))
+    fetch(withBasePath(ELECTROLYTE_JSON_PATH))
       .then((response) => response.json())
       .then((next) => {
         const coordination = next?.coordination;
         if (Array.isArray(coordination?.histogram) && typeof coordination?.mean === "number") {
-          setData(coordination as Coordination);
+          setData(coordination as CoordinationSummary);
         }
       })
       .catch(() => {});
@@ -89,81 +96,138 @@ export function AllAtomCoordinationPlot({
   return (
     <PlotContainer
       ariaLabel={ko
-        ? "각 이온 주변에 있는 산소 원자 수의 분포와 평균"
-        : "Distribution and average number of oxygen atoms around each ion"}
+        ? "리튬 이온 주변에 있는 산소 원자 수의 분포와 평균"
+        : "Distribution and average number of oxygen atoms around each lithium ion"}
       aspectRatio={0.46}
       minHeight={150}
       maxHeight={192}
     >
-      {({ height, innerWidth, innerHeight, margin, font }) => {
-        const rowHeight = innerHeight / counts.length;
-        // Every label sits outside its bar, so the right gutter is measured from the longest one
-        // rather than guessed. Set by a fixed multiple it was too narrow, and the label for the
-        // 76 % bar had to be pushed inside it, where it read as a different kind of annotation
-        // from the others and crowded the bar's own end.
+      {({ width, height, font }) => {
         const labelFor = (count: number) => {
           const band = BANDS[bandOf(count)];
-          const value = band.label === count
+          const named = band.label === count;
+          const value = named
             ? counts.filter((c) => bandOf(c) === bandOf(count)).reduce((sum, c) => sum + share(c), 0)
             : share(count);
-          const name = band.label === count ? band.name : null;
-          return [value >= 0.01 ? `${Math.round(value * 100)}%` : null, name].filter(Boolean).join("  ");
+          return {
+            value: value >= 0.01 ? `${Math.round(value * 100)}%` : "",
+            name: named ? band.name : "",
+          };
         };
-        // Hangul occupies a full em, latin and digits roughly half of one.
-        const textWidth = (text: string) => [...text]
-          .reduce((sum, glyph) => sum + (/[\u3131-\uD79D]/.test(glyph) ? 1 : 0.55), 0) * font.tick;
-        const gutterLeft = font.tick * 1.4;
-        const gutterRight = Math.max(...counts.map((c) => textWidth(labelFor(c)))) + font.tick * 0.9;
-        const x = scaleLinear().domain([0, widest]).range([0, innerWidth - gutterLeft - gutterRight]);
-        const y = (count: number) => (count - counts[0] + 0.5) * rowHeight;
-        const barHeight = rowHeight * 0.6;
+        const labelWidth = (count: number) => {
+          const label = labelFor(count);
+          return plotTextWidth(label.value + label.name, font.annotation) + (label.name ? font.annotation / 2 : 0);
+        };
+
+        // Columns from the left: the mean and its pointer, the count axis and its ticks, the
+        // counts, the band ranges, the bars, and the longest bar's label.
+        const meanText = `${ko ? "평균" : "mean"} ${data.mean.toFixed(1)}`;
+        const axisX = Math.ceil(
+          plotTextWidth(meanText, font.annotation) + PLOT_TICK.gap + POINTER.length,
+        );
+        const countX = axisX + LINE.thin + PLOT_TICK.minor + PLOT_TICK.gap;
+        const rangeX = Math.ceil(countX + plotTextWidth(String(last), font.tick) + PLOT_TICK.gap);
+        const barX = rangeX + LINE.strong;
+        const labelGap = font.annotation * 0.45;
+        const x = scaleLinear()
+          .domain([0, widest])
+          .range([0, width - barX - labelGap - Math.max(...counts.map(labelWidth))]);
+
+        const caption = ko ? "리튬 이온의 비율" : "Share of lithium ions";
+        const axisBlock = Math.ceil(
+          LINE.thin + PLOT_TICK.major + PLOT_TICK.gap + 2 * PLOT_CAP_HALF * font.tick + 8 + font.annotation,
+        );
+        const rowHeight = oddFloor((height - axisBlock) / counts.length);
+        const barHeight = oddFloor(rowHeight * BAR_SHARE);
+        const y = (count: number) => (count - first + 0.5) * rowHeight;
+        const rowsEnd = counts.length * rowHeight;
+
+        // The share axis closes on the first ten-percent step past the longest bar. Its zero tick
+        // carries the band ranges on down, so it is as wide as they are.
+        const steps = Array.from({ length: Math.ceil(widest * 10) + 1 }, (_, i) => ({
+          percent: i * 10,
+          x: i === 0 ? rangeX + LINE.strong / 2 : pixelCentre(barX + x(i / 10)),
+        }));
+        const lastStep = steps[steps.length - 1];
+        const ticks = (every20: boolean) =>
+          steps
+            .filter(({ percent }) => percent > 0 && (percent % 20 === 0) === every20)
+            .map((step) =>
+              `M${step.x} ${rowsEnd + LINE.thin}v${every20 ? PLOT_TICK.major : PLOT_TICK.minor}`)
+            .join("");
+
         return {
           svg: (
-            <g transform={`translate(${margin.left},${margin.top})`}>
+            <g>
+              <path
+                d={`M${axisX + LINE.thin / 2} ${y(first) - LINE.thin / 2}V${y(last) + LINE.thin / 2}`}
+                stroke={PLOT_COLORS.axis} strokeWidth={LINE.thin} />
+              <path
+                d={counts.map((count) => `M${axisX + LINE.thin} ${y(count)}h${PLOT_TICK.minor}`).join("")}
+                stroke={PLOT_COLORS.axis} strokeWidth={LINE.thin} />
+              {/* The mean on the count axis, its tip on the axis's outer face. */}
+              <path
+                d={`M${axisX} ${y(data.mean)}l${-POINTER.length} ${-POINTER.half}v${2 * POINTER.half}z`}
+                fill={accentColor} />
+              <text x={0} y={y(data.mean) + PLOT_CAP_HALF * font.annotation}
+                    fontSize={font.annotation} fontWeight={600} fill={accentColor}>
+                {meanText}
+              </text>
+
+              {BANDS.map((band, index) => {
+                const rows = counts.filter((count) => bandOf(count) === index);
+                return rows.length ? (
+                  <rect key={band.name} x={rangeX} y={(rows[0] - first) * rowHeight}
+                        width={LINE.strong} height={rows.length * rowHeight} fill={band.color} />
+                ) : null;
+              })}
+
               {counts.map((count) => {
-                const value = share(count);
-                const band = BANDS[bandOf(count)];
-                const width = Math.max(1.5, x(value));
                 const label = labelFor(count);
+                // Counts seen in under one frame in a hundred still show that they occur.
+                const barWidth = Math.max(LINE.strong, x(share(count)));
                 return (
                   <g key={count}>
-                    <text x={gutterLeft - font.tick * 0.55} y={y(count) + font.tick * 0.36}
-                          textAnchor="end" fontSize={font.tick} fill={PLOT_COLORS.text} opacity={0.75}>
+                    <text x={countX} y={y(count) + PLOT_CAP_HALF * font.tick}
+                          className="type-mono-meta" fontSize={font.tick} fill={PLOT_COLORS.axisLabel}>
                       {count}
                     </text>
-                    <rect x={gutterLeft} y={y(count) - barHeight / 2} width={width}
-                          height={barHeight} fill={band.color} opacity={0.92} />
-                    {label ? (
-                      <text x={gutterLeft + width + font.tick * 0.45} y={y(count) + font.tick * 0.36}
-                            fontSize={font.tick} fill={PLOT_COLORS.text} opacity={0.85}>
-                        {label}
+                    <rect x={barX} y={y(count) - barHeight / 2} width={barWidth}
+                          height={barHeight} fill={BANDS[bandOf(count)].color} />
+                    {label.value ? (
+                      <text x={barX + barWidth + labelGap} y={y(count) + PLOT_CAP_HALF * font.annotation}
+                            fontSize={font.annotation} fill={PLOT_COLORS.axisLabel}>
+                        <tspan fontWeight={600}>{label.value}</tspan>
+                        <tspan dx={font.annotation / 2}>{label.name}</tspan>
                       </text>
                     ) : null}
                   </g>
                 );
               })}
 
-              {/* The only rule on the panel: what the bars are measured from. */}
-              <line x1={gutterLeft} y1={0} x2={gutterLeft} y2={innerHeight}
-                    stroke={PLOT_COLORS.axis} strokeWidth={1} />
+              <path d={`M${rangeX} ${rowsEnd + LINE.thin / 2}H${lastStep.x + LINE.thin / 2}`}
+                    stroke={PLOT_COLORS.axis} strokeWidth={LINE.thin} />
+              <path d={`M${steps[0].x} ${rowsEnd + LINE.thin}v${PLOT_TICK.major}`}
+                    stroke={PLOT_COLORS.axis} strokeWidth={LINE.strong} />
+              <path d={ticks(false)} stroke={PLOT_COLORS.axis} strokeWidth={LINE.hair} />
+              <path d={ticks(true)} stroke={PLOT_COLORS.axis} strokeWidth={LINE.thin} />
+              {steps.map((step) =>
+                step.percent % 20 === 0 ? (
+                  <text key={step.percent} x={step.x}
+                        y={rowsEnd + LINE.thin + PLOT_TICK.major + PLOT_TICK.gap + 2 * PLOT_CAP_HALF * font.tick}
+                        textAnchor="middle" className="type-mono-meta" fontSize={font.tick}
+                        fill={PLOT_COLORS.axisLabel}>
+                    {step.percent}{step === lastStep ? "%" : ""}
+                  </text>
+                ) : null)}
             </g>
           ),
           overlays: [
+            // The share axis's title. It does not repeat the criterion the provenance block states.
             {
-              x: margin.left,
-              y: margin.top - font.annotation * 0.45,
-              text: `${ko ? "평균" : "mean"} ${data.mean.toFixed(1)}`,
-              align: "start" as const,
-              color: accentColor,
-              fontSize: font.annotation,
-            },
-            // One line, and it does not repeat the criterion the provenance block above states.
-            {
-              x: margin.left,
-              y: height - font.annotation * 0.45,
-              text: ko
-                ? "전체 궤적에서 나타난 비율"
-                : "Share of sampled frames",
+              x: Math.min(rangeX, width - plotTextWidth(caption, font.annotation)),
+              y: rowsEnd + axisBlock - font.annotation / 2,
+              text: caption,
               align: "start" as const,
               color: PLOT_COLORS.axisLabel,
               fontSize: font.annotation,

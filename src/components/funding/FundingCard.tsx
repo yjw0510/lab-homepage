@@ -1,57 +1,37 @@
+import { plainDashes } from "@/lib/utils";
 import type { FundingGrant } from "../../../data/funding";
 
-/* Periods in data/funding.ts use en-dashes; render them as plain hyphens. */
-function plainDashes(s: string) {
-  return s.replace(/[\u2013\u2014]/g, "-");
-}
+const ROLE: Record<FundingGrant["role"], Record<"en" | "ko", string>> = {
+  PI: { en: "Principal Investigator", ko: "연구책임자" },
+  "Co-PI": { en: "Co-Principal Investigator", ko: "공동연구책임자" },
+  "Co-I": { en: "Co-Investigator", ko: "공동연구자" },
+  Participant: { en: "Participating Researcher", ko: "참여연구자" },
+};
 
+/** A grant: its name, the part of the PI in it, and its period. The agency has a line where the name of
+ *  the grant does not already begin with it. */
 export function FundingCard({
   grant,
   lang,
+  heading: Heading,
 }: {
   grant: FundingGrant;
   lang: string;
+  heading: "h2" | "h3";
 }) {
   const ko = lang === "ko";
-  const title = ko && grant.titleKo ? grant.titleKo : grant.title;
-  const agency = ko && grant.agencyKo ? grant.agencyKo : grant.agency;
-  const period = ko && grant.periodKo ? grant.periodKo : grant.period;
-  const role = ko
-    ? {
-        PI: "연구책임자",
-        "Co-PI": "공동연구책임자",
-        "Co-I": "공동연구자",
-        Participant: "참여연구자",
-      }[grant.role]
-    : {
-        PI: "Principal Investigator",
-        "Co-PI": "Co-Principal Investigator",
-        "Co-I": "Co-Investigator",
-        Participant: "Participating Researcher",
-      }[grant.role];
+  const title = (ko && grant.titleKo) || grant.title;
+  const agency = (ko && grant.agencyKo) || grant.agency;
+  const period = (ko && grant.periodKo) || grant.period;
 
   return (
-    <div className="grid grid-cols-1 gap-x-8 gap-y-2 border-t border-border py-5 md:grid-cols-12">
-      <div className="type-mono-meta text-[12px] text-accent-ink md:col-span-3">
-        {plainDashes(period)}
-      </div>
-      <div className="md:col-span-9">
-        <h3 className="type-heading leading-relaxed text-foreground">{title}</h3>
-        <p className="mt-1 text-sm text-muted-foreground">{agency}</p>
-        <p className="type-mono-meta mt-2 text-[12px] text-muted-foreground">
-          {role}
-        </p>
-        {grant.amount && (
-          <p className="type-mono-meta mt-1 text-[12px] text-muted-foreground">
-            {grant.amount}
-          </p>
-        )}
-        {grant.description && (
-          <p className="mt-3 text-sm leading-relaxed text-foreground">
-            {grant.description}
-          </p>
-        )}
-      </div>
-    </div>
+    <section>
+      <Heading className="text-entry">{title}</Heading>
+      {!title.startsWith(agency) && <p className="mt-1">{agency}</p>}
+      <p className="mt-1">
+        {[ROLE[grant.role][ko ? "ko" : "en"], grant.amount, plainDashes(period)].filter(Boolean).join(", ")}
+      </p>
+      {grant.description && <p className="mt-2">{grant.description}</p>}
+    </section>
   );
 }

@@ -5,7 +5,8 @@ import type { ScrollState } from "../scrollState";
 import { CHOREOGRAPHY } from "../levelData";
 import { useDNAAssets, type DNAAssetMode } from "./useDNAAssets";
 import { Page2Morph } from "./pages/Page2Morph";
-import { Page6Settle, type CollectiveBounds } from "./pages/Page6Settle";
+import { Page6Settle } from "./pages/Page6Settle";
+import type { CollectiveBounds } from "./collectiveBounds";
 
 const MESO_SCENE_ASSETS: Record<string, DNAAssetMode> = {
   M5_collective: "collective",

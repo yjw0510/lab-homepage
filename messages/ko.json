@@ -12,48 +12,37 @@
     "skipToContent": "본문 바로가기"
   },
   "topics": {
+    "headline": "분자와 입자가 어떻게 모여 구조를 이루고, 움직이고, 반응하는지 연구합니다.",
     "title": "연구 주제",
-    "subtitle": "분자 시뮬레이션과 이론, 머신러닝으로 화학 반응을 추적하고, 분자의 움직임과 배열이 나노 입자, 고분자, 수용액, 유리, 겔의 성질을 어떻게 정하는지 연구합니다."
+    "subtitle": "액체와 고분자, 유리에서 분자가 어떻게 움직이고 배열되는지, 화학 반응이 어떤 경로로 진행되는지 연구합니다. 이를 위해 분자 시뮬레이션과 이론, 머신러닝을 사용합니다."
   },
   "home": {
     "exploreMultiscale": "연구 주제 보기",
     "joinLab": "연구실 참여",
     "recentPublications": "최근 논문",
-    "recentPublicationsSubtitle": "밑줄은 제1저자, 별표(*)는 교신저자입니다.",
-    "viewAllPublications": "전체 논문 보기",
-    "labNews": "연구실 소식",
-    "labNewsSubtitle": "",
-    "allNews": "소식 전체 보기"
+    "viewAllPublications": "전체 논문 보기"
   },
   "multiscale": {
     "title": "멀티스케일",
-    "subtitle": "반응 중에 일어나는 전자의 변화부터 재료의 성질을 좌우하는 집단 운동까지, 연구 질문에 맞는 계산 해상도를 고릅니다.",
-    "learnMore": "자세히 보기"
+    "learnMore": "자세히 보기",
+    "previous": "이전",
+    "next": "다음"
   },
   "publications": {
     "title": "논문",
-    "subtitle": "분자 모델링과 연성물질, 용액 화학에 관한 논문과 리뷰입니다.",
-    "filterByYear": "연도 선택",
+    "subtitle": "연성물질과 액체, 화학 반응에 관한 논문과 리뷰입니다.",
     "filterByTag": "주제 선택",
-    "allYears": "전체 연도",
     "allTags": "전체 주제",
-    "noResults": "선택한 필터에 맞는 논문이 없습니다.",
-    "preprint": "프리프린트",
-    "authorKey": "밑줄은 제1저자, 별표(*)는 교신저자입니다.",
-    "summaryHeading": "요약",
-    "publishedTitle": "게재 논문",
-    "topicLabels": {
-      "self-assembly": "자기조립",
-      "polymer-simulation": "고분자 분자 모사",
-      "aqueous-solution": "수용액 화학",
-      "reaction-mlff": "화학 반응",
-      "ab-initio": "제일원리 계산",
-      "glass": "유리 동역학",
-      "hydrogel": "하이드로겔",
-      "misc": "공동 연구"
+    "readPaper": "원문 보기",
+    "abInitio": "제일원리 계산",
+    "other": "기타",
+    "details": {
+      "volume": "권",
+      "issue": "호",
+      "pages": "쪽"
     },
     "manuscripts": {
-      "title": "진행 중인 연구",
+      "title": "투고했거나 준비 중인 논문",
       "workingTitle": "가제",
       "status": {
         "underReview": "심사 중",
@@ -64,30 +53,28 @@
   },
   "people": {
     "title": "구성원",
-    "subtitle": "Yu Lab에서 분자 모델링을 연구하는 사람들을 소개합니다.",
-    "pi": "연구책임자",
+    "subtitle": "Yu Lab은 유지웅 교수가 이끄는 전산화학 연구실입니다.",
     "labMembers": "연구실 구성원",
     "noMembers": "연구실은 2026년 3월에 문을 열었으며 대학원생과 학부 연구생을 모집하고 있습니다.",
-    "joinLink": "연구실 참여"
+    "joinLink": "모집 안내"
   },
   "news": {
     "title": "소식",
     "subtitle": "연구실 공지와 연구 소식, 모집 정보를 전합니다.",
-    "noNews": "아직 소식이 없습니다."
+    "noNews": "아직 소식이 없습니다.",
+    "published": "{journal}에 논문이 실렸습니다."
   },
   "funding": {
     "title": "연구비",
-    "subtitle": "연구실 연구를 지원하는 과제입니다.",
     "active": "진행 중",
     "completed": "완료",
-    "noGrants": "연구비 정보를 곧 업데이트할 예정입니다."
+    "noGrants": "등록된 연구비 과제가 없습니다."
   },
   "contact": {
     "title": "연락처",
-    "subtitle": "연구실 위치와 연락 방법, 지원 절차를 안내합니다.",
-    "location": "위치",
-    "email": "이메일",
-    "office": "연구실"
+    "subtitle": "Yu Lab은 아주대학교 원천관 218호에 있습니다. 대학원생과 학부 연구생 지원은 이메일로 받습니다.",
+    "copyEmail": "이메일 주소 복사",
+    "copied": "복사했습니다"
   },
   "cv": {
     "title": "이력서",
@@ -99,22 +86,16 @@
     "professional": "학회 활동"
   },
   "recruitment": {
-    "title": "연구실 참여 안내",
-    "msPhdLabel": "석·박사과정",
+    "msPhdLabel": "석사과정과 박사과정",
     "msPhdStatus": "모집 중",
     "postdocLabel": "박사후연구원",
-    "postdocStatus": "곧 모집 예정",
+    "postdocStatus": "모집 예정",
     "undergradLabel": "학부 연구생",
-    "undergradStatus": "상시 지원 환영",
-    "howToApply": "지원 방법",
-    "howToApplyText": "CV에 관심 있는 연구 질문을 짧게 덧붙여 보내 주세요. 그 질문과 맞닿은 연구실 논문이 있다면 함께 알려 주세요. 전산화학 입문자도 환영합니다.",
-    "undergradApplyText": "간단한 자기소개와 배우거나 연구해 보고 싶은 내용을 보내 주세요. 면담에서 시작하기 좋은 프로젝트를 함께 찾습니다. 시뮬레이션과 코딩 입문자도 환영합니다.",
+    "undergradStatus": "상시 모집",
+    "howToApplyText": "어떤 연구를 해 보고 싶은지 짧게 적어 이력서와 함께 이메일로 보내 주세요. 연구실 논문 가운데 관심 있는 것이 있으면 제목도 알려 주세요. 전산화학 입문자도 환영합니다.",
+    "undergradApplyText": "배우거나 연구해 보고 싶은 내용을 간단한 자기소개와 함께 이메일로 보내 주세요. 첫 프로젝트는 면담에서 함께 정합니다. 시뮬레이션이나 코딩을 처음 배우는 학생도 환영합니다.",
     "fields": "관련 전공",
     "fieldsText": "화학, 화학공학, 물리학, 재료과학, 컴퓨터과학 등"
-  },
-  "footer": {
-    "quickLinks": "바로가기",
-    "contact": "연락처"
   },
   "common": {
     "backTo": "돌아가기",

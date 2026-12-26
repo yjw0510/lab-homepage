@@ -1,151 +1,189 @@
 "use client";
 
-import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
-import type { ResearchTopic } from "@/types/topic";
-import type { Publication } from "@/types/publication";
-import { getPublicationsForTopic, getTopicsForPublication } from "@/lib/topics";
-import { renderMarkdownBody } from "@/lib/markdown";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { keepCompounds } from "@/components/publications/keepCompounds";
+import { renderMarkdownBody } from "@/lib/markdown";
+import { cn } from "@/lib/utils";
+import type { PublicationSummary } from "@/types/publication";
+import type { ResearchTopic, TopicPapers } from "@/types/topic";
+import { keepPanelScroll } from "./openTopic";
+import { TopicPaperList } from "./TopicPaperList";
+import { TopicPicture } from "./TopicPicture";
+import { TopicStage } from "./stage/TopicStage";
 
 interface Props {
   topic: ResearchTopic;
   topics: ResearchTopic[];
-  publications: Publication[];
+  publications: PublicationSummary[];
+  topicPapers: TopicPapers;
   lang: string;
   onClose: () => void;
   onTopicSwitch: (id: string) => void;
 }
 
-export function TopicDrawerContent({
+/** A topic opened: its scenes over the whole window, its text and papers below them, and all topics
+ *  as the spines of a shelf. */
+export function TopicDrawerContent(props: Props) {
+  const { topic, lang, onClose } = props;
+  const ko = lang === "ko";
+  const reducedMotion = useReducedMotion();
+  return (
+    <div className="flex h-full flex-col xl:flex-row-reverse">
+      <div className="flex shrink-0">
+        <Spines {...props} />
+        <CloseButton ko={ko} onClose={onClose} className="xl:hidden" />
+      </div>
+      <AnimatePresence mode="wait" initial={false}>
+        {/* The scroll box is replaced together with its topic, so every topic starts at the top. */}
+        <motion.div
+          key={topic.id}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: reducedMotion ? 0 : 0.18 }}
+          className="min-h-0 min-w-0 grow overflow-y-auto"
+          data-panel-scroll
+          // Before the link acts: afterwards the history entry is no longer the panel's.
+          onClickCapture={(event) => {
+            if ((event.target as Element).closest("a")) keepPanelScroll(event.currentTarget.scrollTop);
+          }}
+        >
+          {/* The name of the topic shows under the scenes, so there is more to scroll to. */}
+          <div className="relative h-[calc(100dvh-3rem-clamp(1rem,31dvh-12rem,4.5rem))] min-h-[34rem] xl:h-[calc(100dvh-4.5rem)]">
+            <TopicStage id={topic.id} lang={lang} />
+            <CloseButton ko={ko} onClose={onClose} className="absolute right-3 top-3 z-10 bg-(--topic-ground) text-foreground max-xl:hidden" />
+          </div>
+          <TopicDetail {...props} />
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/** All topics, the open one widest: a shelf of spines at the right edge, a row at the top of a
+ *  narrow window. */
+function Spines({ topic, topics, lang, onTopicSwitch }: Props) {
+  const ko = lang === "ko";
+  return (
+    <nav aria-label={ko ? "연구 주제 목록" : "List of research topics"} className="grow">
+      <ul className="flex h-12 gap-px xl:h-full">
+        {topics.map((t) => {
+          const open = t.id === topic.id;
+          const name = ko ? t.shortKo : t.short;
+          return (
+            <li key={t.id} className={cn("min-w-0 basis-0 xl:basis-auto", open ? "grow-[1.8]" : "grow")}>
+              <button
+                type="button"
+                aria-current={open ? "true" : undefined}
+                aria-label={name}
+                onClick={() => onTopicSwitch(t.id)}
+                className="group/spine relative block h-full w-full cursor-pointer overflow-hidden text-foreground focus-visible:z-10 focus-visible:-outline-offset-4 xl:w-8"
+              >
+                <TopicPicture id={t.id} sizes="(min-width: 1280px) 160vh, 100vw" eager className="absolute inset-0 h-full w-full object-cover" />
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute inset-0 bg-(--topic-ground) transition-opacity",
+                    open ? "opacity-0" : "opacity-60 group-hover/spine:opacity-30",
+                  )}
+                />
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute inset-x-0 top-5 hidden items-center justify-start whitespace-nowrap text-[15px] font-[600] tracking-normal [writing-mode:vertical-rl] xl:flex",
+                    "text-shadow-[0_0_5px_var(--topic-ground),0_0_5px_var(--topic-ground)]",
+                  )}
+                >
+                  {name}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+function CloseButton({ ko, onClose, className }: { ko: boolean; onClose: () => void; className?: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClose}
+      className={cn(
+        "flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted active:text-foreground",
+        className,
+      )}
+      aria-label={ko ? "닫기" : "Close"}
+    >
+      <X className="h-5 w-5" strokeWidth={1.75} />
+    </button>
+  );
+}
+
+function TopicName({ title }: { title: string }) {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  // A reader who switches topics loses the button they pressed, so each topic takes the focus.
+  useEffect(() => headingRef.current?.focus({ preventScroll: true }), []);
+
+  return (
+    <h2
+      ref={headingRef}
+      tabIndex={-1}
+      className="type-heading flex h-18 items-center break-keep text-[1.375rem] leading-7 text-foreground outline-none! xl:text-[1.625rem]"
+    >
+      {title}
+    </h2>
+  );
+}
+
+function TopicDetail({
   topic,
   topics,
   publications,
+  topicPapers,
   lang,
-  onClose,
   onTopicSwitch,
 }: Props) {
-  const reducedMotion = useReducedMotion();
-  const title = lang === "ko" ? topic.titleKo : topic.title;
-  const description = lang === "ko" ? topic.descriptionKo : topic.description;
-
-  const topicPubs = getPublicationsForTopic(topic, publications, topics);
-
-  // Group by year descending
-  const byYear = new Map<number, Publication[]>();
-  for (const pub of topicPubs) {
-    const list = byYear.get(pub.year) ?? [];
-    list.push(pub);
-    byYear.set(pub.year, list);
-  }
-  const years = Array.from(byYear.keys()).sort((a, b) => b - a);
+  const ko = lang === "ko";
+  const papers = publications.filter((p) => topicPapers.slugs[topic.id].includes(p.slug));
 
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={topic.id}
-        initial={reducedMotion ? undefined : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={reducedMotion ? undefined : { opacity: 0 }}
-        transition={{ duration: 0.2 }}
-      >
-        {/* Title bar */}
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-border bg-background px-6 py-3">
-          <h2 className="type-heading truncate text-lg text-foreground">
-            {title}
-          </h2>
-          <button
-            onClick={onClose}
-            className="flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            aria-label={lang === "ko" ? "닫기" : "Close"}
-          >
-            <X className="h-5 w-5" strokeWidth={1.75} />
-          </button>
+    <div className="px-6 pb-16 max-md:px-5 xl:px-10">
+      <TopicName title={ko ? topic.titleKo : topic.title} />
+      <div className="gap-x-16 xl:grid xl:grid-cols-2">
+        <div className="max-w-prose text-[17px] leading-7">
+          {renderMarkdownBody(ko ? topic.descriptionKo : topic.description, lang)}
         </div>
 
-        {/* Description */}
-        <div className="max-w-prose px-6 pt-6 text-[15px] leading-relaxed text-foreground">
-          {renderMarkdownBody(description, lang)}
-        </div>
-
-        {/* Publication section, skipped for "future" kind */}
-        {topic.kind !== "future" && topicPubs.length > 0 && (
-          <div className="px-6 pb-10 pt-10">
-            <h3 className="border-t border-border-strong pt-3 text-sm font-[600] text-foreground">
-              {lang === "ko" ? "관련 논문" : "Publications"}{" "}
-              <span className="type-mono-meta text-[12.5px] text-muted-foreground">
-                ({topicPubs.length})
-              </span>
-            </h3>
-
-            <div className="mt-3">
-              {years.map((year) =>
-                byYear.get(year)!.map((pub, i) => {
-                  const otherTopics = getTopicsForPublication(pub, topics).filter(
-                    (t) => t.id !== topic.id,
-                  );
-
-                  return (
-                    <div
-                      key={pub.slug}
-                      className="grid grid-cols-12 items-baseline gap-x-3 border-t border-border py-3"
-                    >
-                      <span className="type-mono-meta col-span-2 text-[12px] text-muted-foreground">
-                        {i === 0 ? pub.year : ""}
-                      </span>
-                      <div className="col-span-10">
-                        <Link
-                          href={`/${lang}/publications/${pub.slug}`}
-                          className="block text-sm font-[600] leading-snug text-foreground decoration-[1px] underline-offset-[3px] transition-colors hover:text-accent-ink hover:underline"
-                        >
-                          {keepCompounds(pub.title)}
-                        </Link>
-                        <p className="mt-1 text-[12.5px] text-muted-foreground">
-                          {pub.authors[0]}
-                          {pub.authors.length > 1
-                            ? lang === "ko"
-                              ? " 외"
-                              : " et al."
-                            : ""}
-                          {", "}
-                          <span className="type-mono-meta text-[12px]">
-                            {pub.journal}
-                          </span>
-                        </p>
-
-                        {/* Other topics this paper belongs to switch the drawer; the
-                            current topic is the drawer heading and is not repeated. */}
-                        {otherTopics.length > 0 && (
-                          <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-                            {otherTopics.map((t) => {
-                              const label = lang === "ko" ? t.titleKo : t.title;
-
-                              return (
-                                <button
-                                  key={t.id}
-                                  type="button"
-                                  onClick={() => onTopicSwitch(t.id)}
-                                  className="type-mono-meta cursor-pointer py-1 text-[11.5px] text-accent-ink underline decoration-[1px] underline-offset-[3px] transition-colors hover:text-primary"
-                                  aria-label={label}
-                                >
-                                  [{label}]
-                                </button>
-                              );
-                            })}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  );
-                }),
-              )}
-            </div>
+        {papers.length > 0 && (
+          <div className="max-xl:mt-10">
+            <h3 className="text-entry mb-4">{ko ? "관련 논문" : "Publications"}</h3>
+            <TopicPaperList
+              papers={papers}
+              lang={lang}
+              renderTopics={(slug) => {
+                // The panel's own topic is its heading.
+                const others = topics.filter(
+                  (t) => t.id !== topic.id && topicPapers.topicIds[slug].includes(t.id),
+                );
+                if (!others.length) return null;
+                return (
+                  <p className="flex flex-wrap gap-x-4">
+                    {others.map((t) => (
+                      <button key={t.id} type="button" onClick={() => onTopicSwitch(t.id)} className="link min-h-11 cursor-pointer text-left">
+                        {ko ? t.titleKo : t.title}
+                      </button>
+                    ))}
+                  </p>
+                );
+              }}
+            />
           </div>
         )}
-        {topic.kind === "future" && <div className="pb-10" />}
-      </motion.div>
-    </AnimatePresence>
+      </div>
+    </div>
   );
 }

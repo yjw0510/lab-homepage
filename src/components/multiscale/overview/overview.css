@@ -1,0 +1,90 @@
+/* The still of the overview figure, in the boxes the figure draws for itself (`.scales` in
+   ../lesson/port/overview/overview.js), so nothing moves when the figure takes its place. */
+.overview {
+  position: relative;
+}
+/* On the light page the figure's own ground runs to both edges of the window, as it does under
+   the four lessons. */
+html:not(.dark) .overview {
+  box-shadow: 0 0 0 100vmax #f4efe6;
+  clip-path: inset(0 -100vmax);
+}
+.overview-wait {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+.overview-still {
+  container-type: inline-size;
+  background: #f4efe6;
+  color: #1b1b1b;
+}
+.dark .overview-still {
+  background: #1b1b1b;
+  color: #dbd9cf;
+}
+.overview-still ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 20px 30px 118px; /* 18px, and 100px for the length axis */
+}
+.overview-still li,
+.overview-still a {
+  display: grid;
+  grid-row: span 2;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+}
+.overview-still b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  text-align: center;
+}
+.dark .overview-still img {
+  mix-blend-mode: lighten;
+}
+.overview-still a:hover b {
+  text-decoration: underline 2px;
+  text-underline-offset: 6px;
+}
+/* The stills carry the grounds they were rendered on. Darken and lighten let the page through there. */
+.overview-still img {
+  vertical-align: top;
+  mix-blend-mode: darken;
+  width: 112%;
+  max-width: none;
+  margin: 0 -6%;
+  aspect-ratio: 1;
+  mask:
+    linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent),
+    linear-gradient(transparent, #000 3%, #000 97.5%, transparent);
+  mask-composite: intersect;
+}
+@container (max-width: 760px) {
+  .overview-still ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 8px;
+    padding: 4px 14px 60px;
+  }
+  .overview-still b {
+    align-items: flex-end;
+    min-height: 26px;
+    padding: 0 10px;
+    font-size: 16px;
+  }
+  .overview-still:lang(en) b {
+    font-size: 15px;
+    letter-spacing: -0.02em;
+  }
+  .overview-still img {
+    width: 106%;
+    margin: -3% -3% -2%;
+  }
+}

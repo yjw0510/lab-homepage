@@ -22,7 +22,7 @@ export default function RootPage() {
         <a
           href={withBasePath("/en")}
           hrefLang="en"
-          className="text-accent-ink underline decoration-1 underline-offset-[3px] hover:text-primary"
+          className="text-foreground underline decoration-1 underline-offset-[3px] hover:decoration-2"
         >
           English
         </a>
@@ -30,7 +30,7 @@ export default function RootPage() {
           href={withBasePath("/ko")}
           lang="ko"
           hrefLang="ko"
-          className="text-accent-ink underline decoration-1 underline-offset-[3px] hover:text-primary"
+          className="text-foreground underline decoration-1 underline-offset-[3px] hover:decoration-2"
         >
           한국어
         </a>

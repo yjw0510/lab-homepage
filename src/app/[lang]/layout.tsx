@@ -5,6 +5,7 @@ import "molstar/build/viewer/molstar.css";
 import { ThemeProvider } from "@/providers/ThemeProvider";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { StartAtTop } from "@/components/layout/StartAtTop";
 import { AppShell } from "../shell";
 import { SITE_METADATA } from "../metadata";
 import { getDictionary, hasLocale, locales } from "./dictionaries";
@@ -30,9 +31,10 @@ export default async function LocaleLayout({
   return (
     <AppShell lang={lang}>
       <ThemeProvider>
-        <Navbar lang={lang} dict={dict} />
+        <StartAtTop />
+        <Navbar lang={lang} dict={{ nav: dict.nav }} />
         <main id="main" tabIndex={-1} className="flex-1">{children}</main>
-        <Footer lang={lang} dict={dict} />
+        <Footer lang={lang} name={dict.site.fullName} />
       </ThemeProvider>
     </AppShell>
   );

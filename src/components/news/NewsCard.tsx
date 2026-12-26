@@ -1,41 +1,35 @@
 import Link from "next/link";
+import { keepCompounds } from "@/components/publications/keepCompounds";
 import { formatDate } from "@/lib/utils";
-import { newsCategoryLabel, type NewsItem } from "@/types/news";
+import type { Story } from "./stories";
 
-export function NewsCard({ item, lang }: { item: NewsItem; lang?: string }) {
-  const title = lang === "ko" && item.titleKo ? item.titleKo : item.title;
-  const summary = lang === "ko" && item.summaryKo ? item.summaryKo : item.summary;
-
+/** One story: what happened, a line or two about it, and the day. */
+export function NewsCard({ story: { title, link, text, journal, date }, lang }: { story: Story; lang: string }) {
+  const name = journal ? keepCompounds(title) : title;
+  const [before, after] = text.split("{journal}");
   return (
-    <article className="grid grid-cols-12 gap-x-6 gap-y-2 border-t border-border py-5">
-      <div className="col-span-12 md:col-span-3">
-        <time
-          dateTime={item.date}
-          className="type-mono-meta block text-[12px] text-accent-ink"
-        >
-          {formatDate(item.date, lang)}
-        </time>
-        <p className="type-mono-meta mt-1 text-[11px] text-muted-foreground">
-          {newsCategoryLabel(item.category, lang)}
-        </p>
-      </div>
-      <div className="col-span-12 md:col-span-9">
-        <h2 className="type-heading break-keep text-[16.5px] leading-snug text-foreground">
-          {item.link ? (
-            <Link
-              href={`/${lang}${item.link}`}
-              className="text-accent-ink underline decoration-1 underline-offset-[3px] transition-colors hover:text-primary"
-            >
-              {title}
-            </Link>
-          ) : (
-            title
-          )}
-        </h2>
-        <p className="mt-2 max-w-[34rem] break-keep text-sm leading-relaxed text-muted-foreground">
-          {summary}
-        </p>
-      </div>
+    <article className="text-body text-foreground">
+      <h2 lang={journal ? "en" : undefined} data-bibliographic={journal && true} className="text-entry break-keep">
+        {link ? (
+          <Link href={`/${lang}${link}`} className="link">
+            {name}
+          </Link>
+        ) : (
+          name
+        )}
+      </h2>
+      <p className="mt-1.5 max-w-[36rem] break-keep [text-wrap:pretty]">
+        {before}
+        {journal && (
+          <span lang="en" data-bibliographic>
+            {journal}
+          </span>
+        )}
+        {after}
+      </p>
+      <p>
+        <time dateTime={date}>{formatDate(date, lang)}</time>
+      </p>
     </article>
   );
 }

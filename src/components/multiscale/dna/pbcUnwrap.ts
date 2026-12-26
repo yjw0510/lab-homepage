@@ -28,9 +28,9 @@ export function buildAdjacency(
 }
 
 /**
- * Unwrap a single frame: BFS from each connected component root,
- * placing each neighbor at the minimum-image position relative to
- * its already-placed parent.
+ * Unwrap a single frame: walk each connected component from its root, depth
+ * first, placing each neighbor at the minimum-image position relative to its
+ * already-placed parent.
  *
  * @param wrapped  flat Float32Array [x0,y0,z0, x1,y1,z1, ...]
  * @param adj      adjacency list (from buildAdjacency)
@@ -103,7 +103,7 @@ export function unwrapTrajectory(
     const offset = f * stride;
     const wrapped = trajectory.subarray(offset, offset + stride);
 
-    // Step 1: spatial unwrap within this frame (topology BFS)
+    // Step 1: spatial unwrap within this frame (along the bonds)
     unwrapFrame(wrapped, adj, box, nBeads, frameBuf);
 
     // Step 2: temporal unwrap — shift each bead's image to be closest

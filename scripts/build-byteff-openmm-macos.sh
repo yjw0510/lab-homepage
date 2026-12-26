@@ -19,13 +19,15 @@ set -euo pipefail
 
 PREFIX="${1:?prefix directory required, e.g. /tmp/byteff-openmm/openmm}"
 PYTHON="${2:?path to the python that should get the wrappers}"
-SRC="$(dirname "$PREFIX")/src"
 PATCH_DIR="/tmp/byteff2/submodules/openmm"
 JOBS="$(sysctl -n hw.ncpu)"
 
 test -f "$PATCH_DIR/amoeba_scale_cpu.patch" || { echo "byteff2 patches not found at $PATCH_DIR"; exit 1; }
 
-rm -rf "$SRC" && mkdir -p "$SRC"
+# A directory of this run's own. Nothing is deleted: a path derived from the prefix could be
+# someone's source folder.
+SRC="$(mktemp -d "${TMPDIR:-/tmp}/byteff-openmm-src.XXXXXX")"
+echo "### sources in $SRC ###"
 git clone --branch 8.5.1 --single-branch --depth 1 https://github.com/openmm/openmm.git "$SRC/openmm"
 cd "$SRC/openmm"
 

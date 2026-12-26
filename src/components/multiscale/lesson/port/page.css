@@ -1,0 +1,137 @@
+/* Ported from _workspace/2026-12-25-redesign/web/page.css by integration/port.mjs. Edit it there. */
+/* 화면 하나. 사이트에 넣을 때도 그대로 쓰므로 선택자를 모두 .lesson 아래에 둔다 */
+.lesson,.topic{--bg:#f4efe6;--ink:#1b1b1b;--soft:#6a635a;--grid:#ddd5c8;--purple:#745399;--green:#1b5e3c;--red:#a93838;--blue:#2f55a4;--gold:#925b00;--teal:#1f7674;
+  container-type:inline-size;background:var(--bg);color:var(--ink);font-family:var(--font-pretendard),sans-serif;word-break:keep-all;line-height:1.6}
+.lesson *{box-sizing:border-box;margin:0}
+.lesson .board{min-height:var(--lesson-h,100vh);display:grid;grid-template-columns:minmax(0,1.32fr) minmax(480px,1fr);grid-template-rows:minmax(0,1fr) var(--curve,190px);column-gap:40px;padding:32px 48px 24px}
+.lesson .stage{position:relative;min-height:0;margin:-32px 0 0 -48px}
+.lesson .stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;opacity:0;transition:opacity .7s;
+  -webkit-mask:linear-gradient(90deg,#000 92%,transparent),linear-gradient(#000 94%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#000 92%,transparent),linear-gradient(#000 94%,transparent);mask-composite:intersect}
+.lesson .stage.ready canvas{opacity:1}
+.lesson .stage canvas:active{cursor:grabbing}
+.lesson aside{display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0}
+.lesson h1{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.3}
+.lesson .lead{margin-top:12px;font-size:17px;line-height:28px}
+
+.lesson .steps{position:relative;margin-top:44px}
+.lesson .steps ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,1fr)}
+.lesson .steps button{all:unset;box-sizing:border-box;display:grid;justify-items:center;gap:7px;width:100%;cursor:pointer;font-size:16px;font-weight:600;line-height:1.6;text-align:center;color:var(--soft);transition:color .2s}
+.lesson .steps button:focus-visible{outline:2px solid var(--purple);outline-offset:6px}
+.lesson .steps i{font-style:normal;font-weight:700;font-size:16px;width:32px;height:32px;border-radius:50%;border:1.8px solid currentColor;display:grid;place-items:center;background:var(--bg);transition:background .25s,border-color .25s,color .25s}
+.lesson .steps li:last-child i::after{content:"";width:10px;height:10px;border-radius:50%;background:currentColor}
+.lesson .steps .on button{color:var(--ink)}
+.lesson .steps .on i{background:var(--purple);border-color:var(--purple);color:#fff}
+.lesson .steps svg{position:absolute;left:0;top:0;width:100%;height:32px;pointer-events:none;overflow:visible}
+.lesson .steps circle{fill:none;stroke:var(--purple);stroke-width:2.5;opacity:0}
+.lesson .steps path{fill:none;stroke:var(--purple);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* 어두운 바탕 */
+.dark .lesson,.dark .topic{--bg:#1b1b1b;--ink:#dbd9cf;--soft:#a6a398;--grid:#2f2d2b;--purple:#b79ad9;--green:#7fc3a0;--red:#e2817c;--blue:#8fabea;--gold:#f0c239;--teal:#85ced1}
+.dark .lesson .steps .on i{color:#1b1b1b}
+
+/* 여섯 설명을 한 칸에 겹쳐 두어, 단계를 옮겨도 칸의 높이가 바뀌지 않는다 */
+.lesson .detail{margin-top:26px;display:grid}
+.lesson .detail section{grid-area:1/1;min-width:0;visibility:hidden;opacity:0;transition:opacity .1s,visibility 0s .1s}
+.lesson .detail .on{visibility:visible;opacity:1;transition:opacity .1s .1s,visibility 0s .1s}
+.lesson .detail h2{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.6}
+.lesson .detail p{font-size:17px;line-height:28px;margin-top:8px}
+.lesson .detail p+p{margin-top:6px}
+
+.lesson .v{font-family:"NewCM Math",serif;font-style:normal}
+.lesson .v,.lesson .up,.lesson .down{white-space:nowrap}
+.lesson .detail sub,.lesson .detail sup{font-size:.7em;line-height:0}
+.lesson .up{color:var(--purple);font-weight:650}
+.lesson .down{color:var(--red);font-weight:650}
+.lesson .eq{margin-top:16px;font-size:23px;display:flex;flex-wrap:wrap;align-items:baseline;row-gap:12px}
+/* 수식 글꼴이 늦게 와도 글이 위아래로 움직이지 않게 식의 높이를 미리 잡아 둔다 */
+@container (min-width:1001px){.lesson .eq{min-height:77px}}
+.lesson .eq.wide{overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:6px}
+.lesson math{font-family:"NewCM Math",math;font-size:1em;display:block math;text-align:left;width:max-content;flex:none}
+.lesson math .ko{font-family:var(--font-pretendard),sans-serif;font-size:14px;font-weight:600;padding:0 4px}
+.lesson math .big{font-size:1.5em}
+.lesson .eq munder{transition:opacity .35s}
+/* 그림이 보여 주는 항이 빛난다(kit.js의 beat). 빛의 색 --spark는 식의 어느 항에도 쓰지 않는 색이다. 식의 여섯 색 가운데 금색과 초록 사이가 색상환에서 가장 비어 있어 연두로 골랐다 */
+.lesson,.topic{--spark:#d2ec3a;--lit:var(--ink)}
+.dark .lesson,.dark .topic{--spark:#e9f56a;--lit:#f7fbc4}
+.lesson .eq munder:has(>mtext.ko){--g:0;color:color-mix(in oklab,var(--lit) calc(var(--g)*100%),var(--ink));background:radial-gradient(closest-side,color-mix(in srgb,var(--spark) calc(var(--g)*var(--veil,62%)),transparent) 30%,transparent);transform:scale(calc(1 + .09*var(--g)));transform-origin:50% 60%}
+.dark .lesson .eq munder:has(>mtext.ko){--veil:20%;text-shadow:0 0 calc(var(--g)*.45em) color-mix(in srgb,var(--spark) calc(var(--g)*85%),transparent)}
+
+.lesson .curve{grid-column:1/-1;position:relative;height:var(--curve,190px)}
+/* 노트북처럼 낮은 화면에서는 곡선을 낮추어 가로축까지 첫 화면에 들어오게 한다 */
+@media(max-height:1000px) and (min-width:1001px){.lesson{--curve:136px}.lesson .board{padding-top:20px;padding-bottom:16px}.lesson .stage{margin-top:-20px}.lesson .steps{margin-top:38px}.lesson .detail{margin-top:18px}}
+.lesson .plot{width:100%;height:100%;display:block;overflow:visible;cursor:ew-resize;touch-action:pan-y;outline-offset:4px}
+.lesson .plot:focus-visible{outline:2px solid var(--purple)}
+.lesson .plot text{font-size:14px;fill:var(--ink);font-family:var(--font-pretendard),sans-serif}
+
+/* 재생 단추: 넓은 화면에서는 단계 제목과 같은 줄에, 좁은 화면에서는 단계 번호와 함께 무대 아래에 둔다 */
+.lesson .play{all:unset;box-sizing:border-box;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--purple);color:var(--purple);background:var(--bg);display:grid;place-items:center;cursor:pointer;transition:background .15s}
+.lesson .play[hidden]{display:none}
+.lesson .play svg{width:18px;height:18px}
+.lesson .play:hover{background:color-mix(in srgb,var(--purple) 12%,var(--bg))}
+.lesson .play:active{background:color-mix(in srgb,var(--purple) 24%,var(--bg))}
+.lesson .play:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
+.lesson .detail>.play{grid-area:1/1;justify-self:end;align-self:start;z-index:1;margin-top:-5px}
+.lesson .bar~section h2{padding-right:60px}
+.lesson .bar~section h2+p{margin-top:30px}
+/* 되풀이: 4에서 1로 돌아가는 화살표 위에 놓인다 */
+.lesson .steps .again{position:absolute;top:-22px;transform:translate(-50%,-50%);width:auto;display:block;padding:4px 12px;background:var(--bg);color:var(--purple);font-size:15px;line-height:1.3;z-index:1}
+.lesson .steps .again svg{display:none}
+.lesson .steps .again path{stroke:currentColor}
+.lesson .steps .again:hover,.lesson .steps .again.on{color:var(--ink)}
+
+/* 재생 막대: 재생 단추 아래에 놓인다. 구간의 색(--c)은 식의 항과 같다 */
+.lesson .bar{--at:0;position:relative;display:flex;gap:3px;align-items:center;height:24px;cursor:pointer;touch-action:none;outline:none}
+.lesson .detail>.bar{grid-area:1/1;align-self:start;margin-top:41px;z-index:1}
+.lesson .bar i{--c:var(--purple);flex:calc(var(--b) - var(--a)) 0 0;height:4px;border-radius:2px;background:color-mix(in srgb,var(--c) 26%,var(--bg));overflow:hidden;transition:height .15s}
+.lesson .bar i::before{content:"";display:block;height:100%;background:var(--c);transform-origin:0 50%;transform:scaleX(clamp(0,calc((var(--at) - var(--a))/(var(--b) - var(--a))),1))}
+.lesson .bar b{position:absolute;left:calc(var(--at)*100%);top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--bg);transition:transform .15s}
+.lesson .bar:hover i,.lesson .bar:active i{height:7px}
+.lesson .bar:hover b,.lesson .bar:active b{transform:scale(1.2)}
+.lesson .bar:focus-visible b{outline:2px solid var(--purple);outline-offset:3px}
+.lesson .sign{position:absolute;left:50%;top:46%;width:64px;height:64px;margin:-32px;border-radius:50%;display:grid;place-items:center;color:var(--bg);background:var(--ink);opacity:0;pointer-events:none;animation:sign .6s ease-out}
+.lesson .sign svg{width:24px;height:24px}
+@keyframes sign{0%{opacity:.75;transform:scale(.8)}100%{opacity:0;transform:scale(1.25)}}
+
+.lesson .fail{position:absolute;left:24px;right:24px;top:45%;text-align:center;font-size:17px}
+.lesson .fail button{font:inherit;font-weight:650;color:var(--purple);background:none;border:1.5px solid var(--purple);border-radius:24px;min-height:48px;padding:0 20px;margin-left:8px;cursor:pointer}
+
+/* 좁은 화면: 무대, 글, 곡선을 차례로 놓는다. 글을 읽는 동안에도 보이도록 무대는 위에 붙여 둔다 */
+@container (max-width:1000px){
+  .lesson .board{display:block;min-height:0;padding:0 32px 32px}
+  .lesson .stage{position:sticky;top:var(--lesson-top,0px);z-index:2;height:calc(clamp(240px,44svh,80cqw) + 60px);margin:0 -32px;background:var(--bg)}
+  .lesson .stage canvas{height:calc(100% - 60px);touch-action:pan-y!important;-webkit-mask:none;mask:none}
+  .lesson .play{position:absolute;left:32px;bottom:4px;width:48px;height:48px;z-index:1}
+  /* 단계 번호 여섯 칸: 1, 2, 3, 4, 되풀이, 마지막. 이름은 바로 아래의 제목이 알려 준다 */
+  .lesson .steps{position:absolute;left:92px;right:32px;bottom:4px;height:48px;margin:0;display:grid;grid-template-columns:repeat(6,1fr)}
+  .lesson .steps ol{display:contents}
+  .lesson .steps li:last-child{grid-column:6}
+  .lesson .steps button{height:48px;place-items:center;gap:0}
+  .lesson .steps button span,.lesson .steps>svg path{display:none}
+  .lesson .steps .again{position:static;transform:none;grid-area:1/5;display:grid;padding:0;background:none}
+  .lesson .steps .again svg{display:block;position:static;width:22px;height:22px}
+  .lesson .steps .again.on{color:var(--bg);background:radial-gradient(circle closest-side,var(--purple) 16px,transparent 16.500px)}
+  .lesson .stage .bar{position:absolute;left:32px;right:32px;bottom:52px;z-index:1}
+  .lesson .bar~section h2+p,.lesson .detail section p{margin-top:14px}
+  .lesson aside{display:block;padding-top:24px}
+  /* 식을 제목 바로 아래에 두어, 그림과 함께 빛나는 항이 한눈에 보이게 한다 */
+  .lesson .detail section{display:flex;flex-direction:column}
+  .lesson .detail .eq{order:1;margin-top:10px}
+  .lesson .detail p{order:2;margin-top:14px}
+  .lesson .curve{margin-top:32px}
+}
+@container (max-width:600px){
+  .lesson .board{padding:0 20px 24px}
+  .lesson .stage{margin:0 -20px}
+  .lesson .stage .bar{left:20px;right:20px}
+  .lesson .play{left:20px}
+  .lesson .steps{left:76px;right:14px}
+  .lesson h1{font-size:26px}
+  .lesson .steps button{font-size:15px;line-height:1.35}
+  .lesson .eq{font-size:21px}
+}
+/* 가로로 눕힌 휴대전화: 무대를 왼쪽에 붙이고 글을 오른쪽에서 넘긴다 */
+@media(max-height:520px){@container (min-width:601px) and (max-width:1000px){
+  .lesson .board{padding:0 24px 24px calc(46cqw + 24px)}
+  .lesson .stage{--tall:calc(100svh - var(--lesson-top,0px) - var(--lesson-head,0px));height:var(--tall);width:46cqw;margin:0 0 calc(-1*var(--tall)) calc(-46cqw - 24px)}
+}}
+@media(prefers-reduced-motion:reduce){.lesson *{transition:none!important}}

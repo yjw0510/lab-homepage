@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { topics } from "../../data/topics";
 
@@ -7,8 +8,8 @@ import { topics } from "../../data/topics";
  * abstracts, because journals require it and paper summaries carried it as "grounded
  * fact". The PI has rejected every instance. This test makes the ban structural:
  * research-identity copy may name phenomena, variables, and methods, never an
- * application domain. misc (collaboration records) and future (roadmap) are exempt,
- * since applications there are the factual content itself.
+ * application domain. future (roadmap) is exempt, since applications
+ * there are the factual content itself.
  */
 const BANNED: [RegExp, string][] = [
   // "제약" is excluded: it collides with 제약(constraint), the common sense in this corpus.
@@ -21,11 +22,15 @@ const BANNED: [RegExp, string][] = [
   [/연구 범위를 넓히|최근에는|we are extending|recently/iu, "research-trajectory narration"],
 ];
 
+/** What the topic's explanation screen says, in both languages. */
+const stageTexts = (id: string) =>
+  ["ko", "en"].map((lang) => readFileSync(`src/components/topics/stage/port/${id}/text.${lang}.js`, "utf8"));
+
 describe("research topic identity", () => {
   const research = topics.filter((t) => !t.kind || t.kind === "research");
   for (const topic of research) {
     it(`"${topic.id}" carries no application-domain framing`, () => {
-      const text = [topic.title, topic.titleKo, topic.tagline, topic.taglineKo, topic.description, topic.descriptionKo].join("\n");
+      const text = [topic.title, topic.titleKo, topic.tagline, topic.taglineKo, topic.description, topic.descriptionKo, topic.intro, topic.introKo, ...stageTexts(topic.id)].join("\n");
       const hits = BANNED.flatMap(([re, label]) => {
         const m = text.match(re);
         return m ? [`${label}: "${m[0]}"`] : [];

@@ -3,24 +3,10 @@
 import "katex/dist/katex.min.css";
 import katex from "katex";
 
-/**
- * Renders text with inline KaTeX math delimited by $...$
- * When lang is "ko", annotates first occurrence of each Korean term
- * with <ruby> superscript annotations.
- */
-export function ConceptText({
-  text,
-  lang,
-  className,
-}: {
-  text: string;
-  lang?: string;
-  className?: string;
-}) {
+/** One paragraph of plain text with inline math between dollar signs. */
+export function ConceptText({ text, className }: { text: string; className?: string }) {
   // Split on $...$ keeping the delimiters as capture groups
   const parts = text.split(/(\$[^$]+\$)/g);
-
-  void lang;
 
   return (
     <p className={className}>

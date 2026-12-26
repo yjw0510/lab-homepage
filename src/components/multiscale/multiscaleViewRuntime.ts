@@ -174,8 +174,9 @@ export function computeScheduledPlacement({
     blendedAnchor[2] + effectiveSpec.targetOffset[2],
   ];
   // A bounds override is a measurement of the scene as painted, so it outranks the asset's
-  // own camera metadata. The all-atom assets describe the whole solvated box while each page
-  // paints a fraction of it, and letting that metadata win framed empty space.
+  // own camera metadata, which can describe more than the page draws and would then frame
+  // empty space. `padding` and `forward` say how to look rather than at what, so the metadata
+  // keeps those.
   const metaTarget = !boundsOverride && Array.isArray(meta?.camera?.target) && meta.camera.target.length >= 3
     ? (meta.camera.target as [number, number, number])
     : null;
@@ -252,8 +253,8 @@ export function applyMolstarPlacement(
     position: Vec3.create(...placement.position),
     radius: Math.max(placement.radius * placement.zoomFactor, placement.radius * 0.8),
     // With Mol*'s automatic reset off (see applyResearchCanvasSettings) nothing else writes
-    // this, and Camera.update() returns early while it is 0. It only has to be wide enough
-    // to keep the far plane behind the whole scene, not to frame anything.
+    // this, and Camera.update() returns early while it is 0. Mol* also caps `radius`, and the
+    // clip planes with it, at this value; twice the painted radius keeps the cap off the scene.
     radiusMax: Math.max(current.radiusMax ?? 0, placement.radius * 2),
   };
   plugin.managers.camera.setSnapshot(snapshot, durationMs);

@@ -1,28 +1,24 @@
 // How much of the DFT canvas the scene actually paints, per desktop viewport.
 // Reads the WebGL canvas back through toDataURL; element.screenshot() renders black here.
 import { chromium } from "playwright";
+import { INSTRUMENT_ROUTE, SCENES, VIEWPORTS } from "./qa/sceneCatalog.mjs";
 
 const BASE = process.env.BASE ?? "http://localhost:4321";
 // The schedule pads mobile by an extra factor, and mobile gets a fixed scene height rather than
 // the panel's, so both sides have to be measured before either is retuned.
-const VIEWPORTS = [
-  { w: 390, h: 844 },
-  { w: 768, h: 1024 },
-  { w: 1280, h: 800 },
-  { w: 1440, h: 900 },
-  { w: 1728, h: 1080 },
-  { w: 2560, h: 1440 },
-];
+const { mobile, tablet, laptop, desktop, wide, ultrawide } = VIEWPORTS;
+const SIZES = [mobile, tablet, laptop, desktop, wide, ultrawide];
 
 const browser = await chromium.launch({
   headless: true,
   args: ["--enable-webgl", "--ignore-gpu-blocklist", "--use-angle=swiftshader",
          "--use-gl=angle", "--enable-unsafe-swiftshader"],
 });
-for (const step of [0, 1]) {
-  for (const vp of VIEWPORTS) {
-    const page = await browser.newPage({ viewport: { width: vp.w, height: vp.h } });
-    await page.goto(`${BASE}/en/multiscale`, { waitUntil: "networkidle" });
+for (const { step } of SCENES.filter(({ level }) => level === "dft")) {
+  for (const viewport of SIZES) {
+    const size = `${viewport.width}x${viewport.height}`;
+    const page = await browser.newPage({ viewport });
+    await page.goto(`${BASE}/en${INSTRUMENT_ROUTE}`, { waitUntil: "networkidle" });
     await page.waitForFunction(
       () => typeof window.__multiscaleDebug?.jumpToScene === "function",
       undefined, { timeout: 60000 },
@@ -67,13 +63,13 @@ for (const step of [0, 1]) {
     });
 
     if (!box || box.x1 < 0) {
-      console.log(`step=${step} ${vp.w}x${vp.h}: nothing painted`);
+      console.log(`step=${step} ${size}: nothing painted`);
     } else {
       const fw = (box.x1 - box.x0 + 1) / box.w;
       const fh = (box.y1 - box.y0 + 1) / box.h;
       const edge = [box.x0 <= 1, box.x1 >= box.w - 2, box.y0 <= 1, box.y1 >= box.h - 2];
       console.log(
-        `step=${step} ${vp.w}x${vp.h}  canvas ${box.w}x${box.h}  ` +
+        `step=${step} ${size}  canvas ${box.w}x${box.h}  ` +
         `width ${(fw * 100).toFixed(1)}%  height ${(fh * 100).toFixed(1)}%  ` +
         `coverage ${((box.painted / (box.w * box.h)) * 100).toFixed(1)}%  ` +
         `touches [L${+edge[0]} R${+edge[1]} T${+edge[2]} B${+edge[3]}]`,
