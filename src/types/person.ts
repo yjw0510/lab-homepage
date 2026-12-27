@@ -12,9 +12,6 @@ export interface Person {
   email?: string;
   orcid?: string;
   photo?: string;
-  /** Work and methods. `[words](topic)` links to a research topic. */
-  bio?: string;
-  bioKo?: string;
   /** Degree and career in a sentence, for search results. The page itself lists them. */
   background?: string;
   backgroundKo?: string;

@@ -303,8 +303,7 @@ for (const { name, data, content } of readMdx("content/news")) {
 const { pi } = await loadTs("data/people.ts");
 const { siteConfig } = await loadTs("data/site-config.ts");
 
-const biography = { en: `${pi.bio} ${pi.background}`, ko: `${pi.bioKo} ${pi.backgroundKo}` };
-expectWords("PI biography", biography.en, 110, 150);
+const biography = { en: pi.background, ko: pi.backgroundKo };
 expectBothLanguages("PI biography", biography.en, biography.ko);
 checkCopy("PI biography, English", plain(biography.en), "en");
 checkCopy("PI biography, Korean", plain(biography.ko), "ko");

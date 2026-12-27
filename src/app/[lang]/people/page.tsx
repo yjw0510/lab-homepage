@@ -20,10 +20,7 @@ export async function generateMetadata({
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const dict = await getDictionary(lang);
-  const [bio, background] = lang === "ko" ? [pi.bioKo, pi.backgroundKo] : [pi.bio, pi.background];
-  // Who the PI is, and the career that the page shows as lists.
-  const description = `${bio?.match(/^.*?\.(?=\s)/)?.[0] ?? dict.people.subtitle} ${background ?? ""}`.trim();
-  return { title: dict.people.title, description };
+  return { title: dict.people.title, description: lang === "ko" ? pi.backgroundKo : pi.background };
 }
 
 export default async function PeoplePage({
