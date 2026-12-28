@@ -27,7 +27,7 @@ function sweep(u,at){
 export default {
   light:{gold:"#8a5a12",hard:"#425d70",soft:"#745399",grip:"#e9b949",chain:"#a6b6c1",tip:"#ad9bbe"},
   dark:{gold:"#e9b949",hard:"#b0c8d8",soft:"#c6b4d6",grip:"#e9b949",chain:"#a7bac8",tip:"#c1b5d3"},
-  seconds,chart:[3],cover:{hold:.72,fade:1.06,text:5.94,zoom:[50,50,1]},
+  seconds,chart:[3],cover:{hold:.72,fade:1.06,text:5.94,phone:4.4,zoom:[50,50,1]},
   hand:{scenes:[2,3],min:FEW,max:MANY,value:FEW,sweep,
     format:(v,lang)=>(lang==="en"?["Low","Intermediate","High"]:["적음","중간","많음"])[v<32?0:v<48?1:2]},
   async setup(ctx){
@@ -56,7 +56,7 @@ export default {
     const cover=holder.querySelector?.('img.cover');
     if(cover){holder.style.isolation='isolate';cover.style.mixBlendMode='plus-lighter';}
     const euler=new T.Euler();
-    const say=holder.querySelector?.(".say"),tabs=holder.querySelector?.(".tabs"),deck=holder.querySelector?.(".box");
+    const say=holder.querySelector?.(".say"),deck=holder.querySelector?.(".box");
     const toWorld=(x,y)=>V(x-ctx.W/2,ctx.H/2-y);
     let state=null,prev=null,room,box;
     // 되풀이할 때 두 가지 시료를 걷은 뒤 새 실험의 결정으로 들어간다.
@@ -252,11 +252,10 @@ export default {
       }
       camera.layers.set(0);
       lens(S);
-      if(say&&tabs){
-        const intro=S.at===0&&!ctx.still?ease(S.t,5.75,6.26):1;
+      if(say){
+        const intro=S.at===0&&!ctx.still?(ctx.small?ease(S.t,4.4,4.9):ease(S.t,5.75,6.26)):1;
         const vis=intro===1?"":String(intro);
         if(say.style.opacity!==vis)say.style.opacity=vis;
-        if(tabs.style.opacity!==vis)tabs.style.opacity=vis;
         if(deck&&deck.style.opacity!==vis)deck.style.opacity=vis;
       }
       tool.begin();

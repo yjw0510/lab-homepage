@@ -5,7 +5,7 @@ import {shake} from "./motion.js";
 import {ease,lerp} from "./ka.js";
 
 // 표지와 같은 투영을 유지하다가 표지 사진이 걷힌 뒤에만 카메라를 내린다.
-export const cover={hold:.32,fade:1.08,text:3.86};
+export const cover={hold:.32,fade:1.08,text:3.86,phone:3};
 const depart=1.44;
 export const introEnd=4.12;
 export function travel(pose,W,H,room,goal,t){

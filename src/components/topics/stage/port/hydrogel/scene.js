@@ -26,7 +26,7 @@ export function modelRoom(room,small,root){
 export default {
   light:{chain:"#3271ae",link:"#ff5c34",apricot:"#efb83b",gel:"#5aa4ae",chainInk:"#2a639c",linkInk:"#bb3914",gelInk:"#28707b",grip:"#3271ae",soft:"#839594"},
   dark:{chain:"#4391d6",link:"#ff704b",apricot:"#f2c84b",gel:"#5aa4ae",chainInk:"#7db4e6",linkInk:"#ff8460",gelInk:"#84c8d0",grip:"#539cdf",soft:"#728887"},
-  seconds,chart:[2],cover:{hold:.4,fade:.61,text:3.14},
+  seconds,chart:[2],cover:{hold:.4,fade:.61,text:3.14,phone:2.75},
   hand:{scenes:[0],min:0,max:1,value:0,sweep:u=>ease(2.91,7.59,12*u)-.77*ease(8.1,11.8,12*u),
     format:(v,lang)=>lang==="en"?(v<.35?"folded":v>.65?"extended":"partly extended"):(v<.35?"접힘":v>.65?"펴짐":"조금 펴짐")},
   async setup(ctx){

@@ -35,8 +35,8 @@ function faceProduct(mol,x,y,u) {
 export function compose(data,ctx,at,t,knob=sweep(t/seconds[1])){
   const {small:S,room:r}=ctx;
   const {x:X,y:Y,w:W,h:H}=r;
-  const items=[],lines=[],beads=[],labels=[];
-  const world={items,lines,beads,labels,central:false};
+  const items=[],lines=[],beads=[],labels=[],tags=[];
+  const world={items,lines,beads,labels,tags,central:false};
   const ink=ctx.dark?[.68,.72,.79]:[.235,.265,.315], gold=ctx.dark?hot:amber, cool=ctx.dark?[.47,.687,.92]:blue;
   const jade=ctx.dark?[.38,.77,.74]:[.09,.48,.44];
   const pos=(x,y)=>coord(r,x,y);
@@ -53,6 +53,10 @@ export function compose(data,ctx,at,t,knob=sweep(t/seconds[1])){
   }
   function label(text,x,y,op,style=''){
     if(op>.01)labels.push({text,x,y,op,style});
+  }
+  // 분자의 이름. 자리는 captions.js가 그 원자들을 따라가며 정한다. pick은 이름이 가리키는 원자의 번호이다.
+  function name(text,m,op,pick=null){
+    if(m&&op>.01)tags.push({text,id:m.id+text,atoms:pick?m.atoms.filter(a=>pick.includes(a.i)):m.atoms,op});
   }
   function wire(a,b,c,width,color,opacity,grow=1,head=0){
     if(opacity>.005&&grow>.002)lines.push({a,b,c,width,color,opacity,grow,head});
@@ -166,8 +170,9 @@ export function compose(data,ctx,at,t,knob=sweep(t/seconds[1])){
         land.molecule=m;
       }
       if(peel>.05){
-        label('CO(NH₂)₂',x,y+2.66*k+9,ease(peel,.52,.86)*(1-ease(t,25.2,25.56)));
-        label('H₂O',x-3.65*k,y+2.66*k+9,ease(peel,.52,.86)*(1-ease(t,25.2,25.56)));
+        const shown=ease(peel,.52,.86)*(1-ease(t,25.2,25.56));
+        name('CO(NH₂)₂',m,shown,[0,1,2,4,5,7,8,9]);
+        name('H₂O',m,shown,[3,6,14]);
       }
     }
     if(fade>.001){
@@ -207,7 +212,7 @@ export function compose(data,ctx,at,t,knob=sweep(t/seconds[1])){
       const [tx,ty]=P(tau);
       line([tx,y0+6],[tx,ty],S?1:1.36,jade,appear);
       const acid=h>.5?'NH₂COOH':'NH₂COO⁻';
-      label(acid,x-1.37*k,y+(S?2.89:3.34)*k,ease(t,25.93,26.21)*(1-4*h*(1-h)));
+      name(acid,m,ease(t,25.93,26.21)*(1-4*h*(1-h)),[0,1,2,3,4,5,6]);
     }
   }
 
@@ -258,19 +263,15 @@ export function compose(data,ctx,at,t,knob=sweep(t/seconds[1])){
         m.k*=s;
       }
       m.atoms[0].rim=.59+.36*transfer-(j?.62:.29)*ease(t,19.37,21.64);
-      const oh=m.atoms[8].p;
       const short=1-ease(t,14.24,14.76);
-      const below=wide&&!j;
-      const atWater=[oh[0]+(below?1.99*k:0),oh[1]+(below?0:(j?-1:1)*(.84*k+10))];
-      label('•OH',...atWater,1-ease(u,.26,.46));
-      label('H₂O',...atWater,short*ease(u,j?.624:.79,j?.731:.95));
-      const c=m.atoms[0].p;
+      name('•OH',m,1-ease(u,.26,.46),[8,9]);
+      name('H₂O',m,short*ease(u,j?.624:.79,j?.731:.95),[j?7:4,8,9]);
       if(!j){
-        label('•CH₂COOH',mix(x,c[0]+.83*m.k,transfer),Math.min(...m.atoms.slice(0,4).map(a=>a.p[1]-a.r))-17,ease(u,.67,.93)*(1-ease(t,17.72,19.63)));
+        name('•CH₂COOH',m,ease(u,.67,.93)*(1-ease(t,17.72,19.63)),[0,1,2,3,5,6,7]);
       }else{
-        label('CH₃COO•',x-.76*k,y-2.06*k-8,ease(u,.558,.604)*(1-ease(u,.67,.714)));
-        label('CO₂',m.atoms[1].p[0],y+1.86*k+10,short*ease(u,.83,.97));
-        label('•CH₃',c[0],c[1]+1.88*m.k+9,ease(u,.83,.97)*(1-ease(t,19.17,19.83)));
+        name('CH₃COO•',m,ease(u,.558,.604)*(1-ease(u,.67,.714)),[0,1,2,3,4,5,6]);
+        name('CO₂',m,short*ease(u,.83,.97),[1,2,3]);
+        name('•CH₃',m,ease(u,.83,.97)*(1-ease(t,19.17,19.83)),[0,4,5,6]);
       }
     }
     traceCarbon(t);
@@ -317,11 +318,8 @@ export function compose(data,ctx,at,t,knob=sweep(t/seconds[1])){
       }
       m.atoms[i].rim=.28+.72*focus;
       if(key==='CO')for(const atom of m.atoms)label(atom.e==='C'?'−':'+',...atom.p.slice(0,2),m.op*ease(a,.35,.56),'charge');
-      const d=j===0||j===2||j===4||j===5?-1:1;
-      const edge=d<0?Math.min(...m.atoms.map(a=>a.p[1]-a.r)):Math.max(...m.atoms.map(a=>a.p[1]+a.r));
       const stay=j===5?1:1-ease(t,when+.58,when+1.27);
-      if(S&&j<5)label(formula[key],X+.50*W,Y+.95*H,ease(a,.76,1)*stay);
-      else label(formula[key],q[0],edge+d*(S?12:16),ease(a,.84,1)*stay);
+      name(formula[key],m,ease(a,S?.76:.84,1)*stay);
       prev=q;
     }
   }

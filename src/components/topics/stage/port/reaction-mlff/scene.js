@@ -8,6 +8,7 @@ import {drawWorld} from './molecules.js';
 import {topography} from './terrain.js';
 import {studio} from './studio.js';
 import {compose} from './world.js';
+import {captions} from './captions.js';
 
 async function load(ctx,materials){
   const [rx,c,bin,frames,urea,monomer]=await Promise.all([ctx.json('reactions.json'),ctx.json('cycle.json'),
@@ -57,7 +58,7 @@ function lettering(canvas,colors){
 export default {
   light:{a:'#DA8608',at:'#995600',m:'#995600',b:'#26659F',yld:'#156963',grip:'#DA8608'},
   dark:{a:'#F5A22A',at:'#F5A22A',m:'#F5A22A',b:'#8DBAE8',yld:'#81CCC4',grip:'#F5A22A'},
-  seconds,cover:{hold:.47,fade:1.12,text:2.78},
+  seconds,cover:{hold:.47,fade:1.12,text:2.78,replay:true},
   hand:{scenes:[1],min:0,max:1,value:0,sweep,
     format:(v,lang)=>lang==='ko'?(v<.5?'칼륨 이온':'바륨 이온'):(v<.5?'Potassium ion':'Barium ion')},
   async setup(ctx){
@@ -66,7 +67,7 @@ export default {
     Object.assign(source,{relief,solvation});
     const paint=lacquer(ctx,gl,source),land=topography(ctx,gl,source,paint.light);
     await Promise.all([gl.renderer.compileAsync(gl.scene,gl.camera),paint.compile()]);
-    const tags=lettering(ctx.canvas,ctx.colors),root=ctx.canvas.parentElement;
+    const tags=lettering(ctx.canvas,ctx.colors),attach=captions(ctx),root=ctx.canvas.parentElement;
     const copy=root.querySelector('.say');
     let last='',layout=null,view,copyEdge=0,copyRight=0;
     function available(at){
@@ -109,7 +110,7 @@ export default {
         last=at;
       }
       drawWorld(w,paint,land,ctx.H);
-      tags.draw(w.labels,opacity);
+      tags.draw([...w.labels,...attach(w,s.dt,copyEdge-(ctx.small?2:6))],opacity);
     }
     return {frame:render,dispose(){tags.dispose();paint.dispose();land.dispose();}};
   }

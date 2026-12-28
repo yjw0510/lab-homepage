@@ -52,7 +52,7 @@ const filmPose = (t, reveal = false) => {
 const whole = (angle = .033) => pose([0,0,-10],104,53,angle,1.40,-.045);
 const gapPose = (at, angle) => pose(at, 34, 17.6, angle, 1.18, -.025);
 
-const coverTiming = { hold: 1, fade: 1.1, text: 3 };
+const coverTiming = { hold: 1, fade: 1.1, text: 3, phone: 2.55 };
 
 export default {
   light: { a: "#176d5a", b: "#607578", r: "#815d91", grip: "#2f8f74" },
@@ -60,6 +60,7 @@ export default {
   seconds,
   cover: coverTiming,
   chart: [0, 1, 2, 3, 4],
+  low: { 2: 60 },
   hand: {
     scenes: [2],
     min: 0,
@@ -116,11 +117,11 @@ export default {
     );
     const lead = basis([-0.45, -0.87, 0.082], [1, 0, 0.15]),
       follow = basis([0.05, -0.917, -0.383], [1, 0, -0.05]);
-    let room, previous,
+    let room, fromRoom, previous,
       view,
       opening = 0;
     // 원고와 그래프 위에 가로로 긴 자리만 남으면, 결정들을 덜 기울여 더 크게 본다.
-    const shallow = () => (ctx.small ? step(ctx.room.w / Math.max(1, ctx.room.h), 1.38, 1.86) : 0);
+    const shallow = () => (ctx.small ? step(room.w / Math.max(1, room.h), 1.38, 1.86) : 0);
     function place(v, full) {
       const { W, H } = ctx;
       const r = room;
@@ -529,7 +530,9 @@ export default {
       }
       if (ctx.still) t = at === 4 ? 4.36 : at === 3 ? 14.22 : seconds[at];
       if (at !== 3) room = framing(ctx, at, t, chart);
-      studio.begin(!ctx.still && overlap(at, t));
+      // 휴대폰에서는 장면마다 그림의 자리가 다르므로 앞 장면의 자리에서 이어서 옮긴다.
+      if (ctx.small && from && t < 0.85) room = { ...room, y: lerp(fromRoom.y, room.y, step(t, 0, 0.85)), h: lerp(fromRoom.h, room.h, step(t, 0, 0.85)) };
+      studio.begin(!ctx.still && overlap(at, t), at === 3 ? ctx.room : room);
       lastAt = at;
       was = t;
       opening = 0;
@@ -549,6 +552,7 @@ export default {
       frame,
       enter(at, prev) {
         from = prev === at || at === 0 || at === 3 || at === 4 || was < seconds[prev] - 0.08 ? null : previous;
+        fromRoom = room;
         if (at === 2) resetControl();
       },
       resize() {

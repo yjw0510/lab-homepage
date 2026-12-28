@@ -270,7 +270,7 @@ export function makeStudio(ctx, gl, raw, meta, prism, die) {
     }
   }
   let ratio;
-  function begin(overlap = false) {
+  function begin(overlap = false, room = ctx.room) {
     sheet2.visible = overlap;
     ratio = renderer.getPixelRatio();
     screen.set(ctx.W * ratio, ctx.H * ratio);
@@ -278,8 +278,8 @@ export function makeStudio(ctx, gl, raw, meta, prism, die) {
     uniforms.rows.value = 0;
     uniforms.shift.value.set(0,0);
     uniforms.panes.value.set(0,0);
-    const floor=(ctx.room.y + ctx.room.h)/ctx.H;
-    const fade=Math.min(ctx.small ? .167 : .225, .55*ctx.room.h/ctx.H);
+    const floor=(room.y + room.h)/ctx.H;
+    const fade=Math.min(ctx.small ? .167 : .225, .55*room.h/ctx.H);
     // 넓은 화면에서는 글상자 자체가 뒷줄을 비춘다.
     mask.set(floor-fade*.76, floor+fade*.41, ctx.small ? 1 : 0);
     uniforms.entry.value = 0;

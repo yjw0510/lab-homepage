@@ -133,7 +133,7 @@ export function crystal(ctx,T,scene,light,rods,renderer,camera){
     const focus=ending?1:ease(t,1.86,6.34);
     const split=ending?1:ease(t,7.43,10.85);
     const full=ending?ease(t,6.63,11.34):1;
-    const sideSize=size*(ctx.small?mix(.505,1,full):ending?
+    const sideSize=size*(ctx.small?mix(.80,1,full):ending?
       .632+.268*ease(t,1.8,8.73)+.10*ease(t,7.86,10.88):1);
     const A=mid.clone().lerp(right,split),D=left.clone();
     // Before the labels appear the lone FCC cell can use their top margin.

@@ -34,7 +34,7 @@ export function TopicStage({ id, lang }: { id: string; lang: string }) {
       const wait = openedAt.current + OPENING - performance.now();
       if (wait > 0) await new Promise((done) => setTimeout(done, wait));
       if (gone) return;
-      stage = await mount(root, {
+      const mounting = mount(root, {
         scene,
         text,
         lang,
@@ -43,12 +43,21 @@ export function TopicStage({ id, lang }: { id: string; lang: string }) {
         cover: topicPicturePath(id, 2400, dark),
         still: reducedMotion,
       });
+      // The stage has the same picture, sharper. Both are partly transparent, so one replaces the
+      // other at once and they are never seen together.
+      const cover = root.querySelector<HTMLImageElement>(".cover");
+      cover?.decode().then(
+        () => !gone && setReady(true),
+        () => {},
+      );
+      stage = await mounting;
       if (gone) stage.dispose();
       else setReady(true);
     };
     start().catch((error) => {
       console.error(error);
       root.remove();
+      if (!gone) setReady(false);
     });
 
     return () => {

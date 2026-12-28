@@ -34,7 +34,7 @@ for(let i=1;i<points.length;i++) {
 }
 const start=seconds.map((_,j)=>seconds.slice(0,j).reduce((a,b)=>a+b,0));
 
-const cover={hold:.31,fade:.76,text:3.47};
+const cover={hold:.31,fade:.76,text:3.47,phone:2.8};
 const release=cover.hold+cover.fade;
 export default {
   light:{pillar:"#785506",chain:"#815D91",zone:"#206864",grip:"#815D91"},
@@ -120,14 +120,15 @@ export default {
           }
         }
         drift(s);
-        const target=viewpoint(ctx,s);
+        // 휴대폰에서는 첫 점을 찍기 전까지 그래프의 자리도 그림이 쓴다.
+        const wait=ctx.small && at===3 ? 1-ease(2.30,3.70,t) : 0;
+        const frame=wait ? {W:ctx.W,H:ctx.H,small:true,canvas:ctx.canvas,dpr:ctx.dpr,room:{...ctx.room,h:ctx.room.h+136*wait}} : ctx;
+        const target=viewpoint(frame,s);
         // 그래프가 사라지면 양쪽 사슬이 다시 보이고 두 원통은 가운데로 돌아온다.
         const duration=!ctx.small && prior===3 && at===4 ? 1.38 : .85;
         lens=from && !(touched && at===1) && t<duration ? blend(from,target,ease(0,duration,t)) : target;
-        // 좁은 화면에서는 본문 위의 경계를 부드럽게 옮긴다.
-        if(ctx.small && lens!==target)lens.foot=from.foot+(target.foot-from.foot)*ease(0,.12,t);
         speed.update(lens.mask>0 || ctx.still);
-        look(ctx,renderer,camera,U,lens);
+        look(frame,renderer,camera,U,lens);
         U.uDeck.value=options.dense && (at===1 || at===2) && !s.wave ?
           Math.max(0,ctx.H-(ctx.texts?.[at]?.y ?? ctx.H))*renderer.getPixelRatio() : 0;
         if(panel && !ctx.small && at===3)panel.style.opacity=s.samples ? "" : "0";

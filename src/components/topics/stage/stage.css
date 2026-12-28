@@ -9,6 +9,9 @@
 .tstage .cover {
   transition: none;
 }
+.stage-still ~ div .cover {
+  visibility: hidden;
+}
 
 /* The picture ends where the topic's name begins, so it fades into the ground instead of being cut. */
 .tstage canvas,

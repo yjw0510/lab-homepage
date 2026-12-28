@@ -149,7 +149,7 @@ export async function mount(root, { scene: def, text, base = "", dark = false, l
   let visit = (i) => { seat = i; step = i === 5 ? 4 : Math.min(i, last); all = i === 4; mark(); };
   items.forEach((li, i) => li.firstElementChild.addEventListener("click", () => visit(i === 4 ? 5 : i)));
   again.addEventListener("click", () => visit(4));
-  const place = () => { stacked = getComputedStyle(board).display === "block"; const home = stacked ? stage : $(".detail"); if (bar.parentElement !== home) { home.prepend(play, bar); if (stacked) stage.append(track); else $(".detail").before(track); } fit(); arrows(); };
+  const place = () => { stacked = getComputedStyle(board).display !== "grid"; const home = stacked ? stage : $(".detail"); if (bar.parentElement !== home) { home.prepend(play, bar); if (stacked) stage.append(track); else $(".detail").before(track); } fit(); arrows(); };
   place(); mark();
 
   /* ---------- 무대 ---------- */

@@ -97,22 +97,27 @@
 
 /* 좁은 화면: 무대, 글, 곡선을 차례로 놓는다. 글을 읽는 동안에도 보이도록 무대는 위에 붙여 둔다 */
 @container (max-width:1000px){
-  .lesson .board{display:block;min-height:0;padding:0 32px 32px}
+  /* 단추 바로 아래에 그 단계의 식과 설명이 온다. 재생에 맞춰 바뀌는 글이 첫 화면에 보이도록, 스케일의 소개는 곡선 뒤에 둔다 */
+  .lesson .board{display:flex;flex-direction:column;min-height:0;padding:0 32px 32px}
+  .lesson aside{display:contents}
+  .lesson .detail{order:1;margin-top:24px}
+  .lesson .curve{order:2}
+  .lesson h1{order:3;margin-top:40px}
+  .lesson .lead{order:4}
   .lesson .stage{position:sticky;top:var(--lesson-top,0px);z-index:2;height:calc(clamp(240px,44svh,80cqw) + 60px);margin:0 -32px;background:var(--bg)}
   .lesson .stage canvas{height:calc(100% - 60px);touch-action:pan-y!important;-webkit-mask:none;mask:none}
   .lesson .play{position:absolute;left:32px;bottom:4px;width:48px;height:48px;z-index:1}
-  /* 단계 번호 여섯 칸: 1, 2, 3, 4, 되풀이, 마지막. 이름은 바로 아래의 제목이 알려 준다 */
+  /* 단계 번호 여섯 칸: 1, 2, 3, 4, 마지막, 되풀이. 이름은 바로 아래의 제목이 알려 준다 */
   .lesson .steps{position:absolute;left:92px;right:32px;bottom:4px;height:48px;margin:0;display:grid;grid-template-columns:repeat(6,1fr)}
   .lesson .steps ol{display:contents}
-  .lesson .steps li:last-child{grid-column:6}
+  .lesson .steps li:last-child{grid-column:5}
   .lesson .steps button{height:48px;place-items:center;gap:0}
   .lesson .steps button span,.lesson .steps>svg path{display:none}
-  .lesson .steps .again{position:static;transform:none;grid-area:1/5;display:grid;padding:0;background:none}
+  .lesson .steps .again{position:static;transform:none;grid-area:1/6;display:grid;padding:0;background:none}
   .lesson .steps .again svg{display:block;position:static;width:22px;height:22px}
   .lesson .steps .again.on{color:var(--bg);background:radial-gradient(circle closest-side,var(--purple) 16px,transparent 16.500px)}
   .lesson .stage .bar{position:absolute;left:32px;right:32px;bottom:52px;z-index:1}
   .lesson .bar~section h2+p,.lesson .detail section p{margin-top:14px}
-  .lesson aside{display:block;padding-top:24px}
   /* 식을 제목 바로 아래에 두어, 그림과 함께 빛나는 항이 한눈에 보이게 한다 */
   .lesson .detail section{display:flex;flex-direction:column}
   .lesson .detail .eq{order:1;margin-top:10px}

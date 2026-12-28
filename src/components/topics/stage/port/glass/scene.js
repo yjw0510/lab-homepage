@@ -35,18 +35,11 @@ export default {
       const m=ctx.small,r=ctx.room,body=root.querySelector(".say .on");
       if(!body)return;
       const copyArea=root.querySelector(".say");
-      copyArea.style.alignItems=m?"end":"";
       if(m){
         const h=ctx.clamp((ctx.H-647)/198);
         const height=(active===0?86:97)+Math.round(40*h);
-        if(body.offsetHeight){
-          // 숨은 문단까지 들어가는 공통 글 영역은 유지한다. 지금 읽는
-          // 문단의 윗줄을 기준으로 그래프와 사진을 바로 위에 붙인다.
-          const copy=Math.max(.36*ctx.H,body.offsetHeight+72);
-          panel.style.top="calc(100cqh - "+copy+"px - var(--panel))";
-        }
         panel.style.setProperty("--panel","calc(var(--handroom) + "+height+"px)");
-      }else{panel.style.top="";panel.style.removeProperty("--panel");}
+      }else panel.style.removeProperty("--panel");
       graph.style.height=m&&active===0?"calc(var(--panel) - var(--handroom) + 18px)":"";
       const box=root.getBoundingClientRect(),a=body.getBoundingClientRect(),b=panel.getBoundingClientRect();
       const x=m?6:r.x,y=m?Math.min(ctx.H<=730?8:14,r.y):r.y,w=m?ctx.W-12:ctx.W-2*r.x;

@@ -19,7 +19,7 @@ const cubic = (a,b,c,d,x) => b + .5*x*(c-a + x*(2*a-5*b+4*c-d+x*(3*(b-c)+d-a)));
 const unit = (v) => { const l = hypot(...v) || 1; return v.map((x) => x / l); };
 const random = (seed) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
-const COVER = { hold: .32, fade: .72, text: 2.78 };
+const COVER = { hold: .32, fade: .72, text: 2.78, phone: 2.5 };
 /* 한 수소가 두 산소에 걸친 순간의 세 산소가 이루는 면을 거의 마주 보는 시선 */
 const FORK = { x: -.44, y: -.16, z: 1.12, yaw: .603, pitch: -.368 };
 /* 순수한 물을 기준으로 두 용액의 동경 분포 함수가 벗어난 정도. 두 염 모두 첫 봉우리와 둘째 봉우리가 낮아지고 그 사이가 메워진다 */
@@ -510,7 +510,7 @@ export default {
         const cy=top+row*center;
         const ox=(cx-ctx.W*.5-cam.ox)/cam.s, oy=(ctx.H*.5+cam.oy-cy)/cam.s;
         measureGroup.label("model"+model,model?"MLFF":"Classical force field",cx,
-          top+row*(ctx.small&&stack && !model ? .011 : .051),labelSize*1.06,opacity);
+          top+(stack?9:row*.051),labelSize*1.06,opacity);
         const base=top+row*(stack?.9:.865);
         const show=a*ease(t,8.7,10.43);
         const rad=ctx.small?1.53:2.76;
@@ -525,7 +525,8 @@ export default {
           const routes=modelsTracks[index];
           const d=salt?k:cov;
           const phase=index*1.63;
-          measureGroup.label("ref"+index,salt?"KCl":"H₂O",cx+dx+(ctx.small&&stack?(salt?1:-1)*13:0),top+row*.161,labelSize,opacity,salt?"k":"w");
+          // 위아래로 놓을 때는 이름을 각 무리의 바깥쪽 옆에 붙이고, 비운 높이를 분자에 준다.
+          measureGroup.label("ref"+index,salt?"KCl":"H₂O",cx+dx+(stack?(salt?1:-1)*(6.4*cam.s+22):0),stack?cy:top+row*.161,labelSize,opacity,salt?"k":"w");
           for(let j=0;j<4;j++){
             const route=routes[j],p=route(u);
             const turn=.47*t+phase+2.21*j+.52*sin(t*1.54+phase+j);
@@ -797,8 +798,10 @@ export default {
         const [sx,sy,sc]=screen(x,y,0);
         const lift=(at===NETWORK?5.51:at===DIFFUSION?lerp(6.1,3.58,compare(t)):6.28)*sc;
         e.style.fontSize=body+"px";
-        const X=tall ? r.x+2 : at===NETWORK?sx+(i===3?1.81:-4.24)*sc:sx;
-        const Y=tall ? max(r.y+body*.5,sy-lift) : max(ctx.small?body*.61:body*.68+7,sy-lift);
+        // 위아래로 놓인 그림에서는 이름을 그 무리의 오른쪽 어깨에 붙인다.
+        const beside=tall && [0,0,0,5.1,4.9,3.7,5.7][i]*sc;
+        const X=tall ? sx+beside : at===NETWORK?sx+(i===3?1.81:-4.24)*sc:sx;
+        const Y=tall ? max(r.y+body*.5,sy-.55*beside) : max(ctx.small?body*.61:body*.68+7,sy-lift);
         const wide=body*.31*e.textContent.length;
         if(at===DIFFUSION || at===0)clearing(tall?X+wide:X,Y,wide,body*.48,show[i]*.85);
         e.style.transform="translate("+X+"px,"+Y+"px) translate("+(tall?0:-50)+"%,-50%)";
@@ -837,7 +840,7 @@ export default {
       const network=s.at===NETWORK && s.prev===0 && !ctx.still;
       const spread=s.at===DIFFUSION && s.prev===NETWORK && !ctx.still;
       if (key==="liquids") {
-        if(network) liquids(leaving*(1-ease(s.t,0,.82)),outgoing);
+        if(network) liquids(leaving*(1-ease(s.t,0,ctx.small?.56:.82)),outgoing);
         else liquids(opacity);
       } else if (key==="salts") {
         const retreat=s.at===COLLECTIVE && s.prev===MODELS;

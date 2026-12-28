@@ -59,7 +59,7 @@ export function charts(ctx, films) {
   }
   function marks(ticks) {
     if (!ticks.length) return hide();
-    const mark = ctx.small ? .26 : .84;
+    const mark = ctx.small ? 1 : .84;
     const changed = plot("t" + ticks.join("-"), () => ({
       lines: ticks.map((x, i) => ({
         d: [

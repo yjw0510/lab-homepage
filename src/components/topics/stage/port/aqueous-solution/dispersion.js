@@ -44,7 +44,7 @@ export function modelLayout(ctx){
   const {w,h}=ctx.room;
   const stack=ctx.small && w<1.64*h;
   const row=h/(stack?2:1), width=w/(stack?1:2);
-  const scale=Math.min(row/(ctx.small?18.6:16.85),width/(ctx.small?26.1:24.25));
+  const scale=Math.min(row/(stack?14.9:ctx.small?18.6:16.85),width/(ctx.small?26.1:24.25));
   const pair=stack ? width*.224 : Math.min(6.36*scale,width*(ctx.small?.235:.242));
-  return {scale,pair,row,stack,width,center:stack?.525:.5};
+  return {scale,pair,row,stack,width,center:stack?.56:.5};
 }

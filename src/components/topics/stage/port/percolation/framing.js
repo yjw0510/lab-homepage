@@ -6,7 +6,12 @@ import { smooth } from "../stage.js";
 // 박막에 첫 점을 찍기 직전에야 그래프에 가로 자리를 내준다.
 export function framing(ctx, at, t, chart) {
   const { W, small, room: r } = ctx;
-  if (small || !chart.width) return r;
+  // 휴대폰에서는 그래프가 그려지기 전까지 그 자리도 그림이 쓴다.
+  if (small) {
+    const wait = at === 0 ? 1 - smooth((t - 8.1) / 1.28) : at === 4 ? 1 - smooth((t - 10.2) / 1.56) : 0;
+    return wait ? { ...r, h: r.h + chart.height * wait } : r;
+  }
+  if (!chart.width) return r;
   if (at === 3) {
     const left = { ...r, w: W - chart.width - r.x - 16 };
     if (t < 7.78) return left;

@@ -71,6 +71,12 @@
   visibility: hidden;
 }
 
+/* The text of the stage shows through while it is built, with its equations already broken to the
+   width. The waiting text gives way to it, so the two are never seen on top of each other. */
+.lesson-place:has(.lesson-wait .detail) .lesson-still .detail .on {
+  visibility: hidden;
+}
+
 /* The camera keeps its vertical angle down to an aspect of 1.07 and its horizontal one below that,
    and moves the scene right when the text stands beside it. The still was taken with a wide stage
    and no shift, so the same three rules place it on the scene. */

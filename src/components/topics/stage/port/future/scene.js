@@ -126,15 +126,7 @@ function lens(T,ctx,scene,renderer,camera,poster) {
   const panel=root.querySelector('.panel');
   let allowance=0;
   function fit(){
-    // 휴대 화면에서 가장 긴 설명을 위해 남겨 둔 여백을 이 장면에 돌린다.
-    const free=ctx.small?parseFloat(root.style.getPropertyValue('--copy'))-pages[index].offsetHeight-78:0;
-    const spare=ctx.small && (index===0 || (ctx.H<780 && index===2))?
-      Math.min(119,Math.max(0,free||0)):0;
-    allowance=spare-(ctx.small && index===2?10:0);
-    // 표시 중인 본문만 옮긴다. 다음 장면이 쓸 긴 본문은 공통 틀의 자리에 둔다.
-    pages.forEach((page,i)=>{
-      page.style.transform=i===index && spare?'translateY('+spare+'px)':'';
-    });
+    allowance=ctx.small && index===2?-10:0;
     panel.style.translate=allowance?'0 '+allowance+'px':'';
   }
   const captions=new ResizeObserver(()=>{
@@ -329,7 +321,7 @@ function signs(ctx) {
 export default {
   light:{r:"#bc3426",p:"#704697",grip:"#3d3b4f",faint:"#b5a5c7",blue:"#215f98",jade:"#186451",silver:"#535353",h:"#8f5a00",force:"#80590f",ball:"#1f6b80"},
   dark:{r:"#fa7664",p:"#c6b4e6",grip:"#dbd9cf",faint:"#7f7293",blue:"#85ccff",jade:"#8dd7bc",silver:"#d8d8d8",h:"#f6a631",force:"#e3b04e",ball:"#86cbe0"},
-  seconds,chart:[0,2],cover:{hold:0,fade:.001,text:3.19},
+  seconds,chart:[0,2],cover:{hold:0,fade:.001,text:3.19,phone:2.8},
   hand:{scenes:[0],min:-1,max:1,value:0,sweep:u=>(field(u*seconds[0])+1)*.5,
     format:(v,lang)=>Math.abs(v)<.04?(lang==='en'?'Off':'없음'):v>0?(lang==='en'?'Up':'위로'):(lang==='en'?'Down':'아래로')},
   async setup(ctx) {
@@ -344,7 +336,6 @@ export default {
         poster.colorSpace=T.SRGBColorSpace;
         poster.needsUpdate=true;
       }catch{poster=null;}
-      cover.hidden=true;
     }
     const light=studio(T,ctx,geos),view=lens(T,ctx,scene,renderer,camera,poster),labels=signs(ctx);
     const cellCache={};
@@ -352,6 +343,8 @@ export default {
     return {
       resize(){view.fit();},
       enter(at,prev){
+        // 첫 장을 그리는 순간에 표지를 거둔다. 준비하는 동안 빈 화면이 보이지 않는다.
+        if(cover && !ctx.still)cover.hidden=true;
         labels.hide();view.enter(at,prev);
         if(at===0)wall.reset();
       },

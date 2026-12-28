@@ -14,7 +14,7 @@ export async function mount(root, { scene: def, text, base = "", lang = "ko", da
   el.innerHTML = `<canvas class="view" aria-hidden="true"></canvas>${cover ? `<img class="cover" alt="" src="${cover}">` : ""}
 <div class="box" aria-hidden="true"></div><div class="say" aria-live="polite">${text.scenes.map((s) => `<section><h2>${s.title}</h2><p>${s.text.replace(/\)(?=[가-힣])/g, ")\u2060")}</p>${s.math ? `<div class="eq">${s.math}</div>` : ""}</section>`).join("")}</div>
 <div class="panel"><div class="graph" aria-hidden="true"><svg class="plot"></svg><div class="axis"></div></div><div class="hand"><label>${text.hand?.symbol ?? text.hand?.label ?? ""}</label><input type="range" min="0" max="1" step="0.001" aria-label="${text.hand?.label ?? ""}"></div></div>
-<div class="tabs"><button type="button" class="play"></button><div class="track">${text.scenes.map((s, i) => `<button type="button" aria-label="${s.title}" style="flex-grow:${def.seconds[i]}"></button>`).join("")}<i class="head"></i></div></div>`;
+<div class="tabs"><button type="button" class="play" aria-label="${still ? word.play : word.pause}">${still ? ICON.play : ICON.pause}</button><div class="track">${text.scenes.map((s, i) => `<button type="button" aria-label="${s.title}" style="flex-grow:${def.seconds[i]}"></button>`).join("")}<i class="head"></i></div></div>`;
   /* 식 아래에 달린 작은 이름표를 떼고, 이름표의 색을 항에 옮긴다. 항의 뜻은 글에서 같은 색의 낱말이 말한다 */
   for (const m of [...el.querySelectorAll(".eq munder")]) { const tag = m.lastElementChild; if (tag?.localName !== "mtext" || !tag.classList.contains("ko")) continue; const term = m.firstElementChild.firstElementChild; term.style.color = tag.style.color; m.replaceWith(term); }
   root.append(el);
@@ -37,24 +37,31 @@ export async function mount(root, { scene: def, text, base = "", lang = "ko", da
       const put = (t, c, css) => (ok(t) ? `<span style="color:${c ?? "inherit"};${css}">${t}</span>` : ""), names = put(y, 0, "left:0;top:0") + (own ? put(x, 0, "right:15px;bottom:0") : "") + marks.map((m) => put(m.name, m.color, `left:${X(m.x)}px;top:2px;translate:-50%`)).join("") + lines.map((l) => { const [u, v] = l.at ?? l.d.at(-1); return put(l.name, l.color, `left:${X(u)}px;top:${Y(v)}px;translate:-100% -110%`); }).join("");
       if (names !== ctx._names) axis.innerHTML = ctx._names = names; } } };
 
+  /* 휴대폰에서 그래프가 차지하는 높이. 손잡이 위의 표시 하나처럼 낮은 그래프는 def.low = { 장면: 높이 }로 줄여, 남는 자리를 그림에 돌린다 */
+  const plotted = (i) => def.low?.[i] ?? 130;
   let at = 0, prev = 0, t = 0, total = 0, auto = !still, playing = !still, touched = false, knob = h ? clamp((h.value - h.min) / (h.max - h.min)) : 0, gone = false, view = null, seen = true, frozen = false;
   const value = () => (h ? lerp(h.min, h.max, knob) : 0);
   const showKnob = () => { if (!h) return; slider.value = knob; if (h.format) slider.setAttribute("aria-valuetext", h.format(value(), lang)); };
+  let spare = 0;
   function face() {
+    const handed = h?.scenes.includes(at), charted = def.chart?.includes(at), shelf = (charted ? plotted(at) : 0) + (handed ? 68 : 0); give();
+    /* 휴대폰에서 그림의 자리가 줄어들 때는 앞 그림이 비켜난 다음에 글을 낸다. 글이 켜지기 전에 정해야 그 장면부터 늦어진다 */
+    const left = -copy - shelf; if (ctx.small && left !== spare) { el.classList.toggle("late", left < spare - 8); spare = left; }
     pages.forEach((p, i) => p.classList.toggle("on", i === at)); tabs.forEach((b, i) => { b.classList.toggle("on", i === at); b.ariaCurrent = i === at ? "step" : null; });
-    const handed = h?.scenes.includes(at), charted = def.chart?.includes(at); panel.classList.toggle("on", !!(charted || handed)); panel.classList.toggle("filled", !!handed); hand.classList.toggle("on", !!handed); graph.style.display = charted ? "" : "none"; ctx._names = null;
-    el.style.setProperty("--panel", `${(charted ? 130 : 0) + (handed ? 68 : 0)}px`); el.style.setProperty("--handroom", handed ? "68px" : "0px"); play.innerHTML = playing ? ICON.pause : ICON.play; play.ariaLabel = playing ? word.pause : word.play; $(".say").ariaLive = auto ? "off" : "polite"; layout();
+    panel.classList.toggle("on", !!(charted || handed)); panel.classList.toggle("filled", !!handed); hand.classList.toggle("on", !!handed); graph.style.display = charted ? "" : "none"; ctx._names = null;
+    el.style.setProperty("--panel", `${shelf}px`); el.style.setProperty("--handroom", handed ? "68px" : "0px"); play.innerHTML = playing ? ICON.pause : ICON.play; play.ariaLabel = playing ? word.pause : word.play; $(".say").ariaLive = auto ? "off" : "polite"; layout();
   }
   let moved = -99; function go(i, by = "hand") { prev = at; at = (i + N) % N; t = 0; if (by === "hand") auto = false; else touched = false; if (still) t = seconds[at]; face(); view?.enter?.(at, prev); }
   /* 글이 덮지 않는 자리. 장면의 주인공은 이 안에 둔다 */
   function layout() { const { W, H, small } = ctx, p = panel.classList.contains("on"); const top = clamp(12 + (H - 600) * 0.355, 12, 56); ctx.room = small ? { x: 12, y: top, w: W - 24, h: H - copy - top - (p ? parseFloat(el.style.getPropertyValue("--panel")) + 6 : 10) } : { x: 28, y: 14, w: W - 56 - (p && def.chart?.includes(at) ? panel.offsetWidth - 12 : 0), h: H - deck - 24 }; }
-  /* 모바일에서 글의 몫은 화면 높이의 36%이고, 화면이 낮아 가장 긴 글과 막대가 들어가지 않으면 그만큼 늘린다 */
+  /* 휴대폰에서는 글을 막대 바로 위에 붙이고, 장면마다 제 글의 높이만 쓴다. 남는 높이는 모두 그림의 자리이다 */
   /* 휴대폰에서 글이 자리보다 길면 글자를 13px까지 줄여 맞춘다 */
-  let copy = 0, deck = 0; const fit = () => { const tall = () => Math.max(...pages.map((p) => p.offsetHeight)) + 72, letter = (f) => el.style.setProperty("--letter", f ? `${f}px` : ""); letter(ctx.small ? 17 : 0); if (ctx.small) for (let f = 16.5; f >= 13 && tall() > ctx.H * 0.59; f -= 0.5) letter(f);
+  let copy = 0, deck = 0; const give = () => { copy = ctx.small ? Math.min(ctx.H * 0.6, pages[at].offsetHeight + 72) : 0; el.style.setProperty("--copy", ctx.small ? `${copy}px` : ""); };
+  const fit = () => { const tall = () => Math.max(...pages.map((p) => p.offsetHeight)) + 72, letter = (f) => el.style.setProperty("--letter", f ? `${f}px` : ""); letter(ctx.small ? 17 : 0); if (ctx.small) for (let f = 16.5; f >= 13 && tall() > ctx.H * 0.59; f -= 0.5) letter(f);
     /* 넓은 화면의 글상자는 화면 아래에 붙는다. 가장 긴 글도 높이의 3분의 1 안에 들게 글자를 15px까지 줄인다 */
     else { const rows = () => Math.ceil(Math.max(...pages.map((p) => { const [h, body, eq] = p.children; return h.offsetHeight + Math.max(body.offsetHeight, eq?.offsetHeight ?? 0); })) + 62); for (let f = Math.floor(parseFloat(getComputedStyle(pages[0].querySelector("p")).fontSize) * 2) / 2; f >= 15 && rows() > ctx.H * 0.33; f -= 0.5) letter(f); deck = rows(); }
     el.style.setProperty("--deck", `${deck}px`);
-    copy = ctx.small ? Math.max(ctx.H * 0.36, Math.min(ctx.H * 0.6, tall())) : 0; el.style.setProperty("--copy", ctx.small ? `${copy}px` : "");
+    give();
     /* 장면마다 글이 놓이는 자리. 그림이 글 밑에 깔리지 않게 장면이 읽어 쓴다 */
     const say = $(".say"); ctx.texts = pages.map((p) => (ctx.small ? { x: say.offsetLeft, y: say.offsetTop + p.offsetTop, w: p.offsetWidth, h: p.offsetHeight } : { x: 0, y: ctx.H - deck, w: ctx.W, h: deck })); };
   function size() { const { width, height } = el.getBoundingClientRect(); if (!width || !height) return; ctx.W = width; ctx.H = height; ctx.small = width <= 900; ctx.dpr = Math.min(devicePixelRatio, 2); fit(); layout(); measure(); if (ctx._gl) { ctx._gl.renderer.setPixelRatio(ctx.dpr); ctx._gl.renderer.setSize(width, height, false); ctx._gl.camera.aspect = width / height; ctx._gl.camera.updateProjectionMatrix(); } else { canvas.width = width * ctx.dpr; canvas.height = height * ctx.dpr; } view?.resize?.(); if (view && (!playing || frozen)) step(0); }
@@ -63,7 +70,8 @@ export async function mount(root, { scene: def, text, base = "", lang = "ko", da
     if (h && !touched && h.scenes.includes(at) && !frozen) { const u = clamp(t / seconds[at]); knob = h.sweep ? h.sweep(u, at) : 0.5 - 0.5 * Math.cos(u * 2 * Math.PI); showKnob(); }
     if (ctx._g) { ctx._g.setTransform(ctx.dpr, 0, 0, ctx.dpr, 0, 0); ctx._g.globalAlpha = 1; ctx._g.clearRect(0, 0, ctx.W, ctx.H); }
     view.frame({ at, prev, u: clamp(t / seconds[at]), t, total, dt, mix: still ? 1 : smooth(t / FADE), knob, value: value(), touched }); if (!draw) return; if (ctx._gl) ctx._gl.renderer.render(ctx._gl.scene, ctx._gl.camera);
-    const quiet = !still && at === 0 && total < (def.cover?.text ?? 0); if (el.classList.contains("quiet") !== quiet) el.classList.toggle("quiet", quiet);
+    /* 글은 표지의 그림이 글자리를 비울 때 나온다. 휴대폰에서는 그때가 다르므로 phone에 따로 적는다. 되돌아올 때마다 표지의 그림에서 다시 시작하는 장면은 replay를 켠다 */
+    const quiet = !still && at === 0 && (def.cover?.replay ? t : total) < ((ctx.small && def.cover?.phone) || (def.cover?.text ?? 0)); if (el.classList.contains("quiet") !== quiet) el.classList.toggle("quiet", quiet);
     if (img) { const o = still ? 0 : at ? 0 : 1 - smooth((total - (def.cover?.hold ?? 1)) / (def.cover?.fade ?? 1.1)); if (img.style.opacity !== String(o)) img.style.opacity = o; const z = def.cover?.zoom; if (z && !still) { const hold = def.cover.hold ?? 1, k = clamp((total - hold * 0.35) / (hold * 0.65 + (def.cover.fade ?? 1.1))); img.style.transformOrigin = `${z[0]}% ${z[1]}%`; img.style.transform = `scale(${1 + (z[2] - 1) * k * k * k})`; canvas.style.opacity = o ? 1 - o : ""; } if (!o && !img.hidden) img.hidden = true; }
   }
   /* 장면의 가운데로 옮긴다. lead초 앞에서부터 그리지 않고 따라가 상태를 맞춘 다음 한 번만 그린다 */
